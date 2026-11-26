@@ -1,6 +1,6 @@
 /* Service worker: cho phép cài app và dùng offline.
    Tăng CACHE lên v3, v4... mỗi lần anh sửa index.html để máy tải bản mới. */
-const CACHE = "dangbai-v3";
+const CACHE = "dangbai-v4";
 const SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", e => {

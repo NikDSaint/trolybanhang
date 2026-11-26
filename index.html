@@ -441,7 +441,7 @@ function load(){
   const d=JSON.parse(JSON.stringify(DEF)); d.templates=defaultTemplates(); return d;
 }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast("Hết dung lượng lưu — bớt ảnh tải lên");} }
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 
 /* ==================== HELPERS ==================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
