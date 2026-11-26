@@ -382,32 +382,17 @@ body.no-fa details summary:before{content:"\25BE";font-family:inherit}
   <div class="card">
     <div class="stock-cap"><i class="fa-solid fa-cloud" style="color:#0ea5e9"></i> Đồng bộ kho A.I Store</div>
     <div style="padding:14px 16px 16px">
-      <div class="note info">Dán firebaseConfig của A.I Store rồi khai báo đúng tên field trong collection. Để trống nếu anh muốn nhập máy bằng tay.</div>
-      <label>firebaseConfig (JSON)</label>
-      <textarea id="fbCfg" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
-      <label>Tên collection</label><input id="fbCol" placeholder="phones">
-      <div class="row">
-        <div class="grow"><label>Field tên máy</label><input id="fbFName" placeholder="ten"></div>
-        <div class="grow"><label>Field giá bán</label><input id="fbFPrice" placeholder="giaBan"></div>
-      </div>
-      <div class="row">
-        <div class="grow"><label>Field ảnh (URL)</label><input id="fbFImg" placeholder="anh"></div>
-        <div class="grow"><label>Field tình trạng</label><input id="fbFCond" placeholder="tinhTrang"></div>
-      </div>
-      <div class="row">
-        <div class="grow"><label>Field bộ nhớ</label><input id="fbFStor" placeholder="dungLuong"></div>
-        <div class="grow"><label>Field màu</label><input id="fbFColor" placeholder="mau"></div>
-      </div>
-      <label>Chỉ lấy máy còn hàng (tuỳ chọn)</label>
-      <div class="row">
-        <input id="fbFStatus" placeholder="field trạng thái" class="grow">
-        <input id="fbVStatus" placeholder="giá trị = còn hàng" class="grow">
-      </div>
-      <div class="row" style="margin-top:16px">
-        <button class="btn btn-grad grow" id="btnSaveFb"><i class="fa-solid fa-floppy-disk"></i> Lưu cấu hình</button>
-        <button class="btn" id="btnTestSync"><i class="fa-solid fa-plug"></i> Thử đồng bộ</button>
-      </div>
+      <div class="note info">Lấy thẳng danh sách máy từ kho A.I Store (<span class="b">aistore-8f52c</span>, collection <span class="b">products</span>). Đăng nhập bằng đúng tài khoản anh vẫn dùng bên A.I Store.</div>
+      <label>Email A.I Store</label><input id="fbEmail" type="email" autocomplete="username" placeholder="email@gmail.com">
+      <label>Mật khẩu</label><input id="fbPass" type="password" autocomplete="current-password" placeholder="••••••••">
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#334155">
+        <input type="checkbox" id="fbOnlyStore" style="width:auto"> Chỉ lấy máy ở kho cửa hàng (bỏ máy liên kết)</label>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#334155;margin-top:6px">
+        <input type="checkbox" id="fbClean" style="width:auto"> Tự xoá khỏi app những máy đã bán bên A.I Store</label>
+      <button class="btn btn-grad btn-w" id="btnTestSync" style="margin-top:16px"><i class="fa-solid fa-cloud-arrow-down"></i> Đồng bộ kho ngay</button>
       <div id="syncMsg" style="margin-top:12px"></div>
+      <div class="note warn" style="margin-top:12px"><i class="fa-solid fa-lock"></i>
+        Mật khẩu chỉ lưu trong máy anh để lần sau khỏi gõ lại, không gửi đi đâu ngoài Firebase. Nếu dùng trên máy chung thì để trống, mỗi lần đồng bộ nhập lại.</div>
     </div>
   </div>
 
@@ -444,7 +429,7 @@ const KEY="dangbai_v2";
 const DEF={
   products:[], groups:[], templates:[], log:[],
   settings:{shop:"",phone:"",addr:"",cool:24,tags:"",imgStyle:0,
-    fb:{cfg:"",col:"",fName:"",fPrice:"",fImg:"",fCond:"",fStor:"",fColor:"",fStatus:"",vStatus:""}}
+    fb:{email:"",pass:"",onlyStore:true,clean:true}}
 };
 let DB=load(), ST={pg:"run",prod:null,tpl:null,editProd:null,editGrp:null,quick:null,search:""};
 
@@ -978,40 +963,106 @@ function renderSet(){
   const s=DB.settings;
   $("#sShop").value=s.shop||"";$("#sPhone").value=s.phone||"";$("#sAddr").value=s.addr||"";
   $("#sCool").value=s.cool||24;$("#sTags").value=s.tags||"";
-  const f=s.fb; $("#fbCfg").value=f.cfg||"";$("#fbCol").value=f.col||"";
-  $("#fbFName").value=f.fName||"";$("#fbFPrice").value=f.fPrice||"";$("#fbFImg").value=f.fImg||"";
-  $("#fbFCond").value=f.fCond||"";$("#fbFStor").value=f.fStor||"";$("#fbFColor").value=f.fColor||"";
-  $("#fbFStatus").value=f.fStatus||"";$("#fbVStatus").value=f.vStatus||"";
+  const f=s.fb; $("#fbEmail").value=f.email||"";$("#fbPass").value=f.pass||"";
+  $("#fbOnlyStore").checked=f.onlyStore!==false;$("#fbClean").checked=f.clean!==false;
+}
+/* --- Kho A.I Store: cấu hình và quy ước field lấy thẳng từ code A.I Store --- */
+const AISTORE={
+  cfg:{apiKey:"AIzaSyDvnLFK5iXODfWVlGZ9PQpPu4GnjQpV6WE",
+       authDomain:"aistore-8f52c.firebaseapp.com",
+       projectId:"aistore-8f52c",
+       storageBucket:"aistore-8f52c.firebasestorage.app",
+       messagingSenderId:"583634019386",
+       appId:"1:583634019386:web:79e1247c62797788ebc103"},
+  col:"products"
+};
+function saveFbCfg(){
+  const f=DB.settings.fb;
+  f.email=$("#fbEmail").value.trim(); f.pass=$("#fbPass").value;
+  f.onlyStore=$("#fbOnlyStore").checked; f.clean=$("#fbClean").checked; save();
+}
+/* Đổi 1 document products của A.I Store thành 1 máy trong app đăng bài.
+   Quy ước đặt tên và chọn giá giống hệt nút "Copy list" bên A.I Store. */
+function mapAiStore(it,docId){
+  const num=v=>Number(v)||0;
+  const name=[it.brand,it.name].filter(x=>x&&String(x).trim()&&x!=="Khác").join(" ").trim()||String(it.name||"").trim();
+  const price=num(it.selling_price??it.sellingPrice)||num(it.listed_price??it.listedPrice);
+  const bat=it.battery?("Pin "+String(it.battery).replace(/%\s*$/,"")+"%"):"";
+  return {
+    src:String(it.id||docId),
+    name, price,
+    storage:[it.ram,it.storage].filter(Boolean).join("/"),
+    color:it.color||"",
+    cond:[it.condition,it.appearance,bat].filter(Boolean).join(", "),
+    _status:String(it.status||"AVAILABLE").toUpperCase(),
+    _warehouse:String(it.warehouse||"STORE").toUpperCase(),
+    _clone:!!(it.is_partner_sale_clone||it.isPartnerSaleClone)||String(it.id||docId).startsWith("sold-partner-")
+  };
 }
 async function syncFirestore(verbose){
   const f=DB.settings.fb, msg=$("#syncMsg");
-  const show=(h,cls)=>{ if(msg&&verbose) msg.innerHTML=`<div class="note ${cls}">${h}</div>`; else toast(h.replace(/<[^>]+>/g,"")); };
-  if(!f.cfg||!f.col) return show("Chưa có firebaseConfig hoặc tên collection. Vào Cài đặt khai báo trước.","warn");
-  let cfg; try{cfg=JSON.parse(f.cfg);}catch(e){return show("firebaseConfig không phải JSON hợp lệ.","warn");}
-  show("Đang kết nối Firestore...","info");
+  const show=(h,cls)=>{ if(msg&&verbose) msg.innerHTML=`<div class="note ${cls}">${h}</div>`;
+                        else toast(h.replace(/<[^>]+>/g,"")); };
+  show("Đang kết nối kho A.I Store...","info");
   try{
-    const [{initializeApp,getApps},{getFirestore,collection,getDocs}]=await Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")]);
-    const app=getApps().length?getApps()[0]:initializeApp(cfg);
-    const snap=await getDocs(collection(getFirestore(app),f.col));
-    let added=0,updated=0,skipped=0;
+    const [{initializeApp,getApps,getApp},authMod,{getFirestore,collection,getDocs}]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js")]);
+    const app=getApps().length?getApp():initializeApp(AISTORE.cfg);
+
+    if(f.email&&f.pass){
+      const auth=authMod.getAuth(app);
+      if(!auth.currentUser){
+        show("Đang đăng nhập...","info");
+        try{ await authMod.signInWithEmailAndPassword(auth,f.email,f.pass); }
+        catch(e){
+          const c=String(e.code||"");
+          return show(/password|credential|user-not-found|invalid-email/i.test(c)
+            ? "Sai email hoặc mật khẩu A.I Store. Kiểm tra lại rồi đồng bộ lần nữa."
+            : "Không đăng nhập được: "+esc(e.message||c),"warn");
+        }
+      }
+    }
+
+    const snap=await getDocs(collection(getFirestore(app),AISTORE.col));
+    let added=0,updated=0,sold=0,other=0,removed=0;
+    const seen=new Set();
     snap.forEach(d=>{
-      const v=d.data();
-      if(f.fStatus&&f.vStatus&&String(v[f.fStatus]??"")!==f.vStatus){skipped++;return;}
-      const name=String(v[f.fName]??"").trim(); if(!name){skipped++;return;}
-      const o={name,price:v[f.fPrice]??"",photo:f.fImg?(v[f.fImg]??""):"",
-        cond:f.fCond?(v[f.fCond]??""):"",storage:f.fStor?(v[f.fStor]??""):"",color:f.fColor?(v[f.fColor]??""):""};
-      const ex=DB.products.find(p=>p.src===d.id);
-      if(ex){Object.assign(ex,o);updated++;} else{DB.products.unshift(Object.assign({id:uid(),src:d.id,last:0},o));added++;}
+      const m=mapAiStore(d.data(),d.id);
+      if(!m.name){other++;return;}
+      if(m._clone){other++;return;}
+      if(m._status!=="AVAILABLE"){sold++;return;}
+      if(f.onlyStore!==false&&m._warehouse!=="STORE"){other++;return;}
+      seen.add(m.src);
+      const ex=DB.products.find(x=>x.src===m.src);
+      if(ex){
+        // giữ nguyên ảnh và mốc đã đăng mà anh đã gắn trong app này
+        ex.name=m.name; ex.price=m.price; ex.storage=m.storage; ex.color=m.color; ex.cond=m.cond;
+        updated++;
+      }else{
+        DB.products.unshift({id:uid(),src:m.src,last:0,photo:"",warranty:"",note:"",
+          name:m.name,price:m.price,storage:m.storage,color:m.color,cond:m.cond});
+        added++;
+      }
     });
+    // máy đã bán bên A.I Store thì bỏ khỏi app (chỉ bỏ máy đến từ đồng bộ, không đụng máy nhập tay)
+    if(f.clean!==false){
+      const before=DB.products.length;
+      DB.products=DB.products.filter(p=>!p.src||seen.has(p.src));
+      removed=before-DB.products.length;
+    }
     save();renderAll();
-    show(`<span class="b">Xong.</span> Thêm mới ${added}, cập nhật ${updated}, bỏ qua ${skipped}.`,"ok");
+    show(`<span class="b">Xong.</span> Thêm mới ${added}, cập nhật ${updated}`+
+         (removed?`, gỡ ${removed} máy đã bán`:"")+
+         `. Bỏ qua ${sold} máy đã bán và ${other} máy không thuộc kho cửa hàng.`,"ok");
   }catch(e){
-    const blocked=/import|network|fetch|Failed|CSP|script/i.test(String(e.message||e));
-    show("Lỗi kết nối: "+esc(e.message||e)+"<br>"+(blocked
-      ? "Nếu anh đang mở app trong trang xem trước của Claude thì Firestore bị chặn ở đó — deploy lên Vercel rồi đồng bộ sẽ chạy bình thường."
-      : "Kiểm tra lại projectId, tên collection và rule đọc của Firestore."),"warn");
+    const c=String(e.code||e.message||e);
+    if(/permission|insufficient/i.test(c))
+      return show("Firestore từ chối đọc. Anh cần nhập email + mật khẩu A.I Store ở trên rồi đồng bộ lại.","warn");
+    if(/import|network|fetch|Failed|CSP|script/i.test(c))
+      return show("Không tải được Firebase. Nếu anh đang mở app trong trang xem trước của Claude thì bị chặn ở đó — mở bản trên Vercel sẽ chạy bình thường.","warn");
+    show("Lỗi: "+esc(e.message||c),"warn");
   }
 }
 
@@ -1070,19 +1121,13 @@ $("#btnAddTpl").onclick=()=>{DB.templates.push({id:uid(),name:"Mẫu mới",
   body:"{{hook}} {{ten}}\n\n{{money}} {{gia}}\n{{cta}}\n{{tags}}"});save();renderTpl();};
 $("#prodSearch").oninput=e=>{ST.search=e.target.value;renderProd();};
 $("#btnSync").onclick=()=>syncFirestore(false);
-$("#btnTestSync").onclick=()=>syncFirestore(true);
+$("#btnTestSync").onclick=()=>{saveFbCfg();syncFirestore(true);};
 $("#btnTopStats").onclick=()=>go("log");
 $("#btnTopSet").onclick=()=>go("set");
 $("#btnClearLog").onclick=()=>{if(!confirm("Xoá toàn bộ lịch sử?"))return;DB.log=[];save();renderAll();};
 $("#btnSaveSet").onclick=()=>{const s=DB.settings;
   s.shop=$("#sShop").value.trim();s.phone=$("#sPhone").value.trim();s.addr=$("#sAddr").value.trim();
   s.cool=Number($("#sCool").value)||24;s.tags=$("#sTags").value.trim();save();renderAll();toast("Đã lưu cài đặt");};
-$("#btnSaveFb").onclick=()=>{const f=DB.settings.fb;
-  f.cfg=$("#fbCfg").value.trim();f.col=$("#fbCol").value.trim();f.fName=$("#fbFName").value.trim();
-  f.fPrice=$("#fbFPrice").value.trim();f.fImg=$("#fbFImg").value.trim();f.fCond=$("#fbFCond").value.trim();
-  f.fStor=$("#fbFStor").value.trim();f.fColor=$("#fbFColor").value.trim();
-  f.fStatus=$("#fbFStatus").value.trim();f.vStatus=$("#fbVStatus").value.trim();
-  save();toast("Đã lưu cấu hình");};
 $("#btnExport").onclick=async()=>{
   const b=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
   await saveFile("dangbai-backup-"+new Date().toISOString().slice(0,10)+".json",b);};
