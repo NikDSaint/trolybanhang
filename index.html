@@ -146,6 +146,11 @@
                     <span>Chiến dịch Tự động</span>
                     <span id="nav-queue-badge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 hidden">0</span>
                 </button>
+                <button type="button" onclick="switchTab('extension')" data-tab="extension" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-puzzle-piece w-5 text-center"></i>
+                    <span>Cài Chrome Extension</span>
+                    <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">AUTO</span>
+                </button>
             </nav>
 
             <!-- Footer Sidebar: Trạng thái Cầu nối Extension -->
@@ -708,6 +713,76 @@
                     </div>
                 </section>
 
+                <!-- ========================================================= -->
+                <!-- TAB 6: CÀI ĐẶT & TẢI TRỌN BỘ CHROME EXTENSION TỰ ĐỘNG -->
+                <!-- ========================================================= -->
+                <section id="tab-extension" class="tab-panel hidden space-y-6">
+                    <!-- Banner giới thiệu & Nút tải 1 chạm -->
+                    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 rounded-2xl p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div class="space-y-2.5 max-w-2xl">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
+                                <i class="fa-solid fa-robot"></i> Chrome Extension Manifest V3 • Tự động mở nhóm, điền bài & bơm ảnh online
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-bold leading-snug">Tiện ích mở rộng AutoSell FB cho trình duyệt Chrome</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Cài trực tiếp lên Chrome đang đăng nhập Facebook của bạn. Extension sẽ đọc file <code class="bg-white/10 px-1.5 py-0.5 rounded text-blue-200">.JSON</code> xuất từ chiến dịch, tự động mở từng nhóm/Marketplace, điền bài viết biến thể và tải ảnh online bơm thẳng vào khung đăng bài.
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                            <button type="button" onclick="downloadExtensionZip()" class="px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-file-zipper text-base"></i>
+                                <span>Tải trọn bộ Extension (.ZIP)</span>
+                            </button>
+                            <button type="button" onclick="switchTab('campaigns')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-rocket"></i>
+                                <span>Sang tab Chiến dịch xuất JSON</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hướng dẫn cài đặt 3 bước siêu nhanh -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+                            <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-sm flex items-center justify-center">1</div>
+                            <h4 class="font-bold text-slate-900 text-sm">Tải & Giải nén thư mục</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Bấm nút <strong>Tải trọn bộ Extension (.ZIP)</strong> ở trên, sau đó chuột phải vào file vừa tải chọn <strong>Extract All (Giải nén)</strong> ra một thư mục trên máy tính.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">2</div>
+                            <h4 class="font-bold text-slate-900 text-sm">Nạp vào Chrome Extensions</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Mở tab mới gõ <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">chrome://extensions</code> &rarr; Bật công tắc <strong>Chế độ dành cho nhà phát triển (Developer mode)</strong> góc phải trên &rarr; Bấm <strong>Tải tiện ích đã giải nén (Load unpacked)</strong> và chọn thư mục vừa giải nén.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">3</div>
+                            <h4 class="font-bold text-slate-900 text-sm">Nạp file JSON & Chạy tự động</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Gắn link nhóm thật & link ảnh online cho máy &rarr; Chạy chiến dịch & bấm <strong>Xuất file Extension (.JSON)</strong> &rarr; Mở icon Extension trên thanh Chrome, chọn file JSON đó và bấm <strong>Bắt đầu chạy</strong>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Trình xem & sao chép mã nguồn từng file Extension -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm">Mã nguồn chi tiết các tệp trong Chrome Extension</h4>
+                                <p class="text-xs text-slate-500">Bạn có thể xem trực tiếp hoặc sao chép từng tệp nếu muốn tùy chỉnh thêm.</p>
+                            </div>
+                            <button type="button" onclick="copyCurrentExtFile()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                                <i class="fa-regular fa-copy mr-1.5"></i>Sao chép tệp đang xem
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 px-5 pt-3 bg-slate-50 border-b border-slate-200" id="ext-file-tabs">
+                            <button type="button" onclick="selectExtFile('manifest.json')" data-extfile="manifest.json" class="ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-bold bg-slate-900 text-white cursor-pointer">manifest.json</button>
+                            <button type="button" onclick="selectExtFile('popup.html')" data-extfile="popup.html" class="ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-white text-slate-600 border border-b-0 border-slate-200 hover:bg-slate-100 cursor-pointer">popup.html</button>
+                            <button type="button" onclick="selectExtFile('popup.js')" data-extfile="popup.js" class="ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-white text-slate-600 border border-b-0 border-slate-200 hover:bg-slate-100 cursor-pointer">popup.js</button>
+                            <button type="button" onclick="selectExtFile('background.js')" data-extfile="background.js" class="ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-white text-slate-600 border border-b-0 border-slate-200 hover:bg-slate-100 cursor-pointer">background.js</button>
+                            <button type="button" onclick="selectExtFile('content.js')" data-extfile="content.js" class="ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-white text-slate-600 border border-b-0 border-slate-200 hover:bg-slate-100 cursor-pointer">content.js</button>
+                        </div>
+                        <div class="bg-slate-950 p-4 overflow-x-auto">
+                            <pre id="ext-code-viewer" class="text-xs font-mono text-emerald-300 leading-relaxed max-h-96 overflow-y-auto"></pre>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -760,6 +835,11 @@
                     <input type="text" id="prod-link" placeholder="VD: Zalo/Call: 09xx.xxx.xxx • Ship COD kiểm hàng hoặc ghé shop" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
+                    <label for="prod-images" class="text-xs font-semibold text-slate-700 block mb-1">Link ảnh sản phẩm Online (Để Extension tự gắn ảnh)</label>
+                    <textarea id="prod-images" rows="2" placeholder="Dán 1 hoặc nhiều link ảnh trực tiếp (.jpg/.png), mỗi link 1 dòng..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">Mẹo: Tải ảnh lên Imgur/Postimages hoặc chuột phải vào ảnh trên Facebook &rarr; "Sao chép địa chỉ hình ảnh".</p>
+                </div>
+                <div>
                     <label for="prod-desc" class="text-xs font-semibold text-slate-700 block mb-1">Mô tả chi tiết & Quà tặng kèm *</label>
                     <textarea id="prod-desc" required rows="3" placeholder="Máy nguyên zin áp suất, chưa sửa chữa, full chức năng FaceID nhạy. Tặng bộ sạc nhanh 20W, ốp lưng, cường lực trọn đời..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></textarea>
                 </div>
@@ -784,6 +864,10 @@
                 <div>
                     <label for="grp-name" class="text-xs font-semibold text-slate-700 block mb-1">Tên Nhóm / Khu vực *</label>
                     <input type="text" id="grp-name" required placeholder="VD: Chợ Mua Bán iPhone Cũ Mới Giá Tốt" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="grp-url" class="text-xs font-semibold text-slate-700 block mb-1">Link Facebook Nhóm / Kênh thật *</label>
+                    <input type="url" id="grp-url" required placeholder="https://www.facebook.com/groups/id-hoac-ten-nhom" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-blue-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -873,7 +957,7 @@
         // =============================================================
         // 1. DỮ LIỆU MẶC ĐỊNH & QUẢN LÝ TRẠNG THÁI (STATE MANAGEMENT)
         // =============================================================
-        const STORAGE_KEY = 'autosell_fb_studio_mobile_v4';
+        const STORAGE_KEY = 'autosell_fb_studio_mobile_v5';
 
         const defaultState = {
             currentAccount: 'acc_1',
@@ -893,6 +977,9 @@
                     installment: 'Trả trước 3.5tr nhận máy • BH 6 tháng, lỗi 1 đổi 1 15 ngày',
                     status: 'Còn hàng',
                     link: 'Zalo/Call chốt kèo: 09xx.xxx.xxx • Ship COD kiểm tra máy thoải mái',
+                    imageUrls: [
+                        'https://placehold.co/800x800/1e293b/ffffff.png?text=iPhone+15+Pro+Max+256GB+Zin+99%25'
+                    ],
                     desc: 'Máy khách lên đời cực giữ gìn, nguyên zin áp suất chưa bung mở, ngoại hình đẹp keng không vết xước. Tặng full phụ kiện sạc nhanh 20W, ốp lưng trong và dán cường lực miễn phí.',
                     color: '#334155',
                     icon: '📱'
@@ -907,6 +994,9 @@
                     installment: 'Trả trước từ 2tr (Chỉ cần CCCD) • Hỗ trợ thu cũ đổi mới',
                     status: 'Còn hàng',
                     link: 'Nhắn tin hoặc kết bạn Zalo: 09xx.xxx.xxx để nhận video quay cận cảnh máy',
+                    imageUrls: [
+                        'https://placehold.co/800x800/581c87/ffffff.png?text=iPhone+14+Pro+128GB+Deep+Purple'
+                    ],
                     desc: 'Màn 120Hz siêu mượt, Dynamic Island, cam 48MP chụp siêu nét. Cam kết máy nguyên bản 100%, bao thợ test máy tại chỗ, phát hiện màn lô hay sửa main tặng luôn máy.',
                     color: '#6d28d9',
                     icon: '📲'
@@ -921,6 +1011,9 @@
                     installment: 'Hỗ trợ trả góp 0% thẻ tín dụng / CCCD • Bảo hành 6 tháng',
                     status: 'Còn hàng',
                     link: 'Zalo tư vấn nhanh 24/7: 09xx.xxx.xxx • Giao hỏa tốc trong ngày',
+                    imageUrls: [
+                        'https://placehold.co/800x800/0f766e/ffffff.png?text=Galaxy+S24+Ultra+256GB+SSVN'
+                    ],
                     desc: 'Bản chính hãng Việt Nam 2 SIM vật lý, bút S-Pen mượt mà, zoom 100x chụp ảnh cực đỉnh, full tính năng Galaxy AI. Màn đẹp trong veo không ám ố, tặng sạc siêu nhanh 45W.',
                     color: '#0f766e',
                     icon: '📸'
@@ -935,18 +1028,20 @@
                     installment: 'Trả trước 1.5tr lấy máy ngay • Bao test 15 ngày',
                     status: 'Sắp hết',
                     link: 'Inbox trực tiếp hoặc Zalo 09xx.xxx.xxx để giữ suất giá tốt',
+                    imageUrls: [
+                        'https://placehold.co/800x800/b45309/ffffff.png?text=iPhone+12+Pro+Max+128GB+Gold'
+                    ],
                     desc: 'Tầm giá dưới 10 triệu vô địch phân khúc: Màn to 6.7 inch, 3 mắt sang trọng, đã thay pin dung lượng chuẩn 100% dùng cả ngày. Phù hợp học sinh, sinh viên, chạy xe công nghệ.',
                     color: '#b45309',
                     icon: '⚡'
                 }
             ],
             channels: [
-                { id: 'c_profile', type: 'profile', name: 'Tường cá nhân (Profile Chính)', category: 'Profile', members: '4.9K Bạn bè', moderation: 'open', rule: 'Nên đăng ảnh chụp thật cầm trên tay + để SĐT/Zalo ở Bình luận 1 để giữ reach.' },
-                { id: 'c_mkt_1', type: 'marketplace', name: 'Marketplace - Khu vực Trung tâm & Lân cận', category: 'Marketplace', members: 'Bán kính 40km', moderation: 'open', rule: 'Ghi rõ tên máy + GB + giá thật, tránh để giá 1đ dễ bị ẩn bài.' },
-                { id: 'c_mkt_2', type: 'marketplace', name: 'Marketplace - Khu vực Hà Nội & Miền Bắc', category: 'Marketplace', members: 'Bán kính 80km', moderation: 'open', rule: 'Nhân bản khu vực cần đổi tiêu đề, xoay nhẹ ảnh sạch EXIF.' },
-                { id: 'c_grp_1', type: 'group', name: 'Chợ Mua Bán iPhone Cũ Mới Giá Tốt', category: 'Chợ iPhone', members: '142K', moderation: 'open', rule: 'Bắt buộc ghi rõ dung lượng, tình trạng máy, giá công khai. Cấm chèn link.' },
-                { id: 'c_grp_2', type: 'group', name: 'Hội Trao Đổi Điện Thoại Lướt Zin Đẹp Toàn Quốc', category: 'Điện thoại Cũ - Lướt', members: '96.5K', moderation: 'moderated', rule: 'Admin duyệt bài trong 15p, không giật tít spam, không đăng SĐT trực tiếp.' },
-                { id: 'c_grp_3', type: 'group', name: 'Chợ Mua Bán Điện Thoại & Đồ Công Nghệ Khu Vực', category: 'Chợ Địa Phương', members: '68.2K', moderation: 'open', rule: 'Khách địa phương hay hỏi trả góp và giao trực tiếp, nên nhấn mạnh bảo hành.' }
+                { id: 'c_profile', type: 'profile', name: 'Tường cá nhân (Profile Chính)', url: 'https://www.facebook.com/', category: 'Profile', members: '4.9K Bạn bè', moderation: 'open', rule: 'Nên đăng ảnh chụp thật cầm trên tay + để SĐT/Zalo ở Bình luận 1 để giữ reach.' },
+                { id: 'c_mkt_1', type: 'marketplace', name: 'Marketplace - Đăng tin bán máy mới', url: 'https://www.facebook.com/marketplace/create/item', category: 'Marketplace', members: 'Bán kính 40km', moderation: 'open', rule: 'Ghi rõ tên máy + GB + giá thật, tránh để giá 1đ dễ bị ẩn bài.' },
+                { id: 'c_grp_1', type: 'group', name: 'Chợ Mua Bán iPhone Cũ Mới Giá Tốt', url: 'https://www.facebook.com/groups/feed/', category: 'Chợ iPhone', members: '142K', moderation: 'open', rule: 'Bắt buộc ghi rõ dung lượng, tình trạng máy, giá công khai. Cấm chèn link.' },
+                { id: 'c_grp_2', type: 'group', name: 'Hội Trao Đổi Điện Thoại Lướt Zin Đẹp Toàn Quốc', url: 'https://www.facebook.com/groups/feed/', category: 'Điện thoại Cũ - Lướt', members: '96.5K', moderation: 'moderated', rule: 'Admin duyệt bài trong 15p, không giật tít spam, không đăng SĐT trực tiếp.' },
+                { id: 'c_grp_3', type: 'group', name: 'Chợ Mua Bán Điện Thoại & Đồ Công Nghệ Khu Vực', url: 'https://www.facebook.com/groups/feed/', category: 'Chợ Địa Phương', members: '68.2K', moderation: 'open', rule: 'Khách địa phương hay hỏi trả góp và giao trực tiếp, nên nhấn mạnh bảo hành.' }
             ],
             recentLogs: [
                 { time: '10:25', channel: 'Chợ Mua Bán iPhone Cũ Mới Giá Tốt', product: 'iPhone 15 Pro Max 256GB Titan Tự Nhiên', status: 'success', note: 'Đã đăng + Bình luận 1 (Zalo/Trả góp)' },
@@ -1078,7 +1173,7 @@
             },
             products: {
                 title: 'Kho Máy & Xử lý Ảnh',
-                subtitle: 'Quản lý kho iPhone/Samsung và tạo ảnh sạch EXIF chống trùng lặp'
+                subtitle: 'Quản lý kho iPhone/Samsung, link ảnh online và tạo ảnh sạch EXIF'
             },
             'ai-studio': {
                 title: 'Trạm AI Viết bài',
@@ -1086,11 +1181,15 @@
             },
             channels: {
                 title: 'Nhóm & Marketplace',
-                subtitle: 'Phân loại hội nhóm chợ điện thoại và cảnh báo nội quy từng kênh'
+                subtitle: 'Quản lý link Facebook nhóm thật và cảnh báo nội quy từng kênh'
             },
             campaigns: {
                 title: 'Chiến dịch Tự động',
-                subtitle: 'Chạy hàng đợi giãn cách mô phỏng người thật và xuất cấu hình Extension'
+                subtitle: 'Chạy hàng đợi giãn cách mô phỏng người thật và xuất file JSON cho Extension'
+            },
+            extension: {
+                title: 'Cài đặt Chrome Extension',
+                subtitle: 'Tải tiện ích mở rộng tự động mở nhóm, điền bài & bơm ảnh online trên Facebook'
             }
         };
 
@@ -1205,6 +1304,8 @@
                 const batteryBadge = p.battery
                     ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700"><i class="fa-solid fa-battery-three-quarters mr-1"></i>' + escapeHTML(p.battery) + '</span>'
                     : '';
+                const imgCount = Array.isArray(p.imageUrls) ? p.imageUrls.length : 0;
+                const imgBadge = '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md ' + (imgCount > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500') + '"><i class="fa-regular fa-images mr-1"></i>' + imgCount + ' ảnh online</span>';
                 const installmentBox = p.installment
                     ? '<div class="mt-2 text-[11px] font-medium text-blue-700 bg-blue-50/70 px-2.5 py-1.5 rounded-lg border border-blue-100"><i class="fa-solid fa-shield-halved mr-1"></i>' + escapeHTML(p.installment) + '</div>'
                     : '';
@@ -1225,7 +1326,7 @@
                                     '<h4 class="font-bold text-slate-900 text-sm leading-snug">' + escapeHTML(p.name) + '</h4>' +
                                     '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ' + statusBadge + '">' + escapeHTML(p.status) + '</span>' +
                                 '</div>' +
-                                '<div class="flex flex-wrap gap-1.5 mt-2.5">' + specsBadge + batteryBadge + '</div>' +
+                                '<div class="flex flex-wrap gap-1.5 mt-2.5">' + specsBadge + batteryBadge + imgBadge + '</div>' +
                                 installmentBox +
                                 '<p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">' + escapeHTML(p.desc) + '</p>' +
                             '</div>' +
@@ -1271,6 +1372,11 @@
             e.preventDefault();
             const colors = ['#334155', '#6d28d9', '#0f766e', '#1d4ed8', '#b45309'];
             const icons = ['📱', '📲', '📸', '⚡', '💎'];
+            const rawImages = (document.getElementById('prod-images').value || '')
+                .split(/[\n,]+/)
+                .map(function(s) { return s.trim(); })
+                .filter(function(s) { return s.indexOf('http') === 0; });
+
             const newProd = {
                 id: 'p_' + Date.now(),
                 name: document.getElementById('prod-name').value.trim(),
@@ -1281,6 +1387,7 @@
                 installment: document.getElementById('prod-installment').value.trim() || 'Bao test 15 ngày • Hỗ trợ trả góp CCCD',
                 status: 'Còn hàng',
                 link: document.getElementById('prod-link').value.trim() || 'Nhắn tin trực tiếp để nhận video quay máy & giá tốt',
+                imageUrls: rawImages,
                 desc: document.getElementById('prod-desc').value.trim(),
                 color: colors[appState.products.length % colors.length],
                 icon: icons[appState.products.length % icons.length]
@@ -1987,6 +2094,7 @@
                 const deleteBtn = c.type !== 'profile'
                     ? '<button type="button" onclick="deleteChannel(\'' + escapeHTML(c.id) + '\')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Xóa kênh"><i class="fa-solid fa-trash-can text-xs"></i></button>'
                     : '';
+                const safeUrl = escapeHTML(c.url || 'https://www.facebook.com/');
 
                 return (
                     '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between space-y-3 hover:shadow-md transition">' +
@@ -2003,7 +2111,12 @@
                                 '</div>' +
                                 deleteBtn +
                             '</div>' +
-                            '<div class="flex items-center gap-2">' + modBadge + '</div>' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                                modBadge +
+                                '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline truncate max-w-[180px]" title="' + safeUrl + '">' +
+                                    '<i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở link kênh' +
+                                '</a>' +
+                            '</div>' +
                             '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600 leading-relaxed">' +
                                 '<i class="fa-solid fa-circle-exclamation text-amber-500 mr-1"></i><strong>Lưu ý:</strong> ' + escapeHTML(c.rule) +
                             '</div>' +
@@ -2047,10 +2160,12 @@
         function saveNewGroup(e) {
             e.preventDefault();
             const cat = document.getElementById('grp-cat').value;
+            const rawUrl = (document.getElementById('grp-url').value || '').trim();
             const newChan = {
                 id: 'c_' + Date.now(),
                 type: cat === 'Marketplace' ? 'marketplace' : 'group',
                 name: document.getElementById('grp-name').value.trim(),
+                url: rawUrl || (cat === 'Marketplace' ? 'https://www.facebook.com/marketplace/create/item' : 'https://www.facebook.com/groups/feed/'),
                 category: cat,
                 members: document.getElementById('grp-members').value.trim() || '10K',
                 moderation: document.getElementById('grp-mod').value,
@@ -2061,7 +2176,7 @@
             renderAll();
             closeGroupModal();
             e.target.reset();
-            showToast('Đã thêm kênh mới vào danh sách!', 'success');
+            showToast('Đã thêm kênh mới kèm link Facebook thành công!', 'success');
         }
 
         function deleteChannel(chanId) {
@@ -2274,6 +2389,7 @@
 
                 const autoUpText = optAutoUp ? 'Máy vẫn còn sẵn tại shop, hỗ trợ thu cũ lên đời & trả góp CCCD nha cả nhà!' : '';
                 const nowTime = new Date().toTimeString().slice(0, 5);
+                const numericPrice = String(prod.price || '').replace(/[^\d]/g, '') || '0';
 
                 campaignQueueItems.push({
                     id: 'q_' + Date.now() + '_' + i,
@@ -2281,7 +2397,11 @@
                     channelId: chan.id,
                     channelName: chan.name,
                     channelType: chan.type,
+                    url: chan.url || 'https://www.facebook.com/',
                     productName: prod.name,
+                    price: prod.price,
+                    priceNumber: numericPrice,
+                    imageUrls: Array.isArray(prod.imageUrls) ? prod.imageUrls : [],
                     content: postText,
                     firstComment: firstCommentText,
                     autoUpComment: autoUpText,
@@ -2364,6 +2484,9 @@
                 const copyCommentBtn = item.firstComment
                     ? '<button type="button" onclick="copyQueueComment(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer"><i class="fa-regular fa-comment mr-1"></i>Sao chép Bình luận 1</button>'
                     : '';
+                const imgTag = (item.imageUrls && item.imageUrls.length > 0)
+                    ? '<span class="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700"><i class="fa-regular fa-image mr-1"></i>' + item.imageUrls.length + ' ảnh</span>'
+                    : '';
 
                 return (
                     '<div class="p-4 space-y-2.5 hover:bg-slate-50/70 transition">' +
@@ -2371,12 +2494,16 @@
                             '<div class="min-w-0">' +
                                 '<span class="text-xs font-bold text-slate-900">' + escapeHTML(item.channelName) + '</span>' +
                                 '<span class="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">' + escapeHTML(item.status) + '</span>' +
+                                imgTag +
                             '</div>' +
                             '<span class="text-[11px] text-slate-400 font-mono">' + escapeHTML(item.time) + '</span>' +
                         '</div>' +
                         '<p class="text-xs text-slate-600 whitespace-pre-line bg-slate-50 p-2.5 rounded-xl border border-slate-100">' + escapeHTML(item.content) + '</p>' +
                         commentBox +
                         '<div class="flex flex-wrap gap-2">' +
+                            '<button type="button" onclick="openChannelAndCopy(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer">' +
+                                '<i class="fa-solid fa-up-right-from-square mr-1"></i>Mở FB & Copy' +
+                            '</button>' +
                             '<button type="button" onclick="copyQueuePost(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">' +
                                 '<i class="fa-regular fa-copy mr-1"></i>Sao chép bài' +
                             '</button>' +
@@ -2385,6 +2512,13 @@
                     '</div>'
                 );
             }).join('');
+        }
+
+        function openChannelAndCopy(idx) {
+            const item = campaignQueueItems[idx];
+            if (!item) return;
+            copyToClipboard(item.content, 'Đã copy bài & đang mở "' + item.channelName + '"!');
+            window.open(item.url || 'https://www.facebook.com/', '_blank', 'noopener,noreferrer');
         }
 
         function copyQueuePost(idx) {
@@ -2414,6 +2548,10 @@
                     app: 'AutoSell FB Studio - Mobile Edition',
                     exportedAt: new Date().toISOString(),
                     account: appState.accounts[appState.currentAccount],
+                    delaySettings: {
+                        minSeconds: Math.max(3, parseInt((document.getElementById('camp-delay-min') || {}).value || '15', 10)),
+                        maxSeconds: Math.max(5, parseInt((document.getElementById('camp-delay-max') || {}).value || '30', 10))
+                    },
                     safetySettings: {
                         randomDelay: Boolean(randEl && randEl.checked),
                         humanWarmup: Boolean(warmEl && warmEl.checked),
@@ -2436,7 +2574,463 @@
         }
 
         // =============================================================
-        // 8. MODAL HƯỚNG DẪN, XÁC NHẬN & RENDER TỔNG THỂ
+        // 8. TRÌNH ĐÓNG GÓI & TẢI CHROME EXTENSION (MANIFEST V3)
+        // =============================================================
+        const EXTENSION_FILES = {
+            'manifest.json': JSON.stringify({
+                manifest_version: 3,
+                name: 'AutoSell FB Studio - Trợ lý Đăng bài Điện thoại',
+                version: '1.0.0',
+                description: 'Tự động mở nhóm/Marketplace, điền bài biến thể và nạp ảnh online từ AutoSell FB Studio.',
+                permissions: ['storage', 'tabs', 'scripting', 'activeTab'],
+                host_permissions: ['https://www.facebook.com/*', 'https://m.facebook.com/*', 'https://*/*', 'http://*/*'],
+                action: {
+                    default_popup: 'popup.html',
+                    default_title: 'AutoSell FB Studio'
+                },
+                background: {
+                    service_worker: 'background.js'
+                },
+                content_scripts: [
+                    {
+                        matches: ['https://www.facebook.com/*'],
+                        js: ['content.js'],
+                        run_at: 'document_idle'
+                    }
+                ]
+            }, null, 2),
+
+            'popup.html':
+                '<!DOCTYPE html>\n' +
+                '<html lang="vi">\n' +
+                '<head>\n' +
+                '  <meta charset="UTF-8">\n' +
+                '  <style>\n' +
+                '    body { width: 360px; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 14px; background: #f8fafc; color: #0f172a; }\n' +
+                '    .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #fff; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; }\n' +
+                '    .header h1 { font-size: 15px; margin: 0 0 3px; }\n' +
+                '    .header p { font-size: 11px; margin: 0; color: #bfdbfe; }\n' +
+                '    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }\n' +
+                '    label.file-btn { display: block; text-align: center; background: #eff6ff; border: 1.5px dashed #3b82f6; color: #1d4ed8; font-weight: 700; font-size: 12px; padding: 10px; border-radius: 10px; cursor: pointer; }\n' +
+                '    input[type="file"] { display: none; }\n' +
+                '    .row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 8px; }\n' +
+                '    .btn { width: 100%; border: none; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 6px; }\n' +
+                '    .btn-start { background: #16a34a; color: #fff; }\n' +
+                '    .btn-start:disabled { background: #94a3b8; cursor: not-allowed; }\n' +
+                '    .btn-stop { background: #dc2626; color: #fff; display: none; }\n' +
+                '    .log { background: #0f172a; color: #a7f3d0; font-family: monospace; font-size: 11px; padding: 8px; border-radius: 8px; height: 110px; overflow-y: auto; line-height: 1.4; }\n' +
+                '  </style>\n' +
+                '</head>\n' +
+                '<body>\n' +
+                '  <div class="header">\n' +
+                '    <h1>AutoSell FB Studio Extension</h1>\n' +
+                '    <p>Tự động đăng bài & nạp ảnh online lên Facebook</p>\n' +
+                '  </div>\n' +
+                '  <div class="card">\n' +
+                '    <label class="file-btn" for="jsonInput">+ Nạp file chiến dịch (.JSON)</label>\n' +
+                '    <input type="file" id="jsonInput" accept=".json">\n' +
+                '    <div id="summary" style="font-size:12px; color:#475569; margin-top:8px;">Chưa nạp file chiến dịch nào.</div>\n' +
+                '    <label class="row"><input type="checkbox" id="autoSubmitCb"> Tự động bấm nút "Đăng" (Tắt = dừng chờ kiểm tra)</label>\n' +
+                '    <button id="startBtn" class="btn btn-start" disabled>▶ Bắt đầu chạy trên Facebook</button>\n' +
+                '    <button id="stopBtn" class="btn btn-stop">⏹ Dừng khẩn cấp</button>\n' +
+                '  </div>\n' +
+                '  <div class="log" id="logBox">[Sẵn sàng] Hãy xuất file .JSON từ Web App và nạp vào đây.</div>\n' +
+                '  <script src="popup.js"><' + '/script>\n' +
+                '</body>\n' +
+                '</html>',
+
+            'popup.js':
+                'const jsonInput = document.getElementById("jsonInput");\n' +
+                'const summary = document.getElementById("summary");\n' +
+                'const autoSubmitCb = document.getElementById("autoSubmitCb");\n' +
+                'const startBtn = document.getElementById("startBtn");\n' +
+                'const stopBtn = document.getElementById("stopBtn");\n' +
+                'const logBox = document.getElementById("logBox");\n\n' +
+                'function renderState(state) {\n' +
+                '  if (state && state.campaign && Array.isArray(state.campaign.queue)) {\n' +
+                '    const q = state.campaign.queue;\n' +
+                '    summary.innerHTML = "<strong>Đã nạp:</strong> " + q.length + " kênh (" + (q[0] ? q[0].productName : "") + ")";\n' +
+                '    startBtn.disabled = Boolean(state.running);\n' +
+                '  }\n' +
+                '  if (state && state.running) {\n' +
+                '    startBtn.style.display = "none";\n' +
+                '    stopBtn.style.display = "block";\n' +
+                '  } else {\n' +
+                '    startBtn.style.display = "block";\n' +
+                '    stopBtn.style.display = "none";\n' +
+                '  }\n' +
+                '  if (state && Array.isArray(state.logs) && state.logs.length > 0) {\n' +
+                '    logBox.innerHTML = state.logs.map(l => "<div>" + l + "</div>").join("");\n' +
+                '    logBox.scrollTop = logBox.scrollHeight;\n' +
+                '  }\n' +
+                '}\n\n' +
+                'chrome.storage.local.get(["campaign", "running", "logs"], renderState);\n' +
+                'chrome.storage.onChanged.addListener(() => {\n' +
+                '  chrome.storage.local.get(["campaign", "running", "logs"], renderState);\n' +
+                '});\n\n' +
+                'jsonInput.addEventListener("change", (e) => {\n' +
+                '  const file = e.target.files[0];\n' +
+                '  if (!file) return;\n' +
+                '  const reader = new FileReader();\n' +
+                '  reader.onload = (ev) => {\n' +
+                '    try {\n' +
+                '      const data = JSON.parse(ev.target.result);\n' +
+                '      if (!data || !Array.isArray(data.queue)) throw new Error("File JSON không hợp lệ");\n' +
+                '      chrome.storage.local.set({\n' +
+                '        campaign: data,\n' +
+                '        running: false,\n' +
+                '        logs: ["[OK] Đã nạp " + data.queue.length + " tác vụ đăng bài."]\n' +
+                '      });\n' +
+                '    } catch (err) {\n' +
+                '      summary.textContent = "Lỗi đọc file: " + err.message;\n' +
+                '    }\n' +
+                '  };\n' +
+                '  reader.readAsText(file);\n' +
+                '});\n\n' +
+                'startBtn.addEventListener("click", () => {\n' +
+                '  chrome.runtime.sendMessage({ type: "START_CAMPAIGN", autoSubmit: autoSubmitCb.checked });\n' +
+                '});\n\n' +
+                'stopBtn.addEventListener("click", () => {\n' +
+                '  chrome.runtime.sendMessage({ type: "STOP_CAMPAIGN" });\n' +
+                '});',
+
+            'background.js':
+                'let abortFlag = false;\n\n' +
+                'async function appendLog(msg) {\n' +
+                '  const res = await chrome.storage.local.get(["logs"]);\n' +
+                '  const logs = Array.isArray(res.logs) ? res.logs : [];\n' +
+                '  const time = new Date().toTimeString().slice(0, 8);\n' +
+                '  logs.push("[" + time + "] " + msg);\n' +
+                '  await chrome.storage.local.set({ logs: logs.slice(-40) });\n' +
+                '}\n\n' +
+                'function sleep(ms) {\n' +
+                '  return new Promise((resolve) => {\n' +
+                '    const start = Date.now();\n' +
+                '    const t = setInterval(() => {\n' +
+                '      if (abortFlag || Date.now() - start >= ms) {\n' +
+                '        clearInterval(t);\n' +
+                '        resolve();\n' +
+                '      }\n' +
+                '    }, 250);\n' +
+                '  });\n' +
+                '}\n\n' +
+                'function waitForTabLoad(tabId) {\n' +
+                '  return new Promise((resolve) => {\n' +
+                '    const listener = (id, info) => {\n' +
+                '      if (id === tabId && info.status === "complete") {\n' +
+                '        chrome.tabs.onUpdated.removeListener(listener);\n' +
+                '        resolve();\n' +
+                '      }\n' +
+                '    };\n' +
+                '    chrome.tabs.onUpdated.addListener(listener);\n' +
+                '    setTimeout(() => {\n' +
+                '      chrome.tabs.onUpdated.removeListener(listener);\n' +
+                '      resolve();\n' +
+                '    }, 15000);\n' +
+                '  });\n' +
+                '}\n\n' +
+                'async function fetchImagesAsBase64(urls) {\n' +
+                '  const results = [];\n' +
+                '  for (let i = 0; i < (urls || []).length; i++) {\n' +
+                '    try {\n' +
+                '      const resp = await fetch(urls[i]);\n' +
+                '      if (!resp.ok) continue;\n' +
+                '      const blob = await resp.blob();\n' +
+                '      const buf = await blob.arrayBuffer();\n' +
+                '      const bytes = new Uint8Array(buf);\n' +
+                '      let binary = "";\n' +
+                '      for (let b = 0; b < bytes.byteLength; b++) binary += String.fromCharCode(bytes[b]);\n' +
+                '      results.push({\n' +
+                '        base64: btoa(binary),\n' +
+                '        mimeType: blob.type || "image/png",\n' +
+                '        fileName: "phone_" + Date.now() + "_" + i + ".png"\n' +
+                '      });\n' +
+                '    } catch (e) {\n' +
+                '      await appendLog("Cảnh báo: Không tải được ảnh " + urls[i]);\n' +
+                '    }\n' +
+                '  }\n' +
+                '  return results;\n' +
+                '}\n\n' +
+                'async function runCampaign(autoSubmit) {\n' +
+                '  abortFlag = false;\n' +
+                '  const { campaign } = await chrome.storage.local.get(["campaign"]);\n' +
+                '  if (!campaign || !Array.isArray(campaign.queue)) return;\n\n' +
+                '  await chrome.storage.local.set({ running: true });\n' +
+                '  const minSec = Math.max(8, (campaign.delaySettings && campaign.delaySettings.minSeconds) || 15);\n' +
+                '  const maxSec = Math.max(minSec, (campaign.delaySettings && campaign.delaySettings.maxSeconds) || 30);\n\n' +
+                '  for (let i = 0; i < campaign.queue.length; i++) {\n' +
+                '    if (abortFlag) break;\n' +
+                '    const task = campaign.queue[i];\n' +
+                '    await appendLog("Đang mở (" + (i + 1) + "/" + campaign.queue.length + "): " + task.channelName);\n\n' +
+                '    const tab = await chrome.tabs.create({ url: task.url || "https://www.facebook.com/", active: true });\n' +
+                '    await waitForTabLoad(tab.id);\n' +
+                '    await sleep(4500);\n' +
+                '    if (abortFlag) break;\n\n' +
+                '    const images = await fetchImagesAsBase64(task.imageUrls);\n' +
+                '    try {\n' +
+                '      const reply = await chrome.tabs.sendMessage(tab.id, {\n' +
+                '        type: "EXECUTE_POST",\n' +
+                '        task,\n' +
+                '        images,\n' +
+                '        autoSubmit,\n' +
+                '        index: i + 1,\n' +
+                '        total: campaign.queue.length\n' +
+                '      });\n' +
+                '      await appendLog((reply && reply.message) || "Đã điền xong nội dung & ảnh.");\n' +
+                '    } catch (err) {\n' +
+                '      await appendLog("Lỗi tương tác trang FB: " + err.message);\n' +
+                '    }\n\n' +
+                '    if (i < campaign.queue.length - 1 && !abortFlag) {\n' +
+                '      const waitSec = Math.floor(minSec + Math.random() * (maxSec - minSec + 1));\n' +
+                '      await appendLog("Nghỉ giãn cách an toàn " + waitSec + "s...");\n' +
+                '      await sleep(waitSec * 1000);\n' +
+                '    }\n' +
+                '  }\n\n' +
+                '  await chrome.storage.local.set({ running: false });\n' +
+                '  await appendLog(abortFlag ? "Đã dừng khẩn cấp." : "Hoàn tất toàn bộ chiến dịch!");\n' +
+                '}\n\n' +
+                'chrome.runtime.onMessage.addListener((msg) => {\n' +
+                '  if (msg.type === "START_CAMPAIGN") runCampaign(Boolean(msg.autoSubmit));\n' +
+                '  if (msg.type === "STOP_CAMPAIGN") {\n' +
+                '    abortFlag = true;\n' +
+                '    chrome.storage.local.set({ running: false });\n' +
+                '  }\n' +
+                '});',
+
+            'content.js':
+                'function showHud(text) {\n' +
+                '  let hud = document.getElementById("autosell-fb-hud");\n' +
+                '  if (!hud) {\n' +
+                '    hud = document.createElement("div");\n' +
+                '    hud.id = "autosell-fb-hud";\n' +
+                '    hud.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:999999;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;font-family:sans-serif;font-size:12px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.35);border:1px solid #3b82f6;";\n' +
+                '    document.body.appendChild(hud);\n' +
+                '  }\n' +
+                '  hud.textContent = "🤖 AutoSell FB: " + text;\n' +
+                '}\n\n' +
+                'function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }\n\n' +
+                'function base64ToFile(imgObj, idx) {\n' +
+                '  const bin = atob(imgObj.base64);\n' +
+                '  const arr = new Uint8Array(bin.length);\n' +
+                '  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);\n' +
+                '  return new File([arr], imgObj.fileName || ("img_" + idx + ".png"), { type: imgObj.mimeType || "image/png" });\n' +
+                '}\n\n' +
+                'function pasteTextIntoEditable(el, text) {\n' +
+                '  el.focus();\n' +
+                '  const dt = new DataTransfer();\n' +
+                '  dt.setData("text/plain", text);\n' +
+                '  const pasteEvt = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });\n' +
+                '  el.dispatchEvent(pasteEvt);\n' +
+                '  if (!el.textContent || el.textContent.trim().length === 0) {\n' +
+                '    document.execCommand("insertText", false, text);\n' +
+                '  }\n' +
+                '}\n\n' +
+                'async function attachImagesToScope(scope, images) {\n' +
+                '  if (!images || images.length === 0) return false;\n' +
+                '  let fileInput = scope.querySelector(\'input[type="file"][accept*="image"]\');\n' +
+                '  if (!fileInput) {\n' +
+                '    const photoBtn = Array.from(scope.querySelectorAll(\'[role="button"]\')).find(b => {\n' +
+                '      const lbl = (b.getAttribute("aria-label") || b.textContent || "").toLowerCase();\n' +
+                '      return lbl.includes("ảnh") || lbl.includes("photo");\n' +
+                '    });\n' +
+                '    if (photoBtn) { photoBtn.click(); await sleep(1200); }\n' +
+                '    fileInput = scope.querySelector(\'input[type="file"][accept*="image"]\') || document.querySelector(\'input[type="file"][accept*="image"]\');\n' +
+                '  }\n' +
+                '  if (!fileInput) return false;\n' +
+                '  const dt = new DataTransfer();\n' +
+                '  images.forEach((img, idx) => dt.items.add(base64ToFile(img, idx)));\n' +
+                '  fileInput.files = dt.files;\n' +
+                '  fileInput.dispatchEvent(new Event("change", { bubbles: true }));\n' +
+                '  fileInput.dispatchEvent(new Event("input", { bubbles: true }));\n' +
+                '  return true;\n' +
+                '}\n\n' +
+                'async function handleGroupOrProfile(task, images, autoSubmit) {\n' +
+                '  const triggers = ["bạn viết gì đi", "write something", "tạo bài viết công khai", "bạn đang nghĩ gì", "what\'s on your mind"];\n' +
+                '  const openBtn = Array.from(document.querySelectorAll(\'[role="button"]\')).find(b => {\n' +
+                '    const t = (b.textContent || "").toLowerCase();\n' +
+                '    return triggers.some(k => t.includes(k));\n' +
+                '  });\n' +
+                '  if (openBtn) { openBtn.click(); await sleep(2000); }\n\n' +
+                '  const dialog = document.querySelector(\'[role="dialog"]\') || document;\n' +
+                '  const textbox = dialog.querySelector(\'div[role="textbox"][contenteditable="true"]\');\n' +
+                '  if (!textbox) return { ok: false, message: "Không tìm thấy khung soạn thảo bài viết." };\n\n' +
+                '  pasteTextIntoEditable(textbox, task.content);\n' +
+                '  await sleep(1000);\n' +
+                '  const imgOk = await attachImagesToScope(dialog, images);\n' +
+                '  if (imgOk) await sleep(3000);\n\n' +
+                '  if (autoSubmit) {\n' +
+                '    const postBtn = Array.from(dialog.querySelectorAll(\'[role="button"]\')).find(b => {\n' +
+                '      const lbl = (b.getAttribute("aria-label") || b.textContent || "").trim().toLowerCase();\n' +
+                '      return lbl === "đăng" || lbl === "post";\n' +
+                '    });\n' +
+                '    if (postBtn && postBtn.getAttribute("aria-disabled") !== "true") {\n' +
+                '      postBtn.click();\n' +
+                '      return { ok: true, message: "Đã tự động bấm Đăng bài thành công!" };\n' +
+                '    }\n' +
+                '  }\n' +
+                '  return { ok: true, message: "Đã điền sẵn bài & ảnh — mời bạn kiểm tra và bấm Đăng!" };\n' +
+                '}\n\n' +
+                'async function handleMarketplace(task, images) {\n' +
+                '  await attachImagesToScope(document, images);\n' +
+                '  await sleep(1500);\n' +
+                '  const inputs = Array.from(document.querySelectorAll(\'input[type="text"]\'));\n' +
+                '  if (inputs[0]) {\n' +
+                '    inputs[0].focus();\n' +
+                '    document.execCommand("insertText", false, task.productName);\n' +
+                '  }\n' +
+                '  if (inputs[1]) {\n' +
+                '    inputs[1].focus();\n' +
+                '    document.execCommand("insertText", false, task.priceNumber || "0");\n' +
+                '  }\n' +
+                '  const descArea = document.querySelector("textarea");\n' +
+                '  if (descArea) {\n' +
+                '    descArea.focus();\n' +
+                '    document.execCommand("insertText", false, task.content);\n' +
+                '  }\n' +
+                '  return { ok: true, message: "Đã điền form Marketplace & ảnh — chọn danh mục rồi bấm Tiếp!" };\n' +
+                '}\n\n' +
+                'chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {\n' +
+                '  if (msg.type === "EXECUTE_POST") {\n' +
+                '    showHud("Đang xử lý " + msg.index + "/" + msg.total + ": " + msg.task.channelName);\n' +
+                '    const isMkt = location.href.includes("/marketplace/create");\n' +
+                '    const runner = isMkt ? handleMarketplace(msg.task, msg.images) : handleGroupOrProfile(msg.task, msg.images, msg.autoSubmit);\n' +
+                '    runner.then(res => {\n' +
+                '      showHud(res.message);\n' +
+                '      sendResponse(res);\n' +
+                '    });\n' +
+                '    return true;\n' +
+                '  }\n' +
+                '});'
+        };
+
+        let currentExtFileName = 'manifest.json';
+
+        function selectExtFile(fileName) {
+            if (!EXTENSION_FILES[fileName]) return;
+            currentExtFileName = fileName;
+            const viewer = document.getElementById('ext-code-viewer');
+            if (viewer) viewer.textContent = EXTENSION_FILES[fileName];
+
+            const btns = document.querySelectorAll('.ext-tab-btn');
+            for (let i = 0; i < btns.length; i++) {
+                const btn = btns[i];
+                const isSelected = btn.getAttribute('data-extfile') === fileName;
+                if (isSelected) {
+                    btn.className = 'ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-bold bg-slate-900 text-white cursor-pointer';
+                } else {
+                    btn.className = 'ext-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-mono font-semibold bg-white text-slate-600 border border-b-0 border-slate-200 hover:bg-slate-100 cursor-pointer';
+                }
+            }
+        }
+
+        function copyCurrentExtFile() {
+            const content = EXTENSION_FILES[currentExtFileName];
+            if (!content) return;
+            copyToClipboard(content, 'Đã sao chép mã nguồn tệp ' + currentExtFileName + '!');
+        }
+
+        /**
+         * Tính mã kiểm tra CRC32 chuẩn PKZIP
+         */
+        function computeCRC32(bytes) {
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < bytes.length; i++) {
+                crc ^= bytes[i];
+                for (let j = 0; j < 8; j++) {
+                    crc = (crc & 1) ? ((crc >>> 1) ^ 0xEDB88320) : (crc >>> 1);
+                }
+            }
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        /**
+         * Đóng gói và tải xuống trọn bộ Chrome Extension dưới dạng file .ZIP chuẩn (không cần thư viện ngoài)
+         */
+        function downloadExtensionZip() {
+            try {
+                const encoder = new TextEncoder();
+                const fileNames = Object.keys(EXTENSION_FILES);
+                const localParts = [];
+                const centralParts = [];
+                let offset = 0;
+
+                for (let i = 0; i < fileNames.length; i++) {
+                    const name = fileNames[i];
+                    const nameBytes = encoder.encode(name);
+                    const dataBytes = encoder.encode(EXTENSION_FILES[name]);
+                    const crc = computeCRC32(dataBytes);
+
+                    // Local File Header (30 bytes + name)
+                    const localHeader = new ArrayBuffer(30 + nameBytes.length);
+                    const lView = new DataView(localHeader);
+                    lView.setUint32(0, 0x04034b50, true);
+                    lView.setUint16(4, 20, true);
+                    lView.setUint16(6, 0x0800, true); // UTF-8 flag
+                    lView.setUint16(8, 0, true); // STORE (không nén)
+                    lView.setUint16(10, 0, true);
+                    lView.setUint16(12, 0, true);
+                    lView.setUint32(14, crc, true);
+                    lView.setUint32(18, dataBytes.length, true);
+                    lView.setUint32(22, dataBytes.length, true);
+                    lView.setUint16(26, nameBytes.length, true);
+                    lView.setUint16(28, 0, true);
+                    new Uint8Array(localHeader, 30).set(nameBytes);
+
+                    localParts.push(new Uint8Array(localHeader), dataBytes);
+
+                    // Central Directory Header (46 bytes + name)
+                    const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+                    const cView = new DataView(centralHeader);
+                    cView.setUint32(0, 0x02014b50, true);
+                    cView.setUint16(4, 20, true);
+                    cView.setUint16(6, 20, true);
+                    cView.setUint16(8, 0x0800, true);
+                    cView.setUint16(10, 0, true);
+                    cView.setUint16(12, 0, true);
+                    cView.setUint16(14, 0, true);
+                    cView.setUint32(16, crc, true);
+                    cView.setUint32(20, dataBytes.length, true);
+                    cView.setUint32(24, dataBytes.length, true);
+                    cView.setUint16(28, nameBytes.length, true);
+                    cView.setUint16(30, 0, true);
+                    cView.setUint16(32, 0, true);
+                    cView.setUint16(34, 0, true);
+                    cView.setUint16(36, 0, true);
+                    cView.setUint32(38, 0, true);
+                    cView.setUint32(42, offset, true);
+                    new Uint8Array(centralHeader, 46).set(nameBytes);
+
+                    centralParts.push(new Uint8Array(centralHeader));
+                    offset += localHeader.byteLength + dataBytes.length;
+                }
+
+                const centralSize = centralParts.reduce(function(sum, p) { return sum + p.length; }, 0);
+                const eocd = new ArrayBuffer(22);
+                const eView = new DataView(eocd);
+                eView.setUint32(0, 0x06054b50, true);
+                eView.setUint16(4, 0, true);
+                eView.setUint16(6, 0, true);
+                eView.setUint16(8, fileNames.length, true);
+                eView.setUint16(10, fileNames.length, true);
+                eView.setUint32(12, centralSize, true);
+                eView.setUint32(16, offset, true);
+                eView.setUint16(20, 0, true);
+
+                const zipBlob = new Blob(localParts.concat(centralParts, [new Uint8Array(eocd)]), { type: 'application/zip' });
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'autosell-fb-extension.zip';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Đã tải trọn bộ autosell-fb-extension.zip! Hãy giải nén và nạp vào chrome://extensions.', 'success');
+            } catch (err) {
+                showToast('Lỗi đóng gói ZIP: ' + err.message, 'error');
+            }
+        }
+
+        // =============================================================
+        // 9. MODAL HƯỚNG DẪN, XÁC NHẬN & RENDER TỔNG THỂ
         // =============================================================
         function openInfoModal() {
             const modal = document.getElementById('info-modal');
@@ -2566,6 +3160,7 @@
                 renderChannels();
                 renderCampaignTargets();
                 renderAntiDupCanvas();
+                selectExtFile(currentExtFileName);
             } catch (err) {
                 console.error('Lỗi khởi tạo giao diện:', err);
             }
@@ -2607,6 +3202,10 @@
         window.startCampaign = startCampaign;
         window.clearLiveLogs = clearLiveLogs;
         window.exportCampaignJSON = exportCampaignJSON;
+        window.openChannelAndCopy = openChannelAndCopy;
+        window.selectExtFile = selectExtFile;
+        window.copyCurrentExtFile = copyCurrentExtFile;
+        window.downloadExtensionZip = downloadExtensionZip;
         window.copyQueuePost = copyQueuePost;
         window.copyQueueComment = copyQueueComment;
         window.openConfirmModal = openConfirmModal;
