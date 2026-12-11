@@ -112,13 +112,13 @@
                 <!-- Thanh đo độ an toàn tài khoản -->
                 <div class="mt-3 bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
                     <div class="flex items-center justify-between text-xs mb-1.5">
-                        <span class="text-slate-300 font-medium"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Độ an toàn Nick</span>
-                        <span id="sidebar-trust-score" class="text-emerald-400 font-bold">95/100</span>
+                        <span class="text-slate-300 font-medium"><i class="fa-solid fa-gauge-high text-emerald-400 mr-1"></i>Hạn mức đăng hôm nay</span>
+                        <span id="sidebar-trust-score" class="text-emerald-400 font-bold">0%</span>
                     </div>
                     <div class="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
                         <div id="sidebar-trust-bar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 95%"></div>
                     </div>
-                    <p id="sidebar-quota-text" class="text-[11px] text-slate-400 mt-1.5">Hạn mức an toàn: <strong class="text-white">3 / 15</strong> bài hôm nay</p>
+                    <p id="sidebar-quota-text" class="text-[11px] text-slate-400 mt-1.5">Đang tải hạn mức...</p>
                 </div>
             </div>
 
@@ -212,8 +212,8 @@
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
                             <div>
                                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Bài đăng hôm nay</p>
-                                <h3 id="kpi-posts-today" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">3 / 15</h3>
-                                <p class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Trong ngưỡng an toàn</p>
+                                <h3 id="kpi-posts-today" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0 / 15</h3>
+                                <p id="kpi-quota-note" class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Trong ngưỡng an toàn</p>
                             </div>
                             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
                                 <i class="fa-solid fa-paper-plane"></i>
@@ -245,7 +245,7 @@
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
                             <div>
                                 <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Biến thể AI đã tạo</p>
-                                <h3 id="kpi-ai-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">16</h3>
+                                <h3 id="kpi-ai-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</h3>
                                 <p class="text-xs text-purple-600 font-medium mt-1.5"><i class="fa-solid fa-sparkles mr-1"></i>Chống trùng lặp 100%</p>
                             </div>
                             <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
@@ -365,6 +365,69 @@
                         <button type="button" onclick="openProductModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-plus"></i> Nhập máy mới vào kho
                         </button>
+                    </div>
+
+                    <!-- Đồng bộ kho từ A.I Store -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-slate-900 text-sm">Đồng bộ kho từ A.I Store</h4>
+                                    <p class="text-xs text-slate-500">Lấy thẳng máy còn hàng từ <strong>aistore-8f52c</strong> / collection <strong>products</strong></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleAiStorePanel()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-sliders mr-1.5"></i>Cấu hình
+                                </button>
+                                <button type="button" onclick="syncAiStore()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+                                    <i class="fa-solid fa-rotate mr-1.5"></i>Đồng bộ ngay
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="aistore-panel" class="hidden p-5 bg-slate-50 border-b border-slate-100 space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="ais-email" class="text-xs font-semibold text-slate-700 block mb-1">Email A.I Store</label>
+                                    <input type="email" id="ais-email" autocomplete="username" placeholder="email@gmail.com" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="ais-pass" class="text-xs font-semibold text-slate-700 block mb-1">Mật khẩu</label>
+                                    <input type="password" id="ais-pass" autocomplete="current-password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="ais-link" class="text-xs font-semibold text-slate-700 block mb-1">Zalo / Hotline mặc định <span class="font-normal text-slate-400">(dùng cho Bình luận 1)</span></label>
+                                    <input type="text" id="ais-link" placeholder="Zalo/Call: 09xx.xxx.xxx • Ship COD kiểm hàng" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="ais-install" class="text-xs font-semibold text-slate-700 block mb-1">Chính sách BH / Trả góp mặc định</label>
+                                    <input type="text" id="ais-install" placeholder="Bao test 15 ngày • BH 6 tháng • Góp CCCD" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-4 pt-1">
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="ais-only-store" class="w-4 h-4 text-blue-600 rounded"> Chỉ lấy kho cửa hàng (bỏ máy liên kết)
+                                </label>
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="ais-clean-sold" class="w-4 h-4 text-blue-600 rounded"> Tự gỡ máy đã bán bên A.I Store
+                                </label>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-800 leading-relaxed">
+                                <i class="fa-solid fa-circle-info mr-1"></i>
+                                Collection <strong>products</strong> không có field ảnh, nên đồng bộ chỉ mang về tên, giá, thông số và tình trạng. Link ảnh anh dán trong app này sẽ được <strong>giữ nguyên</strong> qua mọi lần đồng bộ sau. Mật khẩu chỉ lưu trong máy anh.
+                            </div>
+                            <button type="button" onclick="saveAiStoreCfg(true)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Lưu cấu hình
+                            </button>
+                        </div>
+
+                        <div id="aistore-msg" class="px-5 py-3 text-xs text-slate-500 border-b border-slate-100">Chưa đồng bộ lần nào.</div>
                     </div>
 
                     <!-- Danh sách sản phẩm -->
@@ -884,12 +947,18 @@
                         <input type="text" id="grp-members" value="58.4K" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
                     </div>
                 </div>
-                <div>
-                    <label for="grp-mod" class="text-xs font-semibold text-slate-700 block mb-1">Chế độ kiểm duyệt</label>
-                    <select id="grp-mod" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
-                        <option value="open">Đăng trực tiếp (Không kiểm duyệt)</option>
-                        <option value="moderated">Có kiểm duyệt quản trị viên</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="grp-mod" class="text-xs font-semibold text-slate-700 block mb-1">Chế độ kiểm duyệt</label>
+                        <select id="grp-mod" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
+                            <option value="open">Đăng trực tiếp (Không kiểm duyệt)</option>
+                            <option value="moderated">Có kiểm duyệt quản trị viên</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="grp-cooldown" class="text-xs font-semibold text-slate-700 block mb-1">Giãn cách đăng lại (giờ)</label>
+                        <input type="number" id="grp-cooldown" value="24" min="1" max="720" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
                 </div>
                 <div>
                     <label for="grp-rule" class="text-xs font-semibold text-slate-700 block mb-1">Cảnh báo nội quy nhóm</label>
@@ -962,10 +1031,11 @@
         const defaultState = {
             currentAccount: 'acc_1',
             accounts: {
-                acc_1: { name: 'Mobile Store - Chuyên iPhone Zin (Chính)', trustScore: 95, postsToday: 3, dailyLimit: 15 },
-                acc_2: { name: 'Kho Máy Lướt - Hỗ Trợ Trả Góp (Phụ 1)', trustScore: 82, postsToday: 1, dailyLimit: 10 }
+                acc_1: { name: 'Mobile Store - Chuyên iPhone Zin (Chính)', postsToday: 0, dailyLimit: 15, lastPostDate: '' },
+                acc_2: { name: 'Kho Máy Lướt - Hỗ Trợ Trả Góp (Phụ 1)', postsToday: 0, dailyLimit: 10, lastPostDate: '' }
             },
-            aiGeneratedCount: 16,
+            aiGeneratedCount: 0,
+            aistore: { email: '', pass: '', onlyStore: true, cleanSold: true, defaultLink: '', defaultInstallment: '', lastSyncAt: 0 },
             products: [
                 {
                     id: 'p1',
@@ -1043,11 +1113,7 @@
                 { id: 'c_grp_2', type: 'group', name: 'Hội Trao Đổi Điện Thoại Lướt Zin Đẹp Toàn Quốc', url: 'https://www.facebook.com/groups/feed/', category: 'Điện thoại Cũ - Lướt', members: '96.5K', moderation: 'moderated', rule: 'Admin duyệt bài trong 15p, không giật tít spam, không đăng SĐT trực tiếp.' },
                 { id: 'c_grp_3', type: 'group', name: 'Chợ Mua Bán Điện Thoại & Đồ Công Nghệ Khu Vực', url: 'https://www.facebook.com/groups/feed/', category: 'Chợ Địa Phương', members: '68.2K', moderation: 'open', rule: 'Khách địa phương hay hỏi trả góp và giao trực tiếp, nên nhấn mạnh bảo hành.' }
             ],
-            recentLogs: [
-                { time: '10:25', channel: 'Chợ Mua Bán iPhone Cũ Mới Giá Tốt', product: 'iPhone 15 Pro Max 256GB Titan Tự Nhiên', status: 'success', note: 'Đã đăng + Bình luận 1 (Zalo/Trả góp)' },
-                { time: '09:48', channel: 'Marketplace - Khu vực Trung tâm & Lân cận', product: 'iPhone 14 Pro 128GB Tím Deep Purple', status: 'success', note: 'Đã làm mới tin (Auto-Renew)' },
-                { time: '08:40', channel: 'Tường cá nhân (Profile Chính)', product: 'Samsung Galaxy S24 Ultra 5G 256GB', status: 'success', note: 'Đã đăng kèm ảnh sạch EXIF' }
-            ]
+            recentLogs: []
         };
 
         // Biến trạng thái chạy trong phiên
@@ -1070,6 +1136,10 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.channels)) {
+                        // Gộp các khoá mới vào dữ liệu cũ đã lưu trong máy
+                        parsed.aistore = Object.assign({}, defaultState.aistore, parsed.aistore || {});
+                        if (typeof parsed.aiGeneratedCount !== 'number') parsed.aiGeneratedCount = 0;
+                        if (!Array.isArray(parsed.recentLogs)) parsed.recentLogs = [];
                         return parsed;
                     }
                 }
@@ -1164,6 +1234,57 @@
         }
 
         // =============================================================
+        // 1b. HẠN MỨC NGÀY & GIÃN CÁCH TỪNG NHÓM (chặn thật, không chỉ hiển thị)
+        // =============================================================
+        function todayKey() {
+            const d = new Date();
+            return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        }
+
+        /** Sang ngày mới thì bộ đếm bài về 0. Trước đây nó cộng dồn mãi mãi. */
+        function rollDailyCounter() {
+            let changed = false;
+            const keys = Object.keys(appState.accounts || {});
+            for (let i = 0; i < keys.length; i++) {
+                const acc = appState.accounts[keys[i]];
+                if (acc && acc.lastPostDate !== todayKey()) {
+                    acc.postsToday = 0;
+                    acc.lastPostDate = todayKey();
+                    changed = true;
+                }
+            }
+            if (changed) saveState();
+        }
+
+        function channelCooldownHours(c) {
+            const h = Number(c && c.cooldownHours);
+            return (isFinite(h) && h > 0) ? h : 24;
+        }
+
+        /** Còn bao nhiêu mili giây nữa mới được đăng lại vào kênh này. 0 = đăng được. */
+        function channelCooldownLeft(c) {
+            if (!c || !c.lastPostedAt) return 0;
+            const ms = c.lastPostedAt + channelCooldownHours(c) * 3600000 - Date.now();
+            return ms > 0 ? ms : 0;
+        }
+
+        function cooldownLabel(c) {
+            const left = channelCooldownLeft(c);
+            if (!left) return '';
+            const h = Math.floor(left / 3600000);
+            const m = Math.ceil((left % 3600000) / 60000);
+            return h > 0 ? ('còn ' + h + 'h' + (m ? m + 'p' : '')) : ('còn ' + m + 'p');
+        }
+
+        function quotaInfo() {
+            rollDailyCounter();
+            const acc = appState.accounts[appState.currentAccount] || { postsToday: 0, dailyLimit: 15 };
+            const limit = Math.max(1, Number(acc.dailyLimit) || 15);
+            const used = Math.max(0, Number(acc.postsToday) || 0);
+            return { acc: acc, used: used, limit: limit, left: Math.max(0, limit - used), pct: Math.min(100, Math.round(used / limit * 100)) };
+        }
+
+        // =============================================================
         // 2. ĐIỀU HƯỚNG TAB, SIDEBAR & TÀI KHOẢN
         // =============================================================
         const TAB_META = {
@@ -1254,7 +1375,7 @@
         }
 
         function renderAccountStats() {
-            const acc = appState.accounts[appState.currentAccount] || appState.accounts.acc_1;
+            const q = quotaInfo();
             const selector = document.getElementById('account-selector');
             if (selector) selector.value = appState.currentAccount;
 
@@ -1262,17 +1383,38 @@
             const barEl = document.getElementById('sidebar-trust-bar');
             const quotaEl = document.getElementById('sidebar-quota-text');
             const kpiPosts = document.getElementById('kpi-posts-today');
+            const kpiNote = document.getElementById('kpi-quota-note');
 
-            if (scoreEl) scoreEl.textContent = acc.trustScore + '/100';
+            // Màu theo mức đã dùng: xanh < 70%, vàng < 100%, đỏ khi hết hạn mức
+            const tone = q.pct >= 100 ? 'rose' : (q.pct >= 70 ? 'amber' : 'emerald');
+            const toneText = { emerald: 'text-emerald-400', amber: 'text-amber-400', rose: 'text-rose-400' }[tone];
+            const toneBar = { emerald: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400' }[tone];
+
+            if (scoreEl) {
+                scoreEl.textContent = q.pct + '%';
+                scoreEl.className = 'font-bold ' + toneText;
+            }
             if (barEl) {
-                barEl.style.width = acc.trustScore + '%';
-                barEl.className = 'h-1.5 rounded-full transition-all duration-500 ' + (acc.trustScore >= 85 ? 'bg-emerald-400' : 'bg-amber-400');
+                barEl.style.width = q.pct + '%';
+                barEl.className = 'h-1.5 rounded-full transition-all duration-500 ' + toneBar;
             }
             if (quotaEl) {
-                quotaEl.innerHTML = 'Hạn mức an toàn: <strong class="text-white">' + acc.postsToday + ' / ' + acc.dailyLimit + '</strong> bài hôm nay';
+                quotaEl.innerHTML = q.left > 0
+                    ? ('Còn <strong class="text-white">' + q.left + '</strong> / ' + q.limit + ' bài trong hôm nay')
+                    : ('<strong class="text-rose-300">Đã hết hạn mức ' + q.limit + ' bài hôm nay</strong>');
             }
-            if (kpiPosts) {
-                kpiPosts.textContent = acc.postsToday + ' / ' + acc.dailyLimit;
+            if (kpiPosts) kpiPosts.textContent = q.used + ' / ' + q.limit;
+            if (kpiNote) {
+                if (q.left <= 0) {
+                    kpiNote.className = 'text-xs text-rose-600 font-medium mt-1.5';
+                    kpiNote.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Hết hạn mức — chiến dịch sẽ bị chặn';
+                } else if (q.pct >= 70) {
+                    kpiNote.className = 'text-xs text-amber-600 font-medium mt-1.5';
+                    kpiNote.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Sắp chạm hạn mức, còn ' + q.left + ' bài';
+                } else {
+                    kpiNote.className = 'text-xs text-emerald-600 font-medium mt-1.5';
+                    kpiNote.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Còn ' + q.left + ' bài trong hạn mức';
+                }
             }
         }
 
@@ -1445,6 +1587,212 @@
                 select.value = prodId;
                 renderAntiDupCanvas();
                 select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // =============================================================
+        // 3b. ĐỒNG BỘ KHO MÁY TỪ A.I STORE (Firestore)
+        //     Cấu hình và quy ước field lấy thẳng từ mã nguồn A.I Store.
+        // =============================================================
+        const AISTORE_CONFIG = {
+            apiKey: 'AIzaSyDvnLFK5iXODfWVlGZ9PQpPu4GnjQpV6WE',
+            authDomain: 'aistore-8f52c.firebaseapp.com',
+            projectId: 'aistore-8f52c',
+            storageBucket: 'aistore-8f52c.firebasestorage.app',
+            messagingSenderId: '583634019386',
+            appId: '1:583634019386:web:79e1247c62797788ebc103'
+        };
+
+        // Màu thẻ & biểu tượng theo hãng, khớp danh sách hãng bên A.I Store
+        const BRAND_STYLE = {
+            'iPhone':     { color: '#334155', icon: '📱' },
+            'Samsung':    { color: '#0f766e', icon: '📸' },
+            'Xiaomi':     { color: '#b45309', icon: '⚡' },
+            'Redmi':      { color: '#b45309', icon: '⚡' },
+            'POCO':       { color: '#b45309', icon: '⚡' },
+            'OPPO':       { color: '#1d4ed8', icon: '📲' },
+            'Realme':     { color: '#1d4ed8', icon: '📲' },
+            'Vivo':       { color: '#6d28d9', icon: '📲' },
+            'iQOO':       { color: '#6d28d9', icon: '📲' },
+            'Huawei':     { color: '#be123c', icon: '📱' },
+            'Honor':      { color: '#be123c', icon: '📱' },
+            'Linh kiện':  { color: '#475569', icon: '🔧' }
+        };
+
+        function vndText(n) {
+            const v = Math.round(Number(n) || 0);
+            return v.toLocaleString('vi-VN') + 'đ';
+        }
+
+        /**
+         * Đổi 1 document "products" của A.I Store thành 1 máy trong app này.
+         * Quy ước ghép tên và chọn giá giống hệt nút "Copy list" bên A.I Store.
+         * existing = bản ghi đã có trong app, dùng để giữ lại thứ anh tự nhập.
+         */
+        function mapAiStoreProduct(item, docId, cfg, existing) {
+            const brand = String(item.brand || '').trim();
+            const rawName = String(item.name || '').trim();
+            const fullName = [(brand && brand !== 'Khác') ? brand : '', rawName]
+                .filter(Boolean).join(' ').trim() || rawName;
+            const spec = [item.ram, item.storage].filter(Boolean).join('/');
+            const priceNum = Number(item.selling_price || item.sellingPrice)
+                          || Number(item.listed_price || item.listedPrice) || 0;
+            const bat = item.battery ? ('Pin ' + String(item.battery).replace(/%\s*$/, '') + '%') : '';
+            const style = BRAND_STYLE[brand] || { color: '#2563eb', icon: '📱' };
+            const st = String(item.status || 'AVAILABLE').toUpperCase();
+            const composedDesc = [
+                item.condition,
+                item.appearance,
+                item.accessories ? ('Phụ kiện kèm: ' + item.accessories) : ''
+            ].filter(Boolean).join('. ');
+
+            return {
+                id: existing ? existing.id : ('ais_' + String(item.id || docId)),
+                src: String(item.id || docId),
+                name: fullName,
+                price: vndText(priceNum),
+                category: brand || 'Khác',
+                specs: [spec, item.color].filter(Boolean).join(' • '),
+                battery: [item.condition, item.appearance, bat].filter(Boolean).join(' • '),
+                status: (st === 'SOLD') ? 'Đã bán' : 'Còn hàng',
+                color: style.color,
+                icon: style.icon,
+                // Những thứ A.I Store không có: giữ nguyên bản anh đã nhập trong app này
+                installment: (existing && existing.installment) || cfg.defaultInstallment || '',
+                link: (existing && existing.link) || cfg.defaultLink || '',
+                imageUrls: (existing && Array.isArray(existing.imageUrls) && existing.imageUrls.length)
+                    ? existing.imageUrls : [],
+                desc: (existing && existing.desc) || composedDesc || fullName,
+                // cờ tạm để lọc, xoá trước khi lưu
+                _warehouse: String(item.warehouse || 'STORE').toUpperCase(),
+                _status: st,
+                _clone: !!(item.is_partner_sale_clone || item.isPartnerSaleClone)
+                        || String(item.id || docId).indexOf('sold-partner-') === 0
+            };
+        }
+
+        function toggleAiStorePanel() {
+            const el = document.getElementById('aistore-panel');
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function renderAiStoreCfg() {
+            const cfg = appState.aistore || {};
+            const set = function(id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; };
+            const chk = function(id, val) { const el = document.getElementById(id); if (el) el.checked = val !== false; };
+            set('ais-email', cfg.email);
+            set('ais-pass', cfg.pass);
+            set('ais-link', cfg.defaultLink);
+            set('ais-install', cfg.defaultInstallment);
+            chk('ais-only-store', cfg.onlyStore);
+            chk('ais-clean-sold', cfg.cleanSold);
+            if (cfg.lastSyncAt) {
+                const msg = document.getElementById('aistore-msg');
+                if (msg && msg.textContent.indexOf('Chưa đồng bộ') === 0) {
+                    msg.textContent = 'Lần đồng bộ gần nhất: ' + new Date(cfg.lastSyncAt).toLocaleString('vi-VN');
+                }
+            }
+        }
+
+        function saveAiStoreCfg(notify) {
+            const get = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+            const chk = function(id) { const el = document.getElementById(id); return el ? el.checked : true; };
+            appState.aistore = Object.assign({}, appState.aistore, {
+                email: get('ais-email'),
+                pass: (document.getElementById('ais-pass') || {}).value || '',
+                defaultLink: get('ais-link'),
+                defaultInstallment: get('ais-install'),
+                onlyStore: chk('ais-only-store'),
+                cleanSold: chk('ais-clean-sold')
+            });
+            saveState();
+            if (notify) showToast('Đã lưu cấu hình đồng bộ A.I Store.', 'success');
+        }
+
+        async function syncAiStore() {
+            saveAiStoreCfg(false);
+            const cfg = appState.aistore || {};
+            const msgEl = document.getElementById('aistore-msg');
+            const show = function(html, cls) {
+                if (!msgEl) return;
+                msgEl.className = 'px-5 py-3 text-xs border-b border-slate-100 ' + (cls || 'text-slate-500');
+                msgEl.innerHTML = html;
+            };
+
+            show('<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang kết nối kho A.I Store...', 'text-slate-500');
+            try {
+                const mods = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js')
+                ]);
+                const appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+                const fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(AISTORE_CONFIG);
+
+                if (cfg.email && cfg.pass) {
+                    const auth = authMod.getAuth(fbApp);
+                    if (!auth.currentUser) {
+                        show('<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang đăng nhập...', 'text-slate-500');
+                        try {
+                            await authMod.signInWithEmailAndPassword(auth, cfg.email, cfg.pass);
+                        } catch (e) {
+                            const c = String((e && e.code) || '');
+                            return show(/password|credential|user-not-found|invalid-email/i.test(c)
+                                ? 'Sai email hoặc mật khẩu A.I Store. Kiểm tra lại rồi đồng bộ lần nữa.'
+                                : 'Không đăng nhập được: ' + escapeHTML((e && e.message) || c), 'text-rose-600');
+                        }
+                    }
+                }
+
+                const snap = await fsMod.getDocs(fsMod.collection(fsMod.getFirestore(fbApp), 'products'));
+                let added = 0, updated = 0, soldCount = 0, skipped = 0, removed = 0;
+                const seen = {};
+
+                snap.forEach(function(docSnap) {
+                    const item = docSnap.data();
+                    const srcId = String(item.id || docSnap.id);
+                    const existing = appState.products.find(function(x) { return x.src === srcId; });
+                    const m = mapAiStoreProduct(item, docSnap.id, cfg, existing);
+
+                    if (!m.name) { skipped++; return; }
+                    if (m._clone) { skipped++; return; }
+                    if (m._status !== 'AVAILABLE') { soldCount++; return; }
+                    if (cfg.onlyStore !== false && m._warehouse !== 'STORE') { skipped++; return; }
+
+                    seen[m.src] = true;
+                    delete m._clone; delete m._status; delete m._warehouse;
+
+                    if (existing) { Object.assign(existing, m); updated++; }
+                    else { appState.products.unshift(m); added++; }
+                });
+
+                // Máy đã bán bên A.I Store thì gỡ khỏi app. Máy anh tự nhập tay (không có src) không bị đụng.
+                if (cfg.cleanSold !== false) {
+                    const before = appState.products.length;
+                    appState.products = appState.products.filter(function(p) { return !p.src || seen[p.src]; });
+                    removed = before - appState.products.length;
+                }
+
+                appState.aistore.lastSyncAt = Date.now();
+                saveState();
+                renderAll();
+
+                show('<strong class="text-emerald-700">Xong lúc ' + new Date().toLocaleTimeString('vi-VN') + '.</strong> '
+                    + 'Thêm mới ' + added + ', cập nhật ' + updated
+                    + (removed ? (', gỡ ' + removed + ' máy đã bán') : '')
+                    + '. Bỏ qua ' + soldCount + ' máy đã bán và ' + skipped + ' mục không thuộc kho cửa hàng.',
+                    'text-slate-600');
+                showToast('Đã đồng bộ ' + (added + updated) + ' máy từ A.I Store!', 'success');
+
+            } catch (err) {
+                const c = String((err && err.code) || (err && err.message) || err);
+                if (/permission|insufficient/i.test(c)) {
+                    return show('Firestore từ chối đọc. Hãy mở <strong>Cấu hình</strong> nhập email + mật khẩu A.I Store rồi đồng bộ lại.', 'text-rose-600');
+                }
+                if (/network|fetch|Failed to fetch|import/i.test(c)) {
+                    return show('Không tải được Firebase. Kiểm tra mạng, hoặc mở app bằng http/https chứ không mở file trực tiếp từ ổ đĩa.', 'text-rose-600');
+                }
+                show('Lỗi: ' + escapeHTML((err && err.message) || c), 'text-rose-600');
             }
         }
 
@@ -2095,6 +2443,10 @@
                     ? '<button type="button" onclick="deleteChannel(\'' + escapeHTML(c.id) + '\')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Xóa kênh"><i class="fa-solid fa-trash-can text-xs"></i></button>'
                     : '';
                 const safeUrl = escapeHTML(c.url || 'https://www.facebook.com/');
+                const coolLeft = channelCooldownLeft(c);
+                const coolBadge = coolLeft > 0
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">Chờ ' + escapeHTML(cooldownLabel(c)) + '</span>'
+                    : (c.lastPostedAt ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Sẵn sàng đăng</span>' : '');
 
                 return (
                     '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col justify-between space-y-3 hover:shadow-md transition">' +
@@ -2111,8 +2463,8 @@
                                 '</div>' +
                                 deleteBtn +
                             '</div>' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                                modBadge +
+                            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                                modBadge + coolBadge +
                                 '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline truncate max-w-[180px]" title="' + safeUrl + '">' +
                                     '<i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở link kênh' +
                                 '</a>' +
@@ -2169,6 +2521,8 @@
                 category: cat,
                 members: document.getElementById('grp-members').value.trim() || '10K',
                 moderation: document.getElementById('grp-mod').value,
+                cooldownHours: Math.max(1, parseInt(document.getElementById('grp-cooldown').value, 10) || 24),
+                lastPostedAt: 0,
                 rule: document.getElementById('grp-rule').value.trim() || 'Công khai rõ thông số & giá máy, đẩy SĐT sang Bình luận 1.'
             };
             appState.channels.push(newChan);
@@ -2202,13 +2556,17 @@
             if (!container) return;
 
             container.innerHTML = appState.channels.map(function(c, idx) {
-                const checkedAttr = idx < 3 ? ' checked' : '';
+                const cooling = channelCooldownLeft(c) > 0;
+                const checkedAttr = (idx < 3 && !cooling) ? ' checked' : '';
                 const modLabel = c.moderation === 'moderated' ? 'Có duyệt bài' : 'Đăng trực tiếp';
+                const coolTag = cooling
+                    ? '<span class="ml-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Chờ ' + escapeHTML(cooldownLabel(c)) + '</span>'
+                    : '';
                 return (
-                    '<label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">' +
-                        '<input type="checkbox" value="' + escapeHTML(c.id) + '" class="camp-target-cb mt-0.5 w-4 h-4 text-blue-600 rounded"' + checkedAttr + '>' +
+                    '<label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer' + (cooling ? ' opacity-60' : '') + '">' +
+                        '<input type="checkbox" value="' + escapeHTML(c.id) + '" class="camp-target-cb mt-0.5 w-4 h-4 text-blue-600 rounded"' + checkedAttr + (cooling ? ' disabled' : '') + '>' +
                         '<div class="min-w-0 flex-1">' +
-                            '<div class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(c.name) + '</div>' +
+                            '<div class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(c.name) + coolTag + '</div>' +
                             '<div class="text-[10px] text-slate-500">' + escapeHTML(c.category) + ' • ' + modLabel + '</div>' +
                         '</div>' +
                     '</label>'
@@ -2219,6 +2577,7 @@
         function toggleAllCampaignTargets(checked) {
             const cbs = document.querySelectorAll('.camp-target-cb');
             for (let i = 0; i < cbs.length; i++) {
+                if (cbs[i].disabled) { cbs[i].checked = false; continue; }
                 cbs[i].checked = checked;
             }
         }
@@ -2295,6 +2654,25 @@
             });
             if (selectedChannels.length === 0) {
                 showToast('Hãy tick chọn ít nhất 1 kênh đích (Tường, Marketplace hoặc Nhóm)!', 'warning');
+                return;
+            }
+
+            // --- CHẶN 1: hạn mức bài trong ngày ---
+            const q = quotaInfo();
+            if (q.left <= 0) {
+                showToast('Đã hết hạn mức ' + q.limit + ' bài hôm nay. Mai chạy tiếp, hoặc nâng hạn mức trong dữ liệu tài khoản.', 'error');
+                return;
+            }
+            if (selectedChannels.length > q.left) {
+                showToast('Chỉ còn ' + q.left + ' bài trong hạn mức hôm nay, mà anh đang chọn ' + selectedChannels.length + ' kênh. Hãy bỏ bớt.', 'warning');
+                return;
+            }
+
+            // --- CHẶN 2: kênh vừa đăng xong, chưa hết giãn cách ---
+            const stillCooling = selectedChannels.filter(function(c) { return channelCooldownLeft(c) > 0; });
+            if (stillCooling.length > 0) {
+                const names = stillCooling.map(function(c) { return c.name + ' (' + cooldownLabel(c) + ')'; }).join('; ');
+                showToast('Các kênh sau vừa đăng, chưa tới lượt: ' + names, 'warning');
                 return;
             }
 
@@ -2410,7 +2788,12 @@
 
                 // Ghi nhận vào nhật ký dashboard và tăng hạn mức tài khoản
                 const acc = appState.accounts[appState.currentAccount];
-                if (acc) acc.postsToday += 1;
+                if (acc) {
+                    acc.postsToday += 1;
+                    acc.lastPostDate = todayKey();
+                }
+                // Ghi mốc đăng để tính giãn cách cho lần sau
+                chan.lastPostedAt = Date.now();
                 appState.recentLogs.unshift({
                     time: nowTime,
                     channel: chan.name,
@@ -2442,6 +2825,10 @@
             }
 
             // Kết thúc chiến dịch
+            saveState();
+            renderCampaignTargets();
+            renderChannels();
+            renderAccountStats();
             isCampaignRunning = false;
             if (btnStart) btnStart.disabled = false;
             if (btnStop) btnStop.classList.add('hidden');
@@ -3151,10 +3538,12 @@
 
         function renderAll() {
             try {
+                rollDailyCounter();
                 renderAccountStats();
                 renderKPIs();
                 renderRecentLogs();
                 renderProducts();
+                renderAiStoreCfg();
                 renderProductSelectors();
                 fillProductToAI();
                 renderChannels();
@@ -3181,6 +3570,9 @@
         window.deleteProduct = deleteProduct;
         window.sendProductToAI = sendProductToAI;
         window.selectProductForCanvas = selectProductForCanvas;
+        window.toggleAiStorePanel = toggleAiStorePanel;
+        window.saveAiStoreCfg = saveAiStoreCfg;
+        window.syncAiStore = syncAiStore;
         window.handleImageUpload = handleImageUpload;
         window.clearUploadedImage = clearUploadedImage;
         window.loadProductImageToCanvas = loadProductImageToCanvas;
