@@ -99,13 +99,13 @@
                 </div>
                 <div class="mt-3 bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
                     <div class="flex items-center justify-between text-xs mb-1.5">
-                        <span class="text-slate-300 font-medium"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Trust Score</span>
-                        <span id="sidebar-trust-score" class="text-emerald-400 font-bold">96%</span>
+                        <span class="text-slate-300 font-medium"><i class="fa-solid fa-gauge-high text-emerald-400 mr-1"></i>Hạn mức đăng hôm nay</span>
+                        <span id="sidebar-trust-score" class="text-emerald-400 font-bold">0%</span>
                     </div>
                     <div class="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
                         <div id="sidebar-trust-bar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 96%"></div>
                     </div>
-                    <p id="sidebar-quota-text" class="text-[11px] text-slate-400 mt-1.5">Hạn mức an toàn: <strong class="text-white">3 / 15</strong> bài hôm nay</p>
+                    <p id="sidebar-quota-text" class="text-[11px] text-slate-400 mt-1.5">Đang tải hạn mức...</p>
                 </div>
             </div>
 
@@ -133,6 +133,11 @@
                     <i class="fa-solid fa-rocket w-5 text-center"></i>
                     <span>Chiến dịch Tự động</span>
                     <span id="nav-queue-badge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 hidden">0</span>
+                </button>
+                <button type="button" onclick="switchTab('results')" data-tab="results" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Kết quả & Xoay vòng</span>
+                    <span id="nav-pending-badge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-300 hidden">0</span>
                 </button>
                 <button type="button" onclick="switchTab('extension')" data-tab="extension" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
                     <i class="fa-solid fa-puzzle-piece w-5 text-center"></i>
@@ -230,9 +235,9 @@
 
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
                             <div>
-                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Điểm an toàn tài khoản</p>
-                                <h3 id="kpi-trust-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">96%</h3>
-                                <p class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-shield-check mr-1"></i>Trust Score • Rất an toàn</p>
+                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Hạn mức bài hôm nay</p>
+                                <h3 id="kpi-trust-score" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0 / 15</h3>
+                                <p id="kpi-quota-note" class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Còn hạn mức</p>
                             </div>
                             <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
                                 <i class="fa-solid fa-shield-halved"></i>
@@ -296,7 +301,7 @@
 
                                 <div class="space-y-3">
                                     <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
-                                        <input type="checkbox" id="safe-random-delay" checked onchange="recalcTrustScore()" class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                        <input type="checkbox" id="safe-random-delay" checked class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
                                         <div>
                                             <div class="text-sm font-semibold text-slate-800">Giãn cách ngẫu nhiên (35–90s)</div>
                                             <p class="text-xs text-slate-500">Nghỉ ngẫu nhiên giữa các nhóm, mô phỏng nhịp độ người bán thật.</p>
@@ -304,7 +309,7 @@
                                     </label>
 
                                     <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
-                                        <input type="checkbox" id="safe-spin-content" checked onchange="recalcTrustScore()" class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                        <input type="checkbox" id="safe-spin-content" checked class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
                                         <div>
                                             <div class="text-sm font-semibold text-slate-800">Spin nội dung độc bản từng nhóm</div>
                                             <p class="text-xs text-slate-500">Mỗi nhóm nhận một mở bài & cấu trúc khác nhau, chống trùng lặp.</p>
@@ -312,7 +317,7 @@
                                     </label>
 
                                     <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
-                                        <input type="checkbox" id="safe-first-comment" checked onchange="recalcTrustScore()" class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                        <input type="checkbox" id="safe-first-comment" checked class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
                                         <div>
                                             <div class="text-sm font-semibold text-slate-800">Đẩy SĐT/Zalo xuống Bình luận 1</div>
                                             <p class="text-xs text-slate-500">Giữ hiển thị tự nhiên và tránh bị Admin nhóm xóa bài vì chứa số điện thoại.</p>
@@ -320,7 +325,7 @@
                                     </label>
 
                                     <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
-                                        <input type="checkbox" id="safe-anti-dup" checked onchange="recalcTrustScore()" class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                        <input type="checkbox" id="safe-anti-dup" checked class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
                                         <div>
                                             <div class="text-sm font-semibold text-slate-800">Biến đổi ảnh chống trùng lặp</div>
                                             <p class="text-xs text-slate-500">Xóa thông số EXIF, tinh chỉnh độ sáng & góc xoay siêu nhỏ trước khi đăng.</p>
@@ -350,6 +355,49 @@
                         <button type="button" onclick="openProductModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-plus"></i> Nhập máy mới vào kho
                         </button>
+                    </div>
+
+                    <!-- Đồng bộ kho từ A.I Store -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-slate-900 text-sm">Đồng bộ kho từ A.I Store</h4>
+                                    <p class="text-xs text-slate-500">Lấy máy còn hàng từ <strong>aistore-8f52c</strong> / collection <strong>products</strong></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleAiStorePanel()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"><i class="fa-solid fa-sliders mr-1.5"></i>Cấu hình</button>
+                                <button type="button" onclick="syncAiStore()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm cursor-pointer"><i class="fa-solid fa-rotate mr-1.5"></i>Đồng bộ ngay</button>
+                            </div>
+                        </div>
+                        <div id="aistore-panel" class="hidden p-5 bg-slate-50 border-b border-slate-100 space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label for="ais-email" class="text-xs font-semibold text-slate-700 block mb-1">Email A.I Store</label>
+                                    <input type="email" id="ais-email" autocomplete="username" placeholder="email@gmail.com" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></div>
+                                <div><label for="ais-pass" class="text-xs font-semibold text-slate-700 block mb-1">Mật khẩu</label>
+                                    <input type="password" id="ais-pass" autocomplete="current-password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label for="ais-link" class="text-xs font-semibold text-slate-700 block mb-1">Zalo / Hotline mặc định</label>
+                                    <input type="text" id="ais-link" placeholder="Zalo/Call: 09xx.xxx.xxx" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></div>
+                                <div><label for="ais-install" class="text-xs font-semibold text-slate-700 block mb-1">Bảo hành / Trả góp mặc định</label>
+                                    <input type="text" id="ais-install" placeholder="Bao test 15 ngày • BH 6 tháng" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></div>
+                            </div>
+                            <div class="flex flex-wrap gap-4 pt-1">
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" id="ais-only-store" class="w-4 h-4 text-blue-600 rounded"> Chỉ lấy kho cửa hàng</label>
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" id="ais-clean-sold" class="w-4 h-4 text-blue-600 rounded"> Tự gỡ máy đã bán</label>
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" id="ais-skip-parts" class="w-4 h-4 text-blue-600 rounded"> Bỏ linh kiện</label>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-800 leading-relaxed">
+                                <i class="fa-solid fa-circle-info mr-1"></i> Collection <strong>products</strong> không có field ảnh. Ảnh anh tải lên trong app này được <strong>giữ nguyên</strong> qua mọi lần đồng bộ. Mật khẩu chỉ lưu trong máy anh.
+                            </div>
+                            <button type="button" onclick="saveAiStoreCfg(true)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"><i class="fa-solid fa-floppy-disk mr-1.5"></i>Lưu cấu hình</button>
+                        </div>
+                        <div id="aistore-msg" class="px-5 py-3 text-xs text-slate-500">Chưa đồng bộ lần nào.</div>
                     </div>
 
                     <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-5"></div>
@@ -563,6 +611,9 @@
                                 <input type="file" id="import-groups-json-input" accept=".json,application/json" class="hidden" onchange="importGroupsJson(event)">
                             </label>
 
+                            <button type="button" onclick="openPasteModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                <i class="fa-solid fa-paste"></i> Dán danh sách link
+                            </button>
                             <button type="button" onclick="openGroupModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
                                 <i class="fa-solid fa-plus"></i> Thêm thủ công
                             </button>
@@ -620,7 +671,7 @@
 
                             <div>
                                 <label for="camp-product-select" class="text-xs font-semibold text-slate-700 block mb-1.5">1. Chọn mẫu máy cần đăng</label>
-                                <select id="camp-product-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></select>
+                                <select id="camp-product-select" onchange="autoSelectTargetsForProduct(true)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500"></select>
                             </div>
 
                             <div id="camp-custom-ai-banner" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800 flex items-center justify-between gap-2">
@@ -637,6 +688,10 @@
                                         <button type="button" onclick="toggleAllCampaignTargets(false)" class="text-slate-500 hover:underline font-medium cursor-pointer">Bỏ chọn</button>
                                     </div>
                                 </div>
+                                <button type="button" onclick="applyPlanToday(true)" class="w-full mb-2 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-calendar-check mr-1.5"></i>Lên lịch hôm nay — tự chọn nhóm tốt nhất
+                                </button>
+                                <div class="flex flex-wrap gap-1.5 mb-2" id="camp-brand-chips"></div>
                                 <div class="space-y-1.5 max-h-56 overflow-y-auto p-2.5 rounded-xl bg-slate-50 border border-slate-200" id="camp-targets-list"></div>
                             </div>
 
@@ -723,6 +778,59 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB: KẾT QUẢ THEO NHÓM & XOAY VÒNG -->
+                <!-- ========================================================= -->
+                <section id="tab-results" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Chờ chấm kết quả</p>
+                            <h3 id="res-kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</h3>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Nhóm ra khách tốt</p>
+                            <h3 id="res-kpi-great" class="text-2xl font-extrabold text-emerald-600 mt-1">0</h3>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Đang thử</p>
+                            <h3 id="res-kpi-trial" class="text-2xl font-extrabold text-blue-600 mt-1">0</h3>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Nên bỏ</p>
+                            <h3 id="res-kpi-dead" class="text-2xl font-extrabold text-rose-600 mt-1">0</h3>
+                        </div>
+                    </div>
+
+                    <!-- Hàng chờ chấm kết quả -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-amber-600"></i>Bài đã đăng — chấm nhanh kết quả</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Chỉ cần bấm nhóm nào <strong>có khách</strong> hoặc <strong>bị gỡ bài</strong>. Nhóm im lặng quá 48 giờ app tự ghi, anh không phải động vào.</p>
+                            </div>
+                            <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+                                <i class="fa-solid fa-file-import text-indigo-600"></i> Nạp file kết quả từ Extension
+                                <input type="file" id="run-results-input" accept=".json,application/json" class="hidden" onchange="importRunResults(event)">
+                            </label>
+                        </div>
+                        <div id="results-pending-list" class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Bảng xếp hạng nhóm -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-ranking-star text-emerald-600"></i>Xếp hạng nhóm theo khách thu được</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">1 lượt inbox = 1 điểm · 1 máy chốt = 3 điểm · bài bị gỡ = −2 điểm. Chia cho số bài đã có kết quả.</p>
+                            </div>
+                            <button type="button" onclick="deleteDeadChannels()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
+                                <i class="fa-solid fa-broom mr-1"></i>Dọn các nhóm "Nên bỏ"
+                            </button>
+                        </div>
+                        <div id="results-rank-list" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
                     </div>
                 </section>
 
@@ -975,11 +1083,48 @@
                         </select>
                     </div>
                 </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="grp-cooldown" class="text-xs font-semibold text-slate-700 block mb-1">Giãn cách đăng lại (giờ)</label>
+                        <input type="number" id="grp-cooldown" value="24" min="1" max="720" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-700 block mb-1.5">Nhóm này mua bán dòng máy nào? <span class="font-normal text-slate-400">(bỏ trống = mọi dòng)</span></label>
+                    <div id="grp-brands-box" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+                </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeGroupModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Hủy</button>
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer">Lưu Nhóm</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DÁN DANH SÁCH NHÓM -->
+    <!-- ========================================================= -->
+    <div id="paste-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-slate-900"><i class="fa-solid fa-paste text-indigo-600 mr-2"></i>Dán danh sách Hội nhóm</h3>
+                <button type="button" onclick="closePasteModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-900 leading-relaxed">
+                    Mở <code class="bg-white px-1.5 py-0.5 rounded">facebook.com/groups/joins</code>, copy link từng nhóm rồi dán vào đây — mỗi dòng một link. Nhận cả dạng <strong>Tên | Link</strong>, <strong>Tên - Link</strong>, link thiếu <code class="bg-white px-1 rounded">https://</code>, và nội dung file JSON Facebook cho tải về.
+                </div>
+                <textarea id="paste-text" rows="8" placeholder="https://www.facebook.com/groups/123456789&#10;Chợ Xiaomi Hà Nội | https://www.facebook.com/groups/choxiaomihn&#10;Hội iPhone Giá Tốt - facebook.com/groups/hoiiphone" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+                <button type="button" onclick="analyzePaste()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Phân tích danh sách</button>
+                <div id="paste-preview"></div>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-100 flex justify-between items-center gap-2 shrink-0 bg-slate-50">
+                <span id="paste-count" class="text-xs text-slate-500"></span>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closePasteModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Hủy</button>
+                    <button type="button" id="paste-confirm-btn" onclick="confirmPasteImport()" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold cursor-pointer">Nhập vào danh sách</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1016,10 +1161,12 @@
         const defaultState = {
             currentAccount: 'acc_1',
             accounts: {
-                acc_1: { name: 'Mobile Store - Chuyên iPhone Zin (Chính)', url: 'https://www.facebook.com/', postsToday: 3, dailyLimit: 15 },
-                acc_2: { name: 'Kho Máy Lướt - Hỗ Trợ Trả Góp (Phụ 1)', url: 'https://www.facebook.com/', postsToday: 1, dailyLimit: 10 }
+                acc_1: { name: 'Mobile Store - Chuyên iPhone Zin (Chính)', url: 'https://www.facebook.com/', postsToday: 0, dailyLimit: 15, lastPostDate: '' },
+                acc_2: { name: 'Kho Máy Lướt - Hỗ Trợ Trả Góp (Phụ 1)', url: 'https://www.facebook.com/', postsToday: 0, dailyLimit: 10, lastPostDate: '' }
             },
-            scheduledCount: 3,
+            scheduledCount: 0,
+            aistore: { email: '', pass: '', onlyStore: true, cleanSold: true, skipParts: true, defaultLink: '', defaultInstallment: '', lastSyncAt: 0 },
+            pendingResults: [],
             products: [
                 {
                     id: 'p1',
@@ -1102,6 +1249,10 @@
                     url: 'https://www.facebook.com/',
                     category: 'Hội Nhóm Tổng Hợp',
                     moderation: 'open',
+                    brands: [],
+                    cooldownHours: 24,
+                    lastPostedAt: 0,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
                     selected: true
                 },
                 {
@@ -1111,6 +1262,10 @@
                     url: 'https://www.facebook.com/marketplace/create/item',
                     category: 'Hội Nhóm Tổng Hợp',
                     moderation: 'open',
+                    brands: [],
+                    cooldownHours: 24,
+                    lastPostedAt: 0,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
                     selected: true
                 },
                 {
@@ -1120,6 +1275,10 @@
                     url: 'https://www.facebook.com/groups/choiphonecumoi',
                     category: 'Chợ iPhone / Apple',
                     moderation: 'open',
+                    brands: ['apple'],
+                    cooldownHours: 24,
+                    lastPostedAt: 0,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
                     selected: true
                 },
                 {
@@ -1129,6 +1288,10 @@
                     url: 'https://www.facebook.com/groups/dienthoaiculuot',
                     category: 'Điện thoại Cũ - Lướt',
                     moderation: 'moderated',
+                    brands: [],
+                    cooldownHours: 24,
+                    lastPostedAt: 0,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
                     selected: true
                 },
                 {
@@ -1138,14 +1301,14 @@
                     url: 'https://www.facebook.com/groups/chomuabanhoabinhphutho',
                     category: 'Chợ Địa Phương',
                     moderation: 'open',
+                    brands: [],
+                    cooldownHours: 24,
+                    lastPostedAt: 0,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
                     selected: false
                 }
             ],
-            recentLogs: [
-                { time: '11:20', channel: 'Chợ Mua Bán iPhone Cũ Mới Giá Tốt', product: 'iPhone 15 Pro Max 256GB', note: 'Đã tạo biến thể + Bình luận 1 (Zalo/Trả góp)' },
-                { time: '10:35', channel: 'Facebook Marketplace - Đăng bán máy mới', product: 'iPhone 14 Pro 128GB', note: 'Chuẩn SEO Marketplace + Ảnh sạch EXIF' },
-                { time: '09:15', channel: 'Hội Trao Đổi Điện Thoại Cũ Lướt Zin Đẹp', product: 'Samsung Galaxy S24 Ultra 5G', note: 'Giãn cách 52s an toàn' }
-            ]
+            recentLogs: []
         };
 
         let appState = loadState();
@@ -1168,6 +1331,17 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.channels)) {
+                        // Gộp các khoá mới vào dữ liệu cũ đã lưu trong máy
+                        parsed.aistore = Object.assign({}, defaultState.aistore, parsed.aistore || {});
+                        if (!Array.isArray(parsed.recentLogs)) parsed.recentLogs = [];
+                        if (typeof parsed.scheduledCount !== 'number') parsed.scheduledCount = 0;
+                        if (!Array.isArray(parsed.pendingResults)) parsed.pendingResults = [];
+                        parsed.channels.forEach(function(c) {
+                            if (!Array.isArray(c.brands)) c.brands = [];
+                            if (typeof c.cooldownHours !== 'number') c.cooldownHours = 24;
+                            if (typeof c.lastPostedAt !== 'number') c.lastPostedAt = 0;
+                            if (!c.stats) c.stats = { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 };
+                        });
                         return parsed;
                     }
                 }
@@ -1249,6 +1423,109 @@
             }
         }
 
+        // =============================================================
+        // 2b. HẠN MỨC NGÀY, GIÃN CÁCH NHÓM & PHÂN LOẠI DÒNG MÁY
+        // =============================================================
+        function todayKey() {
+            const d = new Date();
+            return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        }
+
+        /** Sang ngày mới thì bộ đếm bài của mọi nick về 0. */
+        function rollDailyCounter() {
+            let changed = false;
+            const keys = Object.keys(appState.accounts || {});
+            for (let i = 0; i < keys.length; i++) {
+                const acc = appState.accounts[keys[i]];
+                if (acc && acc.lastPostDate !== todayKey()) {
+                    acc.postsToday = 0;
+                    acc.lastPostDate = todayKey();
+                    changed = true;
+                }
+            }
+            if (changed) saveState();
+        }
+
+        function quotaInfo() {
+            rollDailyCounter();
+            const acc = appState.accounts[appState.currentAccount] || { postsToday: 0, dailyLimit: 15 };
+            const limit = Math.max(1, Number(acc.dailyLimit) || 15);
+            const used = Math.max(0, Number(acc.postsToday) || 0);
+            return { acc: acc, used: used, limit: limit, left: Math.max(0, limit - used),
+                     pct: Math.min(100, Math.round(used / limit * 100)) };
+        }
+
+        function channelCooldownHours(c) {
+            const h = Number(c && c.cooldownHours);
+            return (isFinite(h) && h > 0) ? h : 24;
+        }
+
+        function channelCooldownLeft(c) {
+            if (!c || !c.lastPostedAt) return 0;
+            const ms = c.lastPostedAt + channelCooldownHours(c) * 3600000 - Date.now();
+            return ms > 0 ? ms : 0;
+        }
+
+        function cooldownLabel(c) {
+            const left = channelCooldownLeft(c);
+            if (!left) return '';
+            const h = Math.floor(left / 3600000);
+            const m = Math.ceil((left % 3600000) / 60000);
+            return h > 0 ? (h + 'h' + (m ? m + 'p' : '')) : (m + 'p');
+        }
+
+        // --- Dòng máy: gom hãng thành nhóm để gắn cho hội nhóm ---
+        const BRAND_FAMILIES = [
+            { key: 'apple',   label: 'iPhone / Apple',        short: 'iPhone',  re: /iphone|apple|ipad/ },
+            { key: 'samsung', label: 'Samsung',               short: 'Samsung', re: /samsung|galaxy/ },
+            { key: 'xiaomi',  label: 'Xiaomi / Redmi / POCO', short: 'Xiaomi',  re: /xiaomi|redmi|poco/ },
+            { key: 'oppo',    label: 'OPPO / Realme',         short: 'OPPO',    re: /oppo|realme|reno/ },
+            { key: 'vivo',    label: 'Vivo / iQOO',           short: 'Vivo',    re: /vivo|iqoo/ },
+            { key: 'huawei',  label: 'Huawei / Honor',        short: 'Huawei',  re: /huawei|honor/ },
+            { key: 'other',   label: 'Hãng khác',             short: 'Khác',    re: /$^/ }
+        ];
+
+        function familyByKey(key) {
+            for (let i = 0; i < BRAND_FAMILIES.length; i++) {
+                if (BRAND_FAMILIES[i].key === key) return BRAND_FAMILIES[i];
+            }
+            return null;
+        }
+
+        /** Đoán dòng máy từ hãng + tên máy. Dùng cho cả máy đồng bộ lẫn máy nhập tay. */
+        function productFamily(prod) {
+            if (!prod) return 'other';
+            const hay = ((prod.category || '') + ' ' + (prod.name || '')).toLowerCase();
+            for (let i = 0; i < BRAND_FAMILIES.length; i++) {
+                const f = BRAND_FAMILIES[i];
+                if (f.key !== 'other' && f.re.test(hay)) return f.key;
+            }
+            return 'other';
+        }
+
+        /** Đoán dòng máy từ tên nhóm, để khỏi phải tick tay từng nhóm khi nhập hàng loạt. */
+        function guessFamiliesFromName(name) {
+            const hay = String(name || '').toLowerCase();
+            const out = [];
+            for (let i = 0; i < BRAND_FAMILIES.length; i++) {
+                const f = BRAND_FAMILIES[i];
+                if (f.key !== 'other' && f.re.test(hay)) out.push(f.key);
+            }
+            return out;
+        }
+
+        function channelIsUniversal(c) {
+            return !c || !Array.isArray(c.brands) || c.brands.length === 0;
+        }
+
+        function channelBrandLabel(c) {
+            if (channelIsUniversal(c)) return 'Mọi dòng máy';
+            return c.brands.map(function(k) {
+                const f = familyByKey(k);
+                return f ? f.short : k;
+            }).join(', ');
+        }
+
         /**
          * Chuẩn hóa URL nhóm Facebook để lọc trùng chính xác
          */
@@ -1283,6 +1560,171 @@
         }
 
         // =============================================================
+        // 2c. SỔ KẾT QUẢ THEO NHÓM & BỘ XẾP LỊCH XOAY VÒNG
+        // =============================================================
+        const TRIAL_POSTS = 3;          // số bài đầu để thử một nhóm mới
+        const AUTO_SILENT_HOURS = 48;   // quá hạn này chưa đánh dấu -> coi như không ra khách
+
+        function channelStats(c) {
+            if (!c.stats) c.stats = { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 };
+            return c.stats;
+        }
+
+        /** Số lần đã có kết quả (đã chấm), khác với số bài đã đăng. */
+        function statsJudged(st) {
+            return (st.leads || 0) + (st.sales || 0) + (st.removed || 0) + (st.silent || 0);
+        }
+
+        /**
+         * Điểm nhóm = khách thu được trên mỗi bài đăng.
+         * 1 lượt inbox = 1 điểm, 1 máy chốt = 3 điểm, bài bị gỡ = -2 điểm.
+         * Nhóm chưa đủ TRIAL_POSTS bài thì chưa chấm, để còn cơ hội chứng minh.
+         */
+        function channelScore(c) {
+            const st = channelStats(c);
+            const judged = statsJudged(st);
+            if (judged < TRIAL_POSTS) return null;
+            const raw = ((st.leads || 0) + (st.sales || 0) * 3 - (st.removed || 0) * 2) / judged;
+            return Math.round(raw * 100) / 100;
+        }
+
+        function channelGrade(c) {
+            const sc = channelScore(c);
+            if (sc === null) return { key: 'trial', label: 'Đang thử', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
+            if (sc >= 1) return { key: 'great', label: 'Rất tốt', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+            if (sc >= 0.34) return { key: 'ok', label: 'Khá', cls: 'bg-teal-50 text-teal-700 border-teal-200' };
+            if (sc > 0) return { key: 'weak', label: 'Yếu', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+            return { key: 'dead', label: 'Nên bỏ', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+        }
+
+        /** Quá 48 giờ chưa chấm thì tự ghi là không ra khách, để anh khỏi phải bấm. */
+        function autoCloseStaleResults() {
+            if (!Array.isArray(appState.pendingResults)) appState.pendingResults = [];
+            const limit = Date.now() - AUTO_SILENT_HOURS * 3600000;
+            let changed = 0;
+            appState.pendingResults = appState.pendingResults.filter(function(r) {
+                if (r.at > limit) return true;
+                const c = appState.channels.find(function(x) { return x.id === r.channelId; });
+                if (c) { channelStats(c).silent += 1; }
+                changed++;
+                return false;
+            });
+            if (changed) saveState();
+            return changed;
+        }
+
+        /** Ghi kết quả cho một lượt đăng: 'lead' | 'sale' | 'removed' | 'silent'. */
+        function markResult(pendingId, kind) {
+            const idx = appState.pendingResults.findIndex(function(r) { return r.id === pendingId; });
+            if (idx === -1) return;
+            const r = appState.pendingResults[idx];
+            const c = appState.channels.find(function(x) { return x.id === r.channelId; });
+            if (c) {
+                const st = channelStats(c);
+                if (kind === 'lead') st.leads += 1;
+                else if (kind === 'sale') st.sales += 1;
+                else if (kind === 'removed') st.removed += 1;
+                else st.silent += 1;
+            }
+            appState.pendingResults.splice(idx, 1);
+            saveState();
+            renderResultsTab();
+            renderChannels();
+            showToast('Đã ghi kết quả cho "' + r.channelName + '".', 'success');
+        }
+
+        /**
+         * Chọn ra danh sách nhóm nên đăng hôm nay cho một máy.
+         * Ưu tiên: nhóm mới đang thử -> điểm cao -> lâu chưa đăng nhất.
+         * Bỏ qua nhóm đang giãn cách và nhóm đã bị xếp "Nên bỏ".
+         */
+        function planTodayTargets(prodId, limitCount) {
+            const prod = appState.products.find(function(p) { return p.id === prodId; });
+            const fam = prod ? productFamily(prod) : null;
+
+            const eligible = appState.channels.filter(function(c) {
+                if (channelCooldownLeft(c) > 0) return false;
+                if (fam && !(channelIsUniversal(c) || c.brands.indexOf(fam) !== -1)) return false;
+                return channelGrade(c).key !== 'dead';
+            });
+
+            eligible.sort(function(a, b) {
+                const ga = channelGrade(a).key === 'trial' ? 1 : 0;
+                const gb = channelGrade(b).key === 'trial' ? 1 : 0;
+                if (ga !== gb) return gb - ga;                       // nhóm đang thử lên trước
+                const sa = channelScore(a), sb = channelScore(b);
+                if (sa !== null && sb !== null && sa !== sb) return sb - sa;   // điểm cao trước
+                return (a.lastPostedAt || 0) - (b.lastPostedAt || 0);          // lâu chưa đăng trước
+            });
+
+            return eligible.slice(0, Math.max(0, limitCount));
+        }
+
+        function applyPlanToday(notify) {
+            const sel = document.getElementById('camp-product-select');
+            const prodId = sel ? sel.value : '';
+            if (!appState.products.find(function(p) { return p.id === prodId; })) {
+                showToast('Hãy chọn mẫu máy cần đăng trước.', 'warning');
+                return 0;
+            }
+            const q = quotaInfo();
+            if (q.left <= 0) {
+                showToast('Đã hết hạn mức ' + q.limit + ' bài hôm nay.', 'error');
+                return 0;
+            }
+            const picked = planTodayTargets(prodId, q.left);
+            const ids = {};
+            picked.forEach(function(c) { ids[c.id] = true; });
+            appState.channels.forEach(function(c) { c.selected = !!ids[c.id]; });
+            saveState();
+            renderChannels();
+            renderCampaignTargets();
+            if (notify) {
+                showToast(picked.length
+                    ? ('Đã chọn ' + picked.length + ' nhóm tốt nhất cho hôm nay (hạn mức còn ' + q.left + ' bài).')
+                    : 'Không còn nhóm nào hợp lệ — tất cả đang giãn cách hoặc đã bị xếp "Nên bỏ".',
+                    picked.length ? 'success' : 'warning');
+            }
+            return picked.length;
+        }
+
+        /** Nhận file kết quả do Extension xuất ra: [{channelId, posted, message}] */
+        function importRunResults(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(String(ev.target.result || ''));
+                    const list = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : null);
+                    if (!list) throw new Error('Không thấy mảng results');
+                    let failed = 0, okCount = 0;
+                    list.forEach(function(r) {
+                        const cid = r && (r.channelId || r.id);
+                        if (!cid) return;
+                        if (r.posted === false) {
+                            // Đăng hỏng -> gỡ khỏi hàng chờ, trả lại giãn cách cho nhóm
+                            const pi = appState.pendingResults.findIndex(function(x) { return x.channelId === cid; });
+                            if (pi !== -1) appState.pendingResults.splice(pi, 1);
+                            const c = appState.channels.find(function(x) { return x.id === cid; });
+                            if (c) c.lastPostedAt = 0;
+                            failed++;
+                        } else { okCount++; }
+                    });
+                    saveState();
+                    renderAll();
+                    renderResultsTab();
+                    showToast('Đã đọc kết quả: ' + okCount + ' bài đăng được, ' + failed + ' bài hỏng (đã mở lại nhóm đó).', 'success');
+                } catch (err) {
+                    showToast('Không đọc được file kết quả: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // =============================================================
         // 3. ĐIỀU HƯỚNG TAB, SIDEBAR & TÍNH TRUST SCORE
         // =============================================================
         const TAB_META = {
@@ -1305,6 +1747,10 @@
             campaign: {
                 title: 'Chiến dịch Tự động',
                 subtitle: 'Tạo hàng đợi biến thể, chạy mô phỏng giãn cách hoặc xuất file Extension (.JSON)'
+            },
+            results: {
+                title: 'Kết quả & Xoay vòng',
+                subtitle: 'Nhóm nào ra khách, nhóm nào nên bỏ — và lịch xoay vòng cho hôm nay'
             },
             extension: {
                 title: 'Cài Chrome Extension v2.0',
@@ -1456,7 +1902,8 @@
                 name: name,
                 url: url,
                 postsToday: postsToday,
-                dailyLimit: dailyLimit
+                dailyLimit: dailyLimit,
+                lastPostDate: todayKey()
             };
             appState.currentAccount = targetId;
 
@@ -1484,34 +1931,41 @@
             });
         }
 
+        /** Hiển thị hạn mức thật trong ngày. Không còn "điểm" tự chấm. */
         function recalcTrustScore() {
-            let score = 60;
-            const d1 = document.getElementById('safe-random-delay');
-            const d2 = document.getElementById('safe-spin-content');
-            const d3 = document.getElementById('safe-first-comment');
-            const d4 = document.getElementById('safe-anti-dup');
-            if (d1 && d1.checked) score += 10;
-            if (d2 && d2.checked) score += 10;
-            if (d3 && d3.checked) score += 8;
-            if (d4 && d4.checked) score += 8;
+            const q = quotaInfo();
+            const tone = q.pct >= 100 ? 'rose' : (q.pct >= 70 ? 'amber' : 'emerald');
+            const toneText = { emerald: 'text-emerald-400', amber: 'text-amber-400', rose: 'text-rose-400' }[tone];
+            const toneBar = { emerald: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400' }[tone];
+            const toneKpi = { emerald: 'text-emerald-600', amber: 'text-amber-600', rose: 'text-rose-600' }[tone];
 
-            const acc = appState.accounts[appState.currentAccount] || appState.accounts.acc_1;
             const sideScore = document.getElementById('sidebar-trust-score');
             const sideBar = document.getElementById('sidebar-trust-bar');
             const sideQuota = document.getElementById('sidebar-quota-text');
-            const kpiTrust = document.getElementById('kpi-trust-score');
+            const kpi = document.getElementById('kpi-trust-score');
+            const kpiNote = document.getElementById('kpi-quota-note');
 
-            if (sideScore) sideScore.textContent = score + '%';
+            if (sideScore) { sideScore.textContent = q.pct + '%'; sideScore.className = 'font-bold ' + toneText; }
             if (sideBar) {
-                sideBar.style.width = score + '%';
-                sideBar.className = 'h-1.5 rounded-full transition-all duration-500 ' + (score >= 85 ? 'bg-emerald-400' : 'bg-amber-400');
+                sideBar.style.width = q.pct + '%';
+                sideBar.className = 'h-1.5 rounded-full transition-all duration-500 ' + toneBar;
             }
             if (sideQuota) {
-                sideQuota.innerHTML = 'Hạn mức an toàn: <strong class="text-white">' + acc.postsToday + ' / ' + acc.dailyLimit + '</strong> bài hôm nay';
+                sideQuota.innerHTML = q.left > 0
+                    ? ('Còn <strong class="text-white">' + q.left + '</strong> / ' + q.limit + ' bài trong hôm nay')
+                    : ('<strong class="text-rose-300">Đã hết hạn mức ' + q.limit + ' bài hôm nay</strong>');
             }
-            if (kpiTrust) {
-                kpiTrust.textContent = score + '%';
-                kpiTrust.className = 'text-2xl sm:text-3xl font-extrabold mt-1 ' + (score >= 85 ? 'text-emerald-600' : 'text-amber-600');
+            if (kpi) {
+                kpi.textContent = q.used + ' / ' + q.limit;
+                kpi.className = 'text-2xl sm:text-3xl font-extrabold mt-1 ' + toneKpi;
+            }
+            if (kpiNote) {
+                kpiNote.className = 'text-xs font-medium mt-1.5 ' + toneKpi;
+                kpiNote.innerHTML = q.left <= 0
+                    ? '<i class="fa-solid fa-circle-xmark mr-1"></i>Hết hạn mức — chiến dịch bị chặn'
+                    : (q.pct >= 70
+                        ? ('<i class="fa-solid fa-triangle-exclamation mr-1"></i>Sắp chạm hạn mức, còn ' + q.left + ' bài')
+                        : ('<i class="fa-solid fa-circle-check mr-1"></i>Còn ' + q.left + ' bài trong hạn mức'));
             }
         }
 
@@ -2313,101 +2767,370 @@
         function importGroupsJson(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(ev) {
+                const raw = String(ev.target.result || '');
+                // Nếu Extension quét kèm thông tin nick FB -> tự điền
                 try {
-                    const parsed = JSON.parse(ev.target.result);
-                    const rawList = Array.isArray(parsed)
-                        ? parsed
-                        : (parsed && Array.isArray(parsed.groups) ? parsed.groups : (parsed && Array.isArray(parsed.queue) ? parsed.queue : null));
-
-                    if (!rawList || rawList.length === 0) {
-                        showToast('File JSON không chứa danh sách nhóm hợp lệ!', 'error');
-                        return;
-                    }
-
-                    // Nếu Extension có quét kèm thông tin tài khoản Facebook đang đăng nhập -> tự điền luôn!
-                    let autoAccountNote = '';
+                    const parsed = JSON.parse(raw);
                     if (parsed && parsed.account && parsed.account.name) {
-                        const detectedName = String(parsed.account.name).trim();
-                        const detectedUrl = String(parsed.account.url || 'https://www.facebook.com/').trim();
-                        if (detectedName.length >= 2) {
-                            const matchedId = Object.keys(appState.accounts).find(function(k) {
-                                return appState.accounts[k].name.toLowerCase() === detectedName.toLowerCase();
-                            });
-                            if (matchedId) {
-                                appState.currentAccount = matchedId;
-                                appState.accounts[matchedId].url = detectedUrl;
-                            } else {
-                                const curAcc = appState.accounts[appState.currentAccount];
-                                if (curAcc) {
-                                    curAcc.name = detectedName;
-                                    curAcc.url = detectedUrl;
-                                }
-                            }
-                            autoAccountNote = ' • Đã tự điền nick FB: ' + detectedName;
+                        const nm = decodeFbText(String(parsed.account.name)).trim();
+                        const curAcc = appState.accounts[appState.currentAccount];
+                        if (nm.length >= 2 && curAcc) {
+                            curAcc.name = nm;
+                            curAcc.url = String(parsed.account.url || curAcc.url || 'https://www.facebook.com/');
+                            saveState();
+                            renderAccountSelector();
                         }
                     }
+                } catch (e) {}
 
-                    // Tạo tập hợp URL đã tồn tại để lọc trùng chính xác
-                    const existingUrls = {};
-                    for (let i = 0; i < appState.channels.length; i++) {
-                        const norm = normalizeGroupUrl(appState.channels[i].url);
-                        if (norm) existingUrls[norm] = true;
-                    }
-
-                    let addedCount = 0;
-                    let dupCount = 0;
-
-                    for (let i = 0; i < rawList.length; i++) {
-                        const item = rawList[i];
-                        const rawName = (item && (item.name || item.channelName || item.title) || '').trim();
-                        const rawUrl = (item && (item.url || item.link) || '').trim();
-                        if (!rawName || !rawUrl) continue;
-
-                        const normUrl = normalizeGroupUrl(rawUrl);
-                        if (!normUrl || existingUrls[normUrl]) {
-                            dupCount++;
-                            continue;
-                        }
-
-                        existingUrls[normUrl] = true;
-                        const autoCat = classifyGroupByName(rawName);
-                        const isPhoneCat = (autoCat === 'Chợ iPhone / Apple' || autoCat === 'Điện thoại Cũ - Lướt');
-
-                        appState.channels.push({
-                            id: 'grp_imp_' + Date.now() + '_' + i,
-                            type: 'group',
-                            name: rawName,
-                            url: rawUrl.split('?')[0],
-                            category: autoCat,
-                            moderation: 'open',
-                            selected: isPhoneCat
-                        });
-                        addedCount++;
-                    }
-
-                    saveState();
-                    renderAll();
-
-                    appState.recentLogs.unshift({
-                        time: new Date().toTimeString().slice(0, 5),
-                        channel: 'Nhập nhóm từ Extension JSON',
-                        product: '+' + addedCount + ' nhóm mới (Bỏ qua ' + dupCount + ' trùng)',
-                        note: 'Đã tự động phân loại Chợ iPhone, Điện thoại Cũ & Chợ Địa Phương'
-                    });
-                    saveState();
-                    renderRecentLogs();
-
-                    showToast('Đã nhập ' + addedCount + ' nhóm mới (Bỏ qua ' + dupCount + ' trùng)' + autoAccountNote, 'success');
-                } catch (err) {
-                    showToast('Lỗi đọc tệp JSON: ' + err.message, 'error');
-                } finally {
-                    event.target.value = '';
-                }
+                openPasteModal();
+                const box = document.getElementById('paste-text');
+                if (box) box.value = raw;
+                const res = analyzePaste(raw);
+                showToast('Đọc file: nhận ra ' + res.newOnes + ' nhóm mới (bỏ qua ' + res.dup + ' nhóm đã có). Kiểm tra rồi bấm Nhập.', 'info');
+                event.target.value = '';
             };
-            reader.readAsText(file);
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // =============================================================
+        // 6b. ĐỒNG BỘ KHO A.I STORE (Firestore)
+        // =============================================================
+        const AISTORE_CONFIG = {
+            apiKey: 'AIzaSyDvnLFK5iXODfWVlGZ9PQpPu4GnjQpV6WE',
+            authDomain: 'aistore-8f52c.firebaseapp.com',
+            projectId: 'aistore-8f52c',
+            storageBucket: 'aistore-8f52c.firebasestorage.app',
+            messagingSenderId: '583634019386',
+            appId: '1:583634019386:web:79e1247c62797788ebc103'
+        };
+        const BRAND_STYLE = {
+            'iPhone': { color: '#334155', icon: '📱' }, 'Samsung': { color: '#0f766e', icon: '📸' },
+            'Xiaomi': { color: '#b45309', icon: '⚡' }, 'Redmi': { color: '#b45309', icon: '⚡' },
+            'POCO': { color: '#b45309', icon: '⚡' }, 'OPPO': { color: '#1d4ed8', icon: '📲' },
+            'Realme': { color: '#1d4ed8', icon: '📲' }, 'Vivo': { color: '#6d28d9', icon: '📲' },
+            'iQOO': { color: '#6d28d9', icon: '📲' }, 'Huawei': { color: '#be123c', icon: '📱' },
+            'Honor': { color: '#be123c', icon: '📱' }, 'Linh kiện': { color: '#475569', icon: '🔧' }
+        };
+
+        function vndText(n) {
+            return (Math.round(Number(n) || 0)).toLocaleString('vi-VN') + 'đ';
+        }
+
+        /** Đổi 1 document products của A.I Store thành 1 máy trong app.
+            Quy ước tên & giá giống nút "Copy list" bên A.I Store.
+            existing = bản ghi đã có, dùng để giữ thứ người dùng tự nhập. */
+        function mapAiStoreProduct(item, docId, cfg, existing) {
+            const brand = String(item.brand || '').trim();
+            const rawName = String(item.name || '').trim();
+            const fullName = [(brand && brand !== 'Khác') ? brand : '', rawName].filter(Boolean).join(' ').trim() || rawName;
+            const spec = [item.ram, item.storage].filter(Boolean).join('/');
+            const priceNum = Number(item.selling_price || item.sellingPrice)
+                          || Number(item.listed_price || item.listedPrice) || 0;
+            const bat = item.battery ? ('Pin ' + String(item.battery).replace(/%\s*$/, '') + '%') : '';
+            const style = BRAND_STYLE[brand] || { color: '#2563eb', icon: '📱' };
+            const st = String(item.status || 'AVAILABLE').toUpperCase();
+            const composedDesc = [item.condition, item.appearance,
+                item.accessories ? ('Phụ kiện kèm: ' + item.accessories) : ''].filter(Boolean).join('. ');
+
+            return {
+                id: existing ? existing.id : ('ais_' + String(item.id || docId)),
+                src: String(item.id || docId),
+                name: fullName,
+                price: vndText(priceNum),
+                category: brand || 'Khác',
+                specs: [spec, item.color].filter(Boolean).join(' • '),
+                battery: [item.condition, item.appearance, bat].filter(Boolean).join(' • '),
+                status: (st === 'SOLD') ? 'Đã bán' : 'Còn hàng',
+                color: style.color,
+                icon: style.icon,
+                installment: (existing && existing.installment) || cfg.defaultInstallment || 'Hỗ trợ trả góp CCCD',
+                warranty: (existing && existing.warranty) || cfg.defaultInstallment || 'Bao test 15 ngày, BH 6 tháng',
+                link: (existing && existing.link) || cfg.defaultLink || '',
+                imageUrls: (existing && Array.isArray(existing.imageUrls) && existing.imageUrls.length) ? existing.imageUrls : [],
+                desc: (existing && existing.desc) || composedDesc || fullName,
+                _warehouse: String(item.warehouse || 'STORE').toUpperCase(),
+                _status: st,
+                _isPart: brand === 'Linh kiện',
+                _clone: !!(item.is_partner_sale_clone || item.isPartnerSaleClone)
+                        || String(item.id || docId).indexOf('sold-partner-') === 0
+            };
+        }
+
+        function toggleAiStorePanel() {
+            const el = document.getElementById('aistore-panel');
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function renderAiStoreCfg() {
+            const cfg = appState.aistore || {};
+            const set = function(id, v) { const el = document.getElementById(id); if (el) el.value = v || ''; };
+            const chk = function(id, v) { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+            set('ais-email', cfg.email); set('ais-pass', cfg.pass);
+            set('ais-link', cfg.defaultLink); set('ais-install', cfg.defaultInstallment);
+            chk('ais-only-store', cfg.onlyStore); chk('ais-clean-sold', cfg.cleanSold); chk('ais-skip-parts', cfg.skipParts);
+            if (cfg.lastSyncAt) {
+                const msg = document.getElementById('aistore-msg');
+                if (msg && msg.textContent.indexOf('Chưa đồng bộ') === 0) {
+                    msg.textContent = 'Lần đồng bộ gần nhất: ' + new Date(cfg.lastSyncAt).toLocaleString('vi-VN');
+                }
+            }
+        }
+
+        function saveAiStoreCfg(notify) {
+            const get = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+            const chk = function(id) { const el = document.getElementById(id); return el ? el.checked : true; };
+            appState.aistore = Object.assign({}, appState.aistore, {
+                email: get('ais-email'),
+                pass: (document.getElementById('ais-pass') || {}).value || '',
+                defaultLink: get('ais-link'), defaultInstallment: get('ais-install'),
+                onlyStore: chk('ais-only-store'), cleanSold: chk('ais-clean-sold'), skipParts: chk('ais-skip-parts')
+            });
+            saveState();
+            if (notify) showToast('Đã lưu cấu hình đồng bộ A.I Store.', 'success');
+        }
+
+        async function syncAiStore() {
+            saveAiStoreCfg(false);
+            const cfg = appState.aistore || {};
+            const msgEl = document.getElementById('aistore-msg');
+            const show = function(html, cls) {
+                if (!msgEl) return;
+                msgEl.className = 'px-5 py-3 text-xs ' + (cls || 'text-slate-500');
+                msgEl.innerHTML = html;
+            };
+            show('<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang kết nối kho A.I Store...', 'text-slate-500');
+            try {
+                const mods = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js')
+                ]);
+                const appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+                const fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(AISTORE_CONFIG);
+
+                if (cfg.email && cfg.pass) {
+                    const auth = authMod.getAuth(fbApp);
+                    if (!auth.currentUser) {
+                        show('<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang đăng nhập...', 'text-slate-500');
+                        try { await authMod.signInWithEmailAndPassword(auth, cfg.email, cfg.pass); }
+                        catch (e) {
+                            const c = String((e && e.code) || '');
+                            return show(/password|credential|user-not-found|invalid-email/i.test(c)
+                                ? 'Sai email hoặc mật khẩu A.I Store.'
+                                : 'Không đăng nhập được: ' + escapeHTML((e && e.message) || c), 'text-rose-600');
+                        }
+                    }
+                }
+
+                const snap = await fsMod.getDocs(fsMod.collection(fsMod.getFirestore(fbApp), 'products'));
+                let added = 0, updated = 0, soldCount = 0, skipped = 0, parts = 0, removed = 0;
+                const seen = {};
+                snap.forEach(function(docSnap) {
+                    const item = docSnap.data();
+                    const srcId = String(item.id || docSnap.id);
+                    const existing = appState.products.find(function(x) { return x.src === srcId; });
+                    const m = mapAiStoreProduct(item, docSnap.id, cfg, existing);
+                    if (!m.name) { skipped++; return; }
+                    if (m._clone) { skipped++; return; }
+                    if (cfg.skipParts !== false && m._isPart) { parts++; return; }
+                    if (m._status !== 'AVAILABLE') { soldCount++; return; }
+                    if (cfg.onlyStore !== false && m._warehouse !== 'STORE') { skipped++; return; }
+                    seen[m.src] = true;
+                    delete m._clone; delete m._status; delete m._warehouse; delete m._isPart;
+                    if (existing) { Object.assign(existing, m); updated++; }
+                    else { appState.products.unshift(m); added++; }
+                });
+                if (cfg.cleanSold !== false) {
+                    const before = appState.products.length;
+                    appState.products = appState.products.filter(function(x) { return !x.src || seen[x.src]; });
+                    removed = before - appState.products.length;
+                }
+                appState.aistore.lastSyncAt = Date.now();
+                saveState(); renderAll();
+                show('<strong class="text-emerald-700">Xong lúc ' + new Date().toLocaleTimeString('vi-VN') + '.</strong> Thêm mới ' + added
+                    + ', cập nhật ' + updated + (removed ? (', gỡ ' + removed + ' máy đã bán') : '')
+                    + '. Bỏ qua ' + soldCount + ' máy đã bán' + (parts ? (', ' + parts + ' linh kiện') : '')
+                    + ' và ' + skipped + ' mục khác.', 'text-slate-600');
+                showToast('Đã đồng bộ ' + (added + updated) + ' máy từ A.I Store!', 'success');
+            } catch (err) {
+                const c = String((err && err.code) || (err && err.message) || err);
+                if (/permission|insufficient/i.test(c))
+                    return show('Firestore từ chối đọc. Mở <strong>Cấu hình</strong> nhập email + mật khẩu A.I Store rồi đồng bộ lại.', 'text-rose-600');
+                if (/network|fetch|import/i.test(c))
+                    return show('Không tải được Firebase. Kiểm tra mạng, và mở app bằng http/https chứ không mở file trực tiếp từ ổ đĩa.', 'text-rose-600');
+                show('Lỗi: ' + escapeHTML((err && err.message) || c), 'text-rose-600');
+            }
+        }
+
+        // =============================================================
+        // 6c. BỘ ĐỌC DANH SÁCH NHÓM (dán tay / JSON Facebook / JSON Extension)
+        // =============================================================
+        let pasteCandidates = [];
+
+        /** File JSON Facebook mã hoá tiếng Việt kiểu UTF-8 bị đọc thành Latin-1 -> dựng lại chữ đúng. */
+        function decodeFbText(str) {
+            const t = String(str == null ? '' : str);
+            let hasHigh = false;
+            for (let i = 0; i < t.length; i++) {
+                const c = t.charCodeAt(i);
+                if (c > 255) return t;
+                if (c >= 0x80) hasHigh = true;
+            }
+            if (!hasHigh) return t;
+            try {
+                const bytes = new Uint8Array(t.length);
+                for (let i = 0; i < t.length; i++) bytes[i] = t.charCodeAt(i);
+                return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            } catch (e) { return t; }
+        }
+
+        function groupKeyFromUrl(url) {
+            const m = String(url || '').match(/facebook\.com\/groups\/([^/?#&\s]+)/i);
+            return m ? m[1].toLowerCase() : '';
+        }
+
+        function walkJsonForGroups(node, push, depth) {
+            depth = depth || 0;
+            if (!node || depth > 8) return;
+            if (Array.isArray(node)) {
+                for (let i = 0; i < node.length; i++) walkJsonForGroups(node[i], push, depth + 1);
+                return;
+            }
+            if (typeof node !== 'object') return;
+            const nm = node.name || node.title || node.group_name || node.channelName;
+            const u = node.uri || node.url || node.link;
+            if (typeof nm === 'string' && nm.trim()) push(decodeFbText(nm), typeof u === 'string' ? u : '');
+            const keys = Object.keys(node);
+            for (let i = 0; i < keys.length; i++) walkJsonForGroups(node[keys[i]], push, depth + 1);
+        }
+
+        function parseGroupImport(text) {
+            const out = [], seen = {};
+            const push = function(name, url) {
+                name = String(name || '').trim();
+                url = String(url || '').trim();
+                if (!name && !url) return;
+                const key = (groupKeyFromUrl(url) || name).toLowerCase();
+                if (!key || seen[key]) return;
+                seen[key] = true;
+                out.push({
+                    name: name || ('Nhóm ' + groupKeyFromUrl(url)),
+                    url: url ? normalizeGroupUrl(url) : '',
+                    brands: guessFamiliesFromName(name)
+                });
+            };
+            const t = String(text || '').trim();
+            if (!t) return out;
+            if (t.charAt(0) === '{' || t.charAt(0) === '[') {
+                try {
+                    walkJsonForGroups(JSON.parse(t), push, 0);
+                    if (out.length) return out;
+                } catch (e) {}
+            }
+            const lines = t.split(/\r?\n/);
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                const m = line.match(/(?:https?:\/\/)?(?:www\.|m\.)?facebook\.com\/[^\s|,;]+/i)
+                       || line.match(/https?:\/\/[^\s|,;]+/);
+                if (m) {
+                    const url = m[0];
+                    const name = line.replace(url, '').replace(/^[\s|,;:\-–—]+|[\s|,;:\-–—]+$/g, '').trim();
+                    push(name, url);
+                } else {
+                    push(line, '');
+                }
+            }
+            return out;
+        }
+
+        function openPasteModal() {
+            pasteCandidates = [];
+            const t = document.getElementById('paste-text');
+            if (t) t.value = '';
+            const pv = document.getElementById('paste-preview'); if (pv) pv.innerHTML = '';
+            const cn = document.getElementById('paste-count'); if (cn) cn.textContent = '';
+            const bt = document.getElementById('paste-confirm-btn'); if (bt) bt.disabled = true;
+            const modal = document.getElementById('paste-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        }
+
+        function closePasteModal() {
+            const modal = document.getElementById('paste-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function analyzePaste(rawText) {
+            const t = (typeof rawText === 'string') ? rawText : ((document.getElementById('paste-text') || {}).value || '');
+            const found = parseGroupImport(t);
+            const existing = {};
+            appState.channels.forEach(function(c) {
+                const k = groupKeyFromUrl(c.url);
+                if (k) existing[k] = true;
+                existing[String(c.name || '').toLowerCase()] = true;
+            });
+            let dup = 0;
+            pasteCandidates = found.filter(function(g) {
+                const k = groupKeyFromUrl(g.url) || g.name.toLowerCase();
+                if (existing[k] || existing[g.name.toLowerCase()]) { dup++; return false; }
+                return true;
+            });
+            renderPastePreview(found.length, dup);
+            return { total: found.length, newOnes: pasteCandidates.length, dup: dup };
+        }
+
+        function renderPastePreview(totalFound, dup) {
+            const pv = document.getElementById('paste-preview');
+            const cn = document.getElementById('paste-count');
+            const bt = document.getElementById('paste-confirm-btn');
+            if (!pv) return;
+            if (pasteCandidates.length === 0) {
+                pv.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">'
+                    + (totalFound > 0 ? ('Tìm thấy ' + totalFound + ' mục nhưng tất cả đã có trong danh sách rồi.')
+                                      : 'Chưa nhận ra nhóm nào. Kiểm tra lại nội dung đã dán.') + '</div>';
+                if (cn) cn.textContent = '';
+                if (bt) bt.disabled = true;
+                return;
+            }
+            pv.innerHTML = '<div class="border border-slate-200 rounded-xl overflow-hidden max-h-72 overflow-y-auto">'
+                + pasteCandidates.map(function(g, idx) {
+                    const noUrl = !groupKeyFromUrl(g.url);
+                    const brandTxt = g.brands.length
+                        ? g.brands.map(function(k) { const f = familyByKey(k); return f ? f.short : k; }).join(', ')
+                        : 'Mọi dòng máy';
+                    return '<label class="flex items-start gap-2.5 p-2.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 cursor-pointer">'
+                        + '<input type="checkbox" class="paste-cb mt-0.5 w-4 h-4 text-blue-600 rounded" value="' + idx + '" checked>'
+                        + '<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(g.name) + '</div>'
+                        + (noUrl ? '<div class="text-[11px] text-amber-700 mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Thiếu link — nhập xong hãy bổ sung</div>'
+                                 : '<div class="text-[11px] text-slate-400 truncate font-mono">' + escapeHTML(g.url) + '</div>')
+                        + '</div><span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full '
+                        + (g.brands.length ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500') + '">' + escapeHTML(brandTxt) + '</span></label>';
+                }).join('') + '</div>';
+            if (cn) cn.textContent = 'Nhận ra ' + pasteCandidates.length + ' nhóm mới' + (dup ? (' · bỏ qua ' + dup + ' nhóm đã có') : '');
+            if (bt) bt.disabled = false;
+        }
+
+        function confirmPasteImport() {
+            const cbs = document.querySelectorAll('.paste-cb:checked');
+            if (cbs.length === 0) { showToast('Chưa chọn nhóm nào để nhập.', 'warning'); return; }
+            let n = 0;
+            for (let i = 0; i < cbs.length; i++) {
+                const g = pasteCandidates[parseInt(cbs[i].value, 10)];
+                if (!g) continue;
+                appState.channels.push({
+                    id: 'grp_imp_' + Date.now() + '_' + i,
+                    type: 'group', name: g.name, url: g.url || '',
+                    category: classifyGroupByName(g.name),
+                    moderation: 'open', brands: g.brands,
+                    cooldownHours: 24, lastPostedAt: 0, selected: false
+                });
+                n++;
+            }
+            saveState(); renderAll(); closePasteModal();
+            showToast('Đã nhập ' + n + ' hội nhóm vào danh sách!', 'success');
         }
 
         function getFilteredChannels() {
@@ -2480,7 +3203,11 @@
                 };
                 const badgeClass = catColors[c.category] || catColors['Hội Nhóm Tổng Hợp'];
                 const cardBorder = c.selected ? 'border-blue-400 ring-1 ring-blue-400/30 bg-blue-50/10' : 'border-slate-200/80 bg-white';
-                const checkedAttr = c.selected ? ' checked' : '';
+                const coolLeft = channelCooldownLeft(c);
+                const checkedAttr = (c.selected && !coolLeft) ? ' checked' : '';
+                const coolBadge = coolLeft > 0
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700">Chờ ' + escapeHTML(cooldownLabel(c)) + '</span>'
+                    : '';
                 const delBtn = (c.type !== 'profile' && c.type !== 'marketplace')
                     ? '<button type="button" onclick="deleteChannel(\'' + safeId + '\')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Xóa nhóm"><i class="fa-solid fa-trash-can text-xs"></i></button>'
                     : '';
@@ -2488,7 +3215,7 @@
                 return (
                     '<div class="rounded-2xl border p-4 shadow-sm flex flex-col justify-between space-y-3 transition ' + cardBorder + '">' +
                         '<div class="flex items-start gap-3">' +
-                            '<input type="checkbox" onchange="toggleChannelSelection(\'' + safeId + '\', this.checked)" class="mt-1 w-4 h-4 text-blue-600 rounded cursor-pointer"' + checkedAttr + '>' +
+                            '<input type="checkbox" onchange="toggleChannelSelection(\'' + safeId + '\', this.checked)" class="mt-1 w-4 h-4 text-blue-600 rounded cursor-pointer"' + checkedAttr + (coolLeft ? ' disabled' : '') + '>' +
                             '<div class="min-w-0 flex-1">' +
                                 '<div class="flex items-start justify-between gap-2">' +
                                     '<h4 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2" title="' + escapeHTML(c.name) + '">' + escapeHTML(c.name) + '</h4>' +
@@ -2496,6 +3223,8 @@
                                 '</div>' +
                                 '<div class="mt-2 flex flex-wrap items-center gap-1.5">' +
                                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + badgeClass + '">' + escapeHTML(c.category) + '</span>' +
+                                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700">' + escapeHTML(channelBrandLabel(c)) + '</span>' +
+                                    coolBadge +
                                 '</div>' +
                             '</div>' +
                         '</div>' +
@@ -2513,6 +3242,13 @@
         function toggleChannelSelection(chanId, isSelected) {
             const c = appState.channels.find(function(item) { return item.id === chanId; });
             if (!c) return;
+            if (isSelected && channelCooldownLeft(c) > 0) {
+                showToast('"' + c.name + '" vừa đăng, còn ' + cooldownLabel(c) + ' mới tới lượt.', 'warning');
+                renderChannels();
+                renderCampaignTargets();
+                renderResultsTab();
+                return;
+            }
             c.selected = Boolean(isSelected);
             saveState();
             renderChannels();
@@ -2525,11 +3261,14 @@
             for (let i = 0; i < visible.length; i++) {
                 visibleIds[visible[i].id] = true;
             }
+            let skipped = 0;
             for (let i = 0; i < appState.channels.length; i++) {
-                if (visibleIds[appState.channels[i].id]) {
-                    appState.channels[i].selected = Boolean(isSelected);
-                }
+                const c = appState.channels[i];
+                if (!visibleIds[c.id]) continue;
+                if (isSelected && channelCooldownLeft(c) > 0) { c.selected = false; skipped++; continue; }
+                c.selected = Boolean(isSelected);
             }
+            if (skipped) showToast('Bỏ qua ' + skipped + ' kênh đang trong giãn cách.', 'info');
             saveState();
             renderChannels();
             renderCampaignTargets();
@@ -2574,6 +3313,7 @@
         }
 
         function openGroupModal() {
+            renderGroupBrandBox([]);
             const modal = document.getElementById('group-modal');
             if (modal) {
                 modal.classList.remove('hidden');
@@ -2610,6 +3350,9 @@
                 url: url.split('?')[0],
                 category: finalCat,
                 moderation: document.getElementById('grp-mod').value,
+                brands: readGroupBrandBox(),
+                cooldownHours: Math.max(1, parseInt(document.getElementById('grp-cooldown').value, 10) || 24),
+                lastPostedAt: 0,
                 selected: true
             });
             saveState();
@@ -2638,22 +3381,108 @@
             if (!container) return;
 
             container.innerHTML = appState.channels.map(function(c) {
-                const checkedAttr = c.selected ? ' checked' : '';
+                const cooling = channelCooldownLeft(c) > 0;
+                const checkedAttr = (c.selected && !cooling) ? ' checked' : '';
+                const coolTag = cooling
+                    ? '<span class="ml-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Chờ ' + escapeHTML(cooldownLabel(c)) + '</span>'
+                    : '';
                 return (
-                    '<label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer">' +
-                        '<input type="checkbox" value="' + escapeHTML(c.id) + '" onchange="toggleChannelSelection(\'' + escapeHTML(c.id) + '\', this.checked)" class="camp-target-cb mt-0.5 w-4 h-4 text-blue-600 rounded"' + checkedAttr + '>' +
+                    '<label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-white transition cursor-pointer' + (cooling ? ' opacity-60' : '') + '">' +
+                        '<input type="checkbox" value="' + escapeHTML(c.id) + '" onchange="toggleChannelSelection(\'' + escapeHTML(c.id) + '\', this.checked)" class="camp-target-cb mt-0.5 w-4 h-4 text-blue-600 rounded"' + checkedAttr + (cooling ? ' disabled' : '') + '>' +
                         '<div class="min-w-0 flex-1">' +
-                            '<div class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(c.name) + '</div>' +
-                            '<div class="text-[10px] text-slate-500">' + escapeHTML(c.category) + '</div>' +
+                            '<div class="text-xs font-semibold text-slate-800 truncate">' + escapeHTML(c.name) + coolTag + '</div>' +
+                            '<div class="text-[10px] text-slate-500">' + escapeHTML(channelBrandLabel(c)) + ' • ' + escapeHTML(c.category) + '</div>' +
                         '</div>' +
                     '</label>'
                 );
             }).join('');
+
+            renderCampaignBrandChips(null);
+        }
+
+        function renderGroupBrandBox(selected) {
+            const box = document.getElementById('grp-brands-box');
+            if (!box) return;
+            const sel = Array.isArray(selected) ? selected : [];
+            box.innerHTML = BRAND_FAMILIES.map(function(f) {
+                const on = sel.indexOf(f.key) !== -1 ? ' checked' : '';
+                return '<label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer">' +
+                       '<input type="checkbox" class="grp-brand-cb w-4 h-4 text-blue-600 rounded" value="' + f.key + '"' + on + '>' +
+                       '<span class="truncate">' + escapeHTML(f.label) + '</span></label>';
+            }).join('');
+        }
+
+        function readGroupBrandBox() {
+            const cbs = document.querySelectorAll('.grp-brand-cb:checked');
+            const out = [];
+            for (let i = 0; i < cbs.length; i++) out.push(cbs[i].value);
+            return out;
+        }
+
+        /** Tick các kênh hợp một dòng máy: nhóm gắn đúng dòng + kênh nhận mọi dòng. */
+        function selectTargetsByFamily(famKey, notify) {
+            let picked = 0, blocked = 0;
+            for (let i = 0; i < appState.channels.length; i++) {
+                const c = appState.channels[i];
+                const match = channelIsUniversal(c) || c.brands.indexOf(famKey) !== -1;
+                if (channelCooldownLeft(c) > 0) { c.selected = false; if (match) blocked++; continue; }
+                c.selected = match;
+                if (match) picked++;
+            }
+            saveState();
+            renderChannels();
+            renderCampaignTargets();
+            renderCampaignBrandChips(famKey);
+            if (notify) {
+                const f = familyByKey(famKey);
+                showToast('Đã chọn ' + picked + ' kênh cho dòng ' + (f ? f.short : famKey)
+                    + (blocked ? (' (' + blocked + ' kênh đang giãn cách)') : ''), 'info');
+            }
+            return picked;
+        }
+
+        function autoSelectTargetsForProduct(notify) {
+            const sel = document.getElementById('camp-product-select');
+            const prod = appState.products.find(function(p) { return p.id === (sel ? sel.value : ''); });
+            if (!prod) { renderCampaignBrandChips(null); return; }
+            selectTargetsByFamily(productFamily(prod), notify);
+        }
+
+        function renderCampaignBrandChips(activeKey) {
+            const box = document.getElementById('camp-brand-chips');
+            if (!box) return;
+            const sel = document.getElementById('camp-product-select');
+            const prod = appState.products.find(function(p) { return p.id === (sel ? sel.value : ''); });
+            const current = activeKey || (prod ? productFamily(prod) : null);
+
+            const used = {};
+            appState.channels.forEach(function(c) {
+                if (Array.isArray(c.brands)) c.brands.forEach(function(k) { used[k] = true; });
+            });
+            if (current) used[current] = true;
+
+            const chips = BRAND_FAMILIES.filter(function(f) { return used[f.key]; }).map(function(f) {
+                const on = f.key === current;
+                const cls = on ? 'bg-blue-600 text-white border-blue-600'
+                               : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+                const n = appState.channels.filter(function(c) {
+                    return channelIsUniversal(c) || c.brands.indexOf(f.key) !== -1;
+                }).length;
+                return '<button type="button" onclick="selectTargetsByFamily(\'' + f.key + '\', true)" ' +
+                       'class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition ' + cls + '">' +
+                       escapeHTML(f.short) + ' <span class="opacity-70">(' + n + ')</span></button>';
+            }).join('');
+
+            box.innerHTML = chips
+                ? ('<span class="text-[11px] font-semibold text-slate-500 self-center mr-0.5">Chọn theo dòng máy:</span>' + chips)
+                : '';
         }
 
         function toggleAllCampaignTargets(checked) {
             for (let i = 0; i < appState.channels.length; i++) {
-                appState.channels[i].selected = Boolean(checked);
+                const c = appState.channels[i];
+                if (checked && channelCooldownLeft(c) > 0) { c.selected = false; continue; }
+                c.selected = Boolean(checked);
             }
             saveState();
             renderChannels();
@@ -2687,6 +3516,25 @@
             const selectedChannels = appState.channels.filter(function(c) { return c.selected; });
             if (selectedChannels.length === 0) {
                 showToast('Hãy tích chọn ít nhất 1 nhóm hoặc kênh đích!', 'warning');
+                return null;
+            }
+
+            // --- CHẶN 1: hạn mức bài trong ngày ---
+            const q = quotaInfo();
+            if (q.left <= 0) {
+                showToast('Đã hết hạn mức ' + q.limit + ' bài hôm nay. Mai chạy tiếp, hoặc sửa hạn mức ở mục Tài khoản.', 'error');
+                return null;
+            }
+            if (selectedChannels.length > q.left) {
+                showToast('Chỉ còn ' + q.left + ' bài trong hạn mức hôm nay, mà đang chọn ' + selectedChannels.length + ' kênh. Hãy bỏ bớt.', 'warning');
+                return null;
+            }
+
+            // --- CHẶN 2: kênh vừa đăng, chưa hết giãn cách ---
+            const cooling = selectedChannels.filter(function(c) { return channelCooldownLeft(c) > 0; });
+            if (cooling.length > 0) {
+                const names = cooling.map(function(c) { return c.name + ' (còn ' + cooldownLabel(c) + ')'; }).join('; ');
+                showToast('Các kênh sau vừa đăng, chưa tới lượt: ' + names, 'warning');
                 return null;
             }
 
@@ -2794,8 +3642,37 @@
                 a.click();
                 URL.revokeObjectURL(url);
 
+                // Tệp xuất ra = số bài sắp đăng thật -> tính vào hạn mức và đặt giãn cách cho từng kênh
+                const nowTs = Date.now();
+                const acc = appState.accounts[appState.currentAccount];
+                if (acc) {
+                    acc.postsToday = (Number(acc.postsToday) || 0) + campaignQueueItems.length;
+                    acc.lastPostDate = todayKey();
+                }
+                campaignQueueItems.forEach(function(item, k) {
+                    const chan = appState.channels.find(function(c) { return c.id === item.channelId; });
+                    if (chan) { chan.lastPostedAt = nowTs; channelStats(chan).posts += 1; }
+                    appState.pendingResults.unshift({
+                        id: 'pr_' + nowTs + '_' + k,
+                        channelId: item.channelId,
+                        channelName: item.channelName,
+                        productName: item.productName,
+                        at: nowTs
+                    });
+                });
+                if (appState.pendingResults.length > 300) appState.pendingResults.length = 300;
+                appState.recentLogs.unshift({
+                    time: new Date().toTimeString().slice(0, 5),
+                    channel: 'Xuất chiến dịch (' + campaignQueueItems.length + ' kênh)',
+                    product: campaignQueueItems[0] ? campaignQueueItems[0].productName : '',
+                    note: 'Đã tính vào hạn mức ngày & đặt giãn cách cho từng kênh'
+                });
+                if (appState.recentLogs.length > 10) appState.recentLogs.pop();
+                saveState();
+                renderAll();
+
                 appendConsoleLog('💾 Đã xuất tệp autosell_campaign.json (' + campaignQueueItems.length + ' tác vụ).', 'text-emerald-400');
-                showToast('Đã tải xuống tệp autosell_campaign.json! Hãy nạp vào Chrome Extension v2.0.', 'success');
+                showToast('Đã tải tệp autosell_campaign.json — đã trừ ' + campaignQueueItems.length + ' bài vào hạn mức hôm nay.', 'success');
             } catch (err) {
                 showToast('Lỗi xuất file JSON: ' + err.message, 'error');
             }
@@ -2850,16 +3727,8 @@
                 appendConsoleLog('✅ [' + (i + 1) + '/' + campaignQueueItems.length + '] Đã chuẩn bị bài cho: ' + item.channelName, 'text-emerald-400');
 
                 appState.scheduledCount += 1;
-                appState.recentLogs.unshift({
-                    time: new Date().toTimeString().slice(0, 5),
-                    channel: item.channelName,
-                    product: item.productName,
-                    note: 'Đã lên lịch biến thể + ' + item.imageUrls.length + ' ảnh online'
-                });
-                if (appState.recentLogs.length > 10) appState.recentLogs.pop();
                 saveState();
                 renderKPIs();
-                renderRecentLogs();
 
                 if (i < campaignQueueItems.length - 1 && !campaignAbortFlag) {
                     const simWait = Math.min(4, Math.floor(minSec + Math.random() * (maxSec - minSec + 1)));
@@ -3596,6 +4465,126 @@
             );
         }
 
+        // =============================================================
+        // 9b. VẼ TAB KẾT QUẢ & XOAY VÒNG
+        // =============================================================
+        function agoText(ts) {
+            const m = Math.floor((Date.now() - ts) / 60000);
+            if (m < 1) return 'vừa xong';
+            if (m < 60) return m + ' phút trước';
+            const h = Math.floor(m / 60);
+            if (h < 24) return h + ' giờ trước';
+            return Math.floor(h / 24) + ' ngày trước';
+        }
+
+        function renderResultsTab() {
+            autoCloseStaleResults();
+
+            const pend = Array.isArray(appState.pendingResults) ? appState.pendingResults : [];
+            let great = 0, trial = 0, dead = 0;
+            appState.channels.forEach(function(c) {
+                const g = channelGrade(c).key;
+                if (g === 'great') great++;
+                else if (g === 'trial') trial++;
+                else if (g === 'dead') dead++;
+            });
+
+            const setTxt = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('res-kpi-pending', pend.length);
+            setTxt('res-kpi-great', great);
+            setTxt('res-kpi-trial', trial);
+            setTxt('res-kpi-dead', dead);
+
+            const badge = document.getElementById('nav-pending-badge');
+            if (badge) {
+                badge.textContent = pend.length;
+                badge.classList.toggle('hidden', pend.length === 0);
+            }
+
+            // --- Hàng chờ chấm ---
+            const pl = document.getElementById('results-pending-list');
+            if (pl) {
+                pl.innerHTML = pend.length === 0
+                    ? '<div class="p-8 text-center text-xs text-slate-400">Chưa có bài nào chờ chấm. Sau khi xuất file chiến dịch, các nhóm sẽ hiện ở đây.</div>'
+                    : pend.map(function(r) {
+                        const hoursLeft = Math.max(0, Math.ceil((r.at + AUTO_SILENT_HOURS * 3600000 - Date.now()) / 3600000));
+                        return '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">'
+                            + '<div class="min-w-0">'
+                                + '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHTML(r.channelName) + '</div>'
+                                + '<div class="text-[11px] text-slate-500 truncate">' + escapeHTML(r.productName || '') + ' · đăng ' + escapeHTML(agoText(r.at))
+                                + ' · tự ghi "không ra khách" sau ' + hoursLeft + 'h</div>'
+                            + '</div>'
+                            + '<div class="flex flex-wrap gap-1.5 shrink-0">'
+                                + '<button type="button" onclick="markResult(\'' + escapeHTML(r.id) + '\', \'lead\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-comment-dots mr-1"></i>Có inbox</button>'
+                                + '<button type="button" onclick="markResult(\'' + escapeHTML(r.id) + '\', \'sale\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-sack-dollar mr-1"></i>Chốt máy</button>'
+                                + '<button type="button" onclick="markResult(\'' + escapeHTML(r.id) + '\', \'removed\')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-ban mr-1"></i>Bị gỡ bài</button>'
+                                + '<button type="button" onclick="markResult(\'' + escapeHTML(r.id) + '\', \'silent\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">Im lặng</button>'
+                            + '</div></div>';
+                    }).join('');
+            }
+
+            // --- Bảng xếp hạng ---
+            const rl = document.getElementById('results-rank-list');
+            if (!rl) return;
+            const ranked = appState.channels.slice().sort(function(a, b) {
+                const sa = channelScore(a), sb = channelScore(b);
+                if (sa === null && sb === null) return statsJudged(channelStats(b)) - statsJudged(channelStats(a));
+                if (sa === null) return 1;
+                if (sb === null) return -1;
+                return sb - sa;
+            });
+
+            rl.innerHTML = ranked.length === 0
+                ? '<div class="p-8 text-center text-xs text-slate-400">Chưa có nhóm nào.</div>'
+                : ranked.map(function(c) {
+                    const st = channelStats(c);
+                    const g = channelGrade(c);
+                    const sc = channelScore(c);
+                    const judged = statsJudged(st);
+                    return '<div class="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 transition">'
+                        + '<div class="min-w-0 flex-1">'
+                            + '<div class="flex items-center gap-2 flex-wrap">'
+                                + '<span class="text-xs font-bold text-slate-900 truncate max-w-xs">' + escapeHTML(c.name) + '</span>'
+                                + '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + g.cls + '">' + g.label + '</span>'
+                                + '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">' + escapeHTML(channelBrandLabel(c)) + '</span>'
+                            + '</div>'
+                            + '<div class="text-[11px] text-slate-500 mt-1">'
+                                + (st.posts || 0) + ' bài đã đăng · ' + judged + ' đã chấm · '
+                                + '<span class="text-emerald-700 font-semibold">' + (st.leads || 0) + ' inbox</span> · '
+                                + '<span class="text-blue-700 font-semibold">' + (st.sales || 0) + ' chốt</span> · '
+                                + '<span class="text-rose-600 font-semibold">' + (st.removed || 0) + ' bị gỡ</span> · '
+                                + (st.silent || 0) + ' im lặng'
+                            + '</div>'
+                        + '</div>'
+                        + '<div class="text-right shrink-0">'
+                            + '<div class="text-lg font-extrabold ' + (sc === null ? 'text-slate-400' : (sc > 0.33 ? 'text-emerald-600' : (sc > 0 ? 'text-amber-600' : 'text-rose-600'))) + '">'
+                            + (sc === null ? '—' : sc.toFixed(2)) + '</div>'
+                            + '<div class="text-[10px] text-slate-400">điểm / bài</div>'
+                        + '</div></div>';
+                }).join('');
+        }
+
+        function deleteDeadChannels() {
+            const dead = appState.channels.filter(function(c) {
+                return channelGrade(c).key === 'dead' && c.type !== 'profile' && c.type !== 'marketplace';
+            });
+            if (dead.length === 0) {
+                showToast('Chưa có nhóm nào bị xếp "Nên bỏ".', 'info');
+                return;
+            }
+            openConfirmModal('Dọn ' + dead.length + ' nhóm "Nên bỏ"?',
+                'Đây là các nhóm đã đăng đủ số bài nhưng không ra khách, hoặc bị gỡ bài nhiều. Xoá khỏi danh sách?',
+                function() {
+                    const rm = {};
+                    dead.forEach(function(c) { rm[c.id] = true; });
+                    appState.channels = appState.channels.filter(function(c) { return !rm[c.id]; });
+                    appState.pendingResults = appState.pendingResults.filter(function(r) { return !rm[r.channelId]; });
+                    saveState();
+                    renderAll();
+                    showToast('Đã dọn ' + dead.length + ' nhóm không ra khách.', 'success');
+                });
+        }
+
         function renderKPIs() {
             const prodCount = document.getElementById('kpi-products-count');
             const grpCount = document.getElementById('kpi-groups-count');
@@ -3659,10 +4648,12 @@
                 renderKPIs();
                 renderRecentLogs();
                 renderProducts();
+                renderAiStoreCfg();
                 renderProductSelectors();
                 fillProductToAI();
                 renderChannels();
                 renderCampaignTargets();
+                renderResultsTab();
                 renderAntiDupCanvas();
                 selectExtFile(currentExtFileName);
             } catch (err) {
@@ -3706,6 +4697,13 @@
         window.useVariantInCampaign = useVariantInCampaign;
         window.clearCustomCampaignContent = clearCustomCampaignContent;
         window.importGroupsJson = importGroupsJson;
+        window.toggleAiStorePanel = toggleAiStorePanel;
+        window.saveAiStoreCfg = saveAiStoreCfg;
+        window.syncAiStore = syncAiStore;
+        window.openPasteModal = openPasteModal;
+        window.closePasteModal = closePasteModal;
+        window.analyzePaste = analyzePaste;
+        window.confirmPasteImport = confirmPasteImport;
         window.toggleChannelSelection = toggleChannelSelection;
         window.selectVisibleChannels = selectVisibleChannels;
         window.deleteSelectedChannels = deleteSelectedChannels;
@@ -3715,6 +4713,13 @@
         window.saveNewGroup = saveNewGroup;
         window.deleteChannel = deleteChannel;
         window.toggleAllCampaignTargets = toggleAllCampaignTargets;
+        window.selectTargetsByFamily = selectTargetsByFamily;
+        window.applyPlanToday = applyPlanToday;
+        window.markResult = markResult;
+        window.renderResultsTab = renderResultsTab;
+        window.deleteDeadChannels = deleteDeadChannels;
+        window.importRunResults = importRunResults;
+        window.autoSelectTargetsForProduct = autoSelectTargetsForProduct;
         window.prepareCampaignQueue = prepareCampaignQueue;
         window.exportCampaignJSON = exportCampaignJSON;
         window.startCampaign = startCampaign;
