@@ -611,6 +611,9 @@
                                 <input type="file" id="import-groups-json-input" accept=".json,application/json" class="hidden" onchange="importGroupsJson(event)">
                             </label>
 
+                            <button type="button" onclick="openReclassifyModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Phân loại lại toàn bộ
+                            </button>
                             <button type="button" onclick="openPasteModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
                                 <i class="fa-solid fa-paste"></i> Dán danh sách link
                             </button>
@@ -629,6 +632,7 @@
                             <button type="button" onclick="filterGroups('Điện thoại Cũ - Lướt')" data-cat="Điện thoại Cũ - Lướt" class="grp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Điện thoại Cũ - Lướt (<span id="cnt-used">0</span>)</button>
                             <button type="button" onclick="filterGroups('Chợ Địa Phương')" data-cat="Chợ Địa Phương" class="grp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Chợ Địa Phương (<span id="cnt-local">0</span>)</button>
                             <button type="button" onclick="filterGroups('Hội Nhóm Tổng Hợp')" data-cat="Hội Nhóm Tổng Hợp" class="grp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Hội Nhóm Tổng Hợp (<span id="cnt-general">0</span>)</button>
+                            <button type="button" onclick="filterGroups('__parked__')" data-cat="__parked__" class="grp-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-100 cursor-pointer"><i class="fa-solid fa-box-archive mr-1"></i>Góc không dùng (<span id="cnt-parked">0</span>)</button>
                         </div>
 
                         <!-- Thanh tìm kiếm & Nút chọn tất cả / Xóa nhóm đã chọn -->
@@ -645,6 +649,9 @@
                                 </button>
                                 <button type="button" onclick="selectVisibleChannels(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
                                     Bỏ chọn đang lọc
+                                </button>
+                                <button type="button" onclick="parkSelectedChannels(true)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-box-archive mr-1"></i>Cho vào góc không dùng
                                 </button>
                                 <button type="button" onclick="deleteSelectedChannels()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
                                     <i class="fa-solid fa-trash-can mr-1"></i>Xóa đã chọn
@@ -1102,6 +1109,42 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- MODAL PHÂN LOẠI LẠI TOÀN BỘ NHÓM -->
+    <!-- ========================================================= -->
+    <div id="reclassify-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-bold text-slate-900"><i class="fa-solid fa-wand-magic-sparkles text-amber-500 mr-2"></i>Phân loại lại toàn bộ nhóm</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Xem app định xếp thế nào, bỏ tick những dòng anh không đồng ý rồi mới áp dụng.</p>
+                </div>
+                <button type="button" onclick="closeReclassifyModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 shrink-0">
+                <div id="reclass-summary" class="flex flex-wrap gap-2 text-xs"></div>
+                <div class="flex flex-wrap items-center gap-3 mt-3">
+                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="reclass-overwrite-brands" class="w-4 h-4 text-blue-600 rounded"> Ghi đè cả dòng máy đã gắn tay trước đó
+                    </label>
+                    <div class="ml-auto flex gap-2">
+                        <button type="button" onclick="toggleAllReclass(true)" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">Tick hết</button>
+                        <span class="text-slate-300">|</span>
+                        <button type="button" onclick="toggleAllReclass(false)" class="text-[11px] font-semibold text-slate-500 hover:underline cursor-pointer">Bỏ tick hết</button>
+                    </div>
+                </div>
+            </div>
+            <div id="reclass-list" class="overflow-y-auto flex-1"></div>
+            <div class="px-5 py-4 border-t border-slate-100 flex justify-between items-center gap-2 shrink-0 bg-slate-50">
+                <span id="reclass-count" class="text-xs text-slate-500"></span>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeReclassifyModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Hủy</button>
+                    <button type="button" id="reclass-apply-btn" onclick="applyReclassify()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- MODAL DÁN DANH SÁCH NHÓM -->
     <!-- ========================================================= -->
     <div id="paste-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -1341,6 +1384,7 @@
                             if (typeof c.cooldownHours !== 'number') c.cooldownHours = 24;
                             if (typeof c.lastPostedAt !== 'number') c.lastPostedAt = 0;
                             if (!c.stats) c.stats = { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 };
+                            if (typeof c.parked !== 'boolean') c.parked = false;
                         });
                         return parsed;
                     }
@@ -1476,13 +1520,20 @@
 
         // --- Dòng máy: gom hãng thành nhóm để gắn cho hội nhóm ---
         const BRAND_FAMILIES = [
-            { key: 'apple',   label: 'iPhone / Apple',        short: 'iPhone',  re: /iphone|apple|ipad/ },
-            { key: 'samsung', label: 'Samsung',               short: 'Samsung', re: /samsung|galaxy/ },
-            { key: 'xiaomi',  label: 'Xiaomi / Redmi / POCO', short: 'Xiaomi',  re: /xiaomi|redmi|poco/ },
-            { key: 'oppo',    label: 'OPPO / Realme',         short: 'OPPO',    re: /oppo|realme|reno/ },
-            { key: 'vivo',    label: 'Vivo / iQOO',           short: 'Vivo',    re: /vivo|iqoo/ },
-            { key: 'huawei',  label: 'Huawei / Honor',        short: 'Huawei',  re: /huawei|honor/ },
-            { key: 'other',   label: 'Hãng khác',             short: 'Khác',    re: /$^/ }
+            { key: 'apple',   label: 'iPhone / Apple',        short: 'iPhone',
+              re: /iphone|\bip\s?\d{1,2}\b|\bipx\b|apple|ipad|macbook|airpod|táo khuyết|\bios\b/ },
+            { key: 'samsung', label: 'Samsung',               short: 'Samsung',
+              re: /samsung|galaxy|\bss\s?galaxy\b|\bnote\s?(8|9|10|20)\b|\bs(1\d|2\d)\s?(ultra|plus|\+|fe)\b|\bz\s?(fold|flip)\b/ },
+            { key: 'xiaomi',  label: 'Xiaomi / Redmi / POCO', short: 'Xiaomi',
+              re: /xiaomi|redmi|poco|\bmi\s?(9|10|11|12|13|14)\b/ },
+            { key: 'oppo',    label: 'OPPO / Realme',         short: 'OPPO',
+              re: /oppo|realme|\breno\b|\bfind\s?x\b/ },
+            { key: 'vivo',    label: 'Vivo / iQOO',           short: 'Vivo',
+              re: /\bvivo\b(?!\s?city)|iqoo/ },
+            { key: 'huawei',  label: 'Huawei / Honor',        short: 'Huawei',
+              re: /huawei|\bhonor\b|\bnova\s?\d\b/ },
+            { key: 'other',   label: 'Hãng khác',             short: 'Khác',
+              re: /nokia|oneplus|one\s?plus|\brog\s?phone\b|tecno|infinix|\bzte\b|nubia|xperia|\bpixel\b|masstel|itel/ }
         ];
 
         function familyByKey(key) {
@@ -1497,8 +1548,7 @@
             if (!prod) return 'other';
             const hay = ((prod.category || '') + ' ' + (prod.name || '')).toLowerCase();
             for (let i = 0; i < BRAND_FAMILIES.length; i++) {
-                const f = BRAND_FAMILIES[i];
-                if (f.key !== 'other' && f.re.test(hay)) return f.key;
+                if (BRAND_FAMILIES[i].re.test(hay)) return BRAND_FAMILIES[i].key;
             }
             return 'other';
         }
@@ -1508,11 +1558,101 @@
             const hay = String(name || '').toLowerCase();
             const out = [];
             for (let i = 0; i < BRAND_FAMILIES.length; i++) {
-                const f = BRAND_FAMILIES[i];
-                if (f.key !== 'other' && f.re.test(hay)) out.push(f.key);
+                if (BRAND_FAMILIES[i].re.test(hay)) out.push(BRAND_FAMILIES[i].key);
             }
             return out;
         }
+
+        // --- Bộ nhận diện: nhóm này có bán điện thoại được không? ---
+        // Từ khoá CHẮC CHẮN là điện thoại -> thắng cả khi tên nhóm có chủ đề khác
+        const CLS_PHONE_STRONG = [
+            'điện thoại','dien thoai','đtdđ','dtdd','smartphone','di động','di dong',
+            'thu mua điện thoại','sửa chữa điện thoại','trả góp máy','sim số','sim so',
+            'iphone','samsung','xiaomi','redmi','poco','oppo','realme','huawei','honor',
+            'nokia','apple','ipad','macbook','techphone'
+        ];
+        // Từ khoá YẾU: dễ dính nhầm ("máy cũ" nằm trong "xe máy cũ", "phụ kiện" có cả phụ kiện thời trang)
+        const CLS_PHONE_WEAK = [
+            'máy cũ','may cu','máy lướt','may luot','lướt zin','luot zin','zin áp','likenew','like new',
+            'phụ kiện','phu kien','linh kiện','linh kien','ốp lưng','cường lực','mobile'
+        ];
+        const CLS_TRADE = [
+            'mua bán','mua-bán','muaban','chợ','cho tot','chợ tốt','thanh lý','thanh ly','rao vặt','rao vat',
+            'cần bán','can ban','pass lại','pass đồ','sang nhượng','giao lưu','ký gửi','ky gui',
+            'trao đổi','buôn bán','bán lẻ','hàng sỉ','chuyên sỉ','order','săn sale','mua hộ'
+        ];
+        // Chủ đề khác hẳn -> gần như chắc chắn không bán điện thoại được
+        const CLS_HARD_OFF = [
+            'trường','lớp','khoá','khóa','cựu học sinh','học sinh','sinh viên','đại học','cao đẳng',
+            'thpt','thcs','tiểu học','mầm non','gia sư','du học','học tiếng',
+            'tuyển dụng','việc làm','tìm việc','nhân sự','lao động',
+            'nhà đất','bất động sản','bđs','bds','cho thuê phòng','phòng trọ','nhà trọ','căn hộ','đất nền','ký túc',
+            'xe máy','ô tô','oto','xe hơi','xe tải','xe đạp','honda','yamaha','toyota','hyundai','mô tô',
+            'ăn uống','đồ ăn','quán ăn','nhà hàng','trà sữa','cà phê','cafe','nấu ăn','ẩm thực','đặc sản','bánh',
+            'bóng đá','bóng chuyền','cầu lông','pickleball','gym','yoga','chạy bộ','phượt','du lịch','câu cá',
+            'chim cảnh','cây cảnh','thú cưng','chó mèo','cá cảnh','lan var',
+            'phim','âm nhạc','truyện','anime','kpop','tarot','tử vi','bói',
+            'vay vốn','bảo hiểm','chứng khoán','forex','crypto','mmo','kiếm tiền online',
+            'mỹ phẩm','làm đẹp','spa','thuốc','giảm cân','sức khỏe','nha khoa',
+            'thời trang','quần áo','giày','túi xách','đồng hồ','nội thất','đồ gỗ','vật liệu xây dựng'
+        ];
+        // Cộng đồng / địa phương: vẫn bán điện thoại được nếu là chợ
+        const CLS_SOFT_OFF = [
+            'đồng hương','cư dân','chung cư','khu phố','xóm','thôn','phường','phụ huynh','mẹ và bé','bỉm sữa','hội bạn'
+        ];
+
+        function countHits(hay, list) {
+            const hits = [];
+            for (let i = 0; i < list.length; i++) {
+                if (hay.indexOf(list[i]) !== -1) hits.push(list[i]);
+            }
+            return hits;
+        }
+
+        /**
+         * Nhìn tên nhóm để quyết định: có dùng để bán điện thoại được không,
+         * và nếu được thì thuộc dòng máy nào.
+         */
+        function classifyGroupSmart(name) {
+            const hay = ' ' + String(name || '').toLowerCase() + ' ';
+            const brands = guessFamiliesFromName(name);
+            const strong = countHits(hay, CLS_PHONE_STRONG);
+            const weak = countHits(hay, CLS_PHONE_WEAK);
+            const trade = countHits(hay, CLS_TRADE);
+            const hardOff = countHits(hay, CLS_HARD_OFF);
+            const softOff = countHits(hay, CLS_SOFT_OFF);
+
+            let use = false, reason = '', why = '';
+
+            if (brands.length > 0 || strong.length > 0) {
+                use = true;
+                why = 'Có từ khoá điện thoại: ' + (strong.concat(brands.map(function(b) {
+                    const f = familyByKey(b); return f ? f.short : b;
+                })).slice(0, 3).join(', '));
+            } else if ((weak.length > 0 || trade.length > 0) && hardOff.length === 0) {
+                use = true;
+                why = weak.length
+                    ? ('Hàng cũ / phụ kiện, bán điện thoại được: ' + weak.slice(0, 2).join(', '))
+                    : ('Chợ / mua bán chung, bán điện thoại được: ' + trade.slice(0, 2).join(', '));
+            } else if (hardOff.length > 0) {
+                use = false; reason = 'offtopic';
+                why = 'Chủ đề khác: ' + hardOff.slice(0, 3).join(', ');
+            } else {
+                use = false; reason = 'unclear';
+                why = softOff.length ? ('Nhóm cộng đồng, không thấy dấu hiệu mua bán: ' + softOff.slice(0, 2).join(', '))
+                                     : 'Không thấy từ khoá điện thoại hay mua bán nào';
+            }
+
+            return {
+                use: use,
+                parkReason: use ? null : reason,
+                brands: brands,
+                category: classifyGroupByName(name),
+                why: why
+            };
+        }
+
+        function channelIsParked(c) { return !!(c && c.parked); }
 
         function channelIsUniversal(c) {
             return !c || !Array.isArray(c.brands) || c.brands.length === 0;
@@ -1643,6 +1783,7 @@
             const fam = prod ? productFamily(prod) : null;
 
             const eligible = appState.channels.filter(function(c) {
+                if (channelIsParked(c)) return false;
                 if (channelCooldownLeft(c) > 0) return false;
                 if (fam && !(channelIsUniversal(c) || c.brands.indexOf(fam) !== -1)) return false;
                 return channelGrade(c).key !== 'dead';
@@ -3116,21 +3257,27 @@
         function confirmPasteImport() {
             const cbs = document.querySelectorAll('.paste-cb:checked');
             if (cbs.length === 0) { showToast('Chưa chọn nhóm nào để nhập.', 'warning'); return; }
-            let n = 0;
+            let n = 0, parkedCount = 0;
             for (let i = 0; i < cbs.length; i++) {
                 const g = pasteCandidates[parseInt(cbs[i].value, 10)];
                 if (!g) continue;
+                const cls = classifyGroupSmart(g.name);
                 appState.channels.push({
                     id: 'grp_imp_' + Date.now() + '_' + i,
                     type: 'group', name: g.name, url: g.url || '',
-                    category: classifyGroupByName(g.name),
-                    moderation: 'open', brands: g.brands,
-                    cooldownHours: 24, lastPostedAt: 0, selected: false
+                    category: cls.category,
+                    moderation: 'open',
+                    brands: (g.brands && g.brands.length) ? g.brands : cls.brands,
+                    cooldownHours: 24, lastPostedAt: 0, selected: false,
+                    stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
+                    parked: !cls.use,
+                    parkWhy: cls.use ? '' : cls.why
                 });
+                if (!cls.use) parkedCount++;
                 n++;
             }
             saveState(); renderAll(); closePasteModal();
-            showToast('Đã nhập ' + n + ' hội nhóm vào danh sách!', 'success');
+            showToast('Đã nhập ' + n + ' hội nhóm' + (parkedCount ? (' — ' + parkedCount + ' nhóm không liên quan đã để riêng ở góc không dùng') : '') + '!', 'success');
         }
 
         function getFilteredChannels() {
@@ -3138,14 +3285,18 @@
             const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
             return appState.channels.filter(function(c) {
-                const matchCat = (currentGroupFilter === 'all') || (c.category === currentGroupFilter);
                 const matchKey = !keyword || c.name.toLowerCase().indexOf(keyword) !== -1 || (c.url || '').toLowerCase().indexOf(keyword) !== -1;
-                return matchCat && matchKey;
+                if (!matchKey) return false;
+                if (currentGroupFilter === '__parked__') return channelIsParked(c);
+                if (channelIsParked(c)) return false;   // các bộ lọc khác đều ẩn góc không dùng
+                return (currentGroupFilter === 'all') || (c.category === currentGroupFilter);
             });
         }
 
         function updateCategoryCounters() {
-            let cntAll = appState.channels.length;
+            let cntParked = 0;
+            for (let i = 0; i < appState.channels.length; i++) if (channelIsParked(appState.channels[i])) cntParked++;
+            let cntAll = appState.channels.length - cntParked;
             let cntIphone = 0;
             let cntUsed = 0;
             let cntLocal = 0;
@@ -3155,6 +3306,7 @@
             for (let i = 0; i < appState.channels.length; i++) {
                 const c = appState.channels[i];
                 if (c.selected) cntSelected++;
+                if (channelIsParked(c)) continue;
                 if (c.category === 'Chợ iPhone / Apple') cntIphone++;
                 else if (c.category === 'Điện thoại Cũ - Lướt') cntUsed++;
                 else if (c.category === 'Chợ Địa Phương') cntLocal++;
@@ -3167,6 +3319,7 @@
                 'cnt-used': cntUsed,
                 'cnt-local': cntLocal,
                 'cnt-general': cntGeneral,
+                'cnt-parked': cntParked,
                 'selected-channels-count': cntSelected,
                 'camp-selected-badge': cntSelected,
                 'nav-group-count': cntAll,
@@ -3178,7 +3331,7 @@
             });
 
             const totalBadge = document.getElementById('channels-total-badge');
-            if (totalBadge) totalBadge.textContent = cntAll + ' kênh';
+            if (totalBadge) totalBadge.textContent = cntAll + ' kênh dùng' + (cntParked ? (' · ' + cntParked + ' để riêng') : '');
         }
 
         function renderChannels() {
@@ -3202,11 +3355,19 @@
                     'Hội Nhóm Tổng Hợp': 'bg-slate-100 text-slate-700 border-slate-200'
                 };
                 const badgeClass = catColors[c.category] || catColors['Hội Nhóm Tổng Hợp'];
-                const cardBorder = c.selected ? 'border-blue-400 ring-1 ring-blue-400/30 bg-blue-50/10' : 'border-slate-200/80 bg-white';
+                const isParked = channelIsParked(c);
+                const cardBorder = isParked ? 'border-slate-200 bg-slate-50 opacity-75'
+                    : (c.selected ? 'border-blue-400 ring-1 ring-blue-400/30 bg-blue-50/10' : 'border-slate-200/80 bg-white');
                 const coolLeft = channelCooldownLeft(c);
                 const checkedAttr = (c.selected && !coolLeft) ? ' checked' : '';
                 const coolBadge = coolLeft > 0
                     ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700">Chờ ' + escapeHTML(cooldownLabel(c)) + '</span>'
+                    : '';
+                const parkBtn = (c.type !== 'profile' && c.type !== 'marketplace')
+                    ? '<button type="button" onclick="setChannelParked(\'' + safeId + '\', ' + (isParked ? 'false' : 'true') + ')" class="text-slate-400 hover:text-amber-600 p-1 cursor-pointer" title="' + (isParked ? 'Dùng lại nhóm này' : 'Cho vào góc không dùng') + '"><i class="fa-solid ' + (isParked ? 'fa-rotate-left' : 'fa-box-archive') + ' text-xs"></i></button>'
+                    : '';
+                const parkNote = isParked && c.parkWhy
+                    ? '<div class="mt-1.5 text-[10px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1"><i class="fa-solid fa-circle-info mr-1"></i>' + escapeHTML(c.parkWhy) + '</div>'
                     : '';
                 const delBtn = (c.type !== 'profile' && c.type !== 'marketplace')
                     ? '<button type="button" onclick="deleteChannel(\'' + safeId + '\')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Xóa nhóm"><i class="fa-solid fa-trash-can text-xs"></i></button>'
@@ -3219,13 +3380,13 @@
                             '<div class="min-w-0 flex-1">' +
                                 '<div class="flex items-start justify-between gap-2">' +
                                     '<h4 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2" title="' + escapeHTML(c.name) + '">' + escapeHTML(c.name) + '</h4>' +
-                                    delBtn +
+                                    '<div class="flex items-center shrink-0">' + parkBtn + delBtn + '</div>' +
                                 '</div>' +
                                 '<div class="mt-2 flex flex-wrap items-center gap-1.5">' +
                                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + badgeClass + '">' + escapeHTML(c.category) + '</span>' +
                                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700">' + escapeHTML(channelBrandLabel(c)) + '</span>' +
                                     coolBadge +
-                                '</div>' +
+                                '</div>' + parkNote +
                             '</div>' +
                         '</div>' +
                         '<div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">' +
@@ -3242,6 +3403,11 @@
         function toggleChannelSelection(chanId, isSelected) {
             const c = appState.channels.find(function(item) { return item.id === chanId; });
             if (!c) return;
+            if (isSelected && channelIsParked(c)) {
+                showToast('"' + c.name + '" đang nằm ở góc không dùng. Bấm "Dùng lại" nếu muốn đăng vào đây.', 'warning');
+                renderChannels(); renderCampaignTargets();
+                return;
+            }
             if (isSelected && channelCooldownLeft(c) > 0) {
                 showToast('"' + c.name + '" vừa đăng, còn ' + cooldownLabel(c) + ' mới tới lượt.', 'warning');
                 renderChannels();
@@ -3265,7 +3431,7 @@
             for (let i = 0; i < appState.channels.length; i++) {
                 const c = appState.channels[i];
                 if (!visibleIds[c.id]) continue;
-                if (isSelected && channelCooldownLeft(c) > 0) { c.selected = false; skipped++; continue; }
+                if (isSelected && (channelIsParked(c) || channelCooldownLeft(c) > 0)) { c.selected = false; skipped++; continue; }
                 c.selected = Boolean(isSelected);
             }
             if (skipped) showToast('Bỏ qua ' + skipped + ' kênh đang trong giãn cách.', 'info');
@@ -3295,6 +3461,162 @@
                     showToast('Đã xóa ' + removable.length + ' nhóm khỏi danh sách.', 'info');
                 }
             );
+        }
+
+        // =============================================================
+        // 6d. GÓC KHÔNG DÙNG & PHÂN LOẠI LẠI HÀNG LOẠT
+        // =============================================================
+        function setChannelParked(chanId, parked, silent) {
+            const c = appState.channels.find(function(x) { return x.id === chanId; });
+            if (!c) return;
+            c.parked = !!parked;
+            if (parked) { c.selected = false; if (!c.parkWhy) c.parkWhy = 'Anh tự chuyển vào đây'; }
+            else { c.parkWhy = ''; }
+            saveState();
+            renderAll();
+            if (!silent) {
+                showToast(parked ? ('Đã cho "' + c.name + '" vào góc không dùng.')
+                                 : ('Đã đưa "' + c.name + '" trở lại danh sách dùng.'), 'info');
+            }
+        }
+
+        function parkSelectedChannels(parked) {
+            const targets = appState.channels.filter(function(c) {
+                return c.selected && c.type !== 'profile' && c.type !== 'marketplace';
+            });
+            if (targets.length === 0) {
+                showToast('Hãy tích chọn ít nhất 1 nhóm trước.', 'warning');
+                return;
+            }
+            targets.forEach(function(c) {
+                c.parked = !!parked;
+                c.selected = false;
+                c.parkWhy = parked ? 'Anh tự chuyển vào đây' : '';
+            });
+            saveState();
+            renderAll();
+            showToast('Đã chuyển ' + targets.length + ' nhóm vào góc không dùng.', 'success');
+        }
+
+        let reclassPlan = [];
+
+        function openReclassifyModal() {
+            const overwriteEl = document.getElementById('reclass-overwrite-brands');
+            const overwrite = overwriteEl ? overwriteEl.checked : false;
+
+            reclassPlan = appState.channels
+                .filter(function(c) { return c.type !== 'profile' && c.type !== 'marketplace'; })
+                .map(function(c) {
+                    const r = classifyGroupSmart(c.name);
+                    const newBrands = (overwrite || !Array.isArray(c.brands) || c.brands.length === 0) ? r.brands : c.brands;
+                    const brandChanged = JSON.stringify(newBrands) !== JSON.stringify(c.brands || []);
+                    const parkChanged = (!!c.parked) !== (!r.use);
+                    const catChanged = c.category !== r.category;
+                    return {
+                        id: c.id, name: c.name,
+                        oldBrands: c.brands || [], newBrands: newBrands,
+                        oldParked: !!c.parked, newParked: !r.use,
+                        oldCategory: c.category, newCategory: r.category,
+                        why: r.why, changed: brandChanged || parkChanged || catChanged,
+                        apply: brandChanged || parkChanged || catChanged
+                    };
+                });
+
+            renderReclassList();
+            const modal = document.getElementById('reclassify-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        }
+
+        function closeReclassifyModal() {
+            const modal = document.getElementById('reclassify-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function brandsText(arr) {
+            if (!arr || arr.length === 0) return 'Mọi dòng máy';
+            return arr.map(function(k) { const f = familyByKey(k); return f ? f.short : k; }).join(', ');
+        }
+
+        function renderReclassList() {
+            const list = document.getElementById('reclass-list');
+            const sum = document.getElementById('reclass-summary');
+            const cnt = document.getElementById('reclass-count');
+            if (!list) return;
+
+            const changed = reclassPlan.filter(function(r) { return r.changed; });
+            const toPark = reclassPlan.filter(function(r) { return r.newParked && !r.oldParked; });
+            const toUse = reclassPlan.filter(function(r) { return !r.newParked && r.oldParked; });
+            const brandFix = reclassPlan.filter(function(r) {
+                return JSON.stringify(r.newBrands) !== JSON.stringify(r.oldBrands);
+            });
+
+            if (sum) {
+                sum.innerHTML =
+                    '<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700">Tổng ' + reclassPlan.length + ' nhóm</span>' +
+                    '<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 font-semibold text-amber-700">Đưa vào góc không dùng: ' + toPark.length + '</span>' +
+                    '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-semibold text-emerald-700">Đưa trở lại dùng: ' + toUse.length + '</span>' +
+                    '<span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 font-semibold text-indigo-700">Gắn lại dòng máy: ' + brandFix.length + '</span>';
+            }
+
+            if (changed.length === 0) {
+                list.innerHTML = '<div class="p-10 text-center text-sm text-slate-500">Không có gì thay đổi — toàn bộ nhóm đã được xếp đúng rồi.</div>';
+                if (cnt) cnt.textContent = '';
+                return;
+            }
+
+            list.innerHTML = changed.map(function(r, idx) {
+                const i = reclassPlan.indexOf(r);
+                const parkTag = r.newParked
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">→ Góc không dùng</span>'
+                    : (r.oldParked ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">→ Dùng lại</span>' : '');
+                const brandTag = JSON.stringify(r.newBrands) !== JSON.stringify(r.oldBrands)
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">' + escapeHTML(brandsText(r.oldBrands)) + ' → ' + escapeHTML(brandsText(r.newBrands)) + '</span>'
+                    : '';
+                return '<label class="flex items-start gap-3 px-5 py-3 border-b border-slate-100 hover:bg-slate-50 cursor-pointer">'
+                    + '<input type="checkbox" class="reclass-cb mt-1 w-4 h-4 text-blue-600 rounded" data-i="' + i + '"' + (r.apply ? ' checked' : '') + '>'
+                    + '<div class="min-w-0 flex-1">'
+                        + '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHTML(r.name) + '</div>'
+                        + '<div class="flex flex-wrap gap-1.5 mt-1">' + parkTag + brandTag + '</div>'
+                        + '<div class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>' + escapeHTML(r.why) + '</div>'
+                    + '</div></label>';
+            }).join('');
+
+            if (cnt) cnt.textContent = changed.length + ' nhóm sẽ thay đổi';
+        }
+
+        function toggleAllReclass(on) {
+            const cbs = document.querySelectorAll('.reclass-cb');
+            for (let i = 0; i < cbs.length; i++) {
+                cbs[i].checked = !!on;
+                const idx = parseInt(cbs[i].getAttribute('data-i'), 10);
+                if (reclassPlan[idx]) reclassPlan[idx].apply = !!on;
+            }
+        }
+
+        function applyReclassify() {
+            const cbs = document.querySelectorAll('.reclass-cb');
+            const picked = {};
+            for (let i = 0; i < cbs.length; i++) {
+                if (cbs[i].checked) picked[parseInt(cbs[i].getAttribute('data-i'), 10)] = true;
+            }
+            let n = 0, parked = 0;
+            reclassPlan.forEach(function(r, i) {
+                if (!picked[i]) return;
+                const c = appState.channels.find(function(x) { return x.id === r.id; });
+                if (!c) return;
+                c.brands = r.newBrands;
+                c.category = r.newCategory;
+                if (r.newParked !== !!c.parked) {
+                    c.parked = r.newParked;
+                    if (r.newParked) { c.selected = false; parked++; }
+                }
+                c.parkWhy = r.newParked ? r.why : '';
+                n++;
+            });
+            saveState();
+            renderAll();
+            closeReclassifyModal();
+            showToast('Đã cập nhật ' + n + ' nhóm' + (parked ? (', trong đó ' + parked + ' nhóm chuyển vào góc không dùng') : '') + '.', 'success');
         }
 
         function filterGroups(cat) {
@@ -3353,6 +3675,8 @@
                 brands: readGroupBrandBox(),
                 cooldownHours: Math.max(1, parseInt(document.getElementById('grp-cooldown').value, 10) || 24),
                 lastPostedAt: 0,
+                stats: { posts: 0, leads: 0, sales: 0, removed: 0, silent: 0 },
+                parked: false, parkWhy: '',
                 selected: true
             });
             saveState();
@@ -3380,7 +3704,7 @@
             const container = document.getElementById('camp-targets-list');
             if (!container) return;
 
-            container.innerHTML = appState.channels.map(function(c) {
+            container.innerHTML = appState.channels.filter(function(c) { return !channelIsParked(c); }).map(function(c) {
                 const cooling = channelCooldownLeft(c) > 0;
                 const checkedAttr = (c.selected && !cooling) ? ' checked' : '';
                 const coolTag = cooling
@@ -3481,7 +3805,7 @@
         function toggleAllCampaignTargets(checked) {
             for (let i = 0; i < appState.channels.length; i++) {
                 const c = appState.channels[i];
-                if (checked && channelCooldownLeft(c) > 0) { c.selected = false; continue; }
+                if (checked && (channelIsParked(c) || channelCooldownLeft(c) > 0)) { c.selected = false; continue; }
                 c.selected = Boolean(checked);
             }
             saveState();
@@ -4715,6 +5039,13 @@
         window.toggleAllCampaignTargets = toggleAllCampaignTargets;
         window.selectTargetsByFamily = selectTargetsByFamily;
         window.applyPlanToday = applyPlanToday;
+        window.setChannelParked = setChannelParked;
+        window.parkSelectedChannels = parkSelectedChannels;
+        window.openReclassifyModal = openReclassifyModal;
+        window.closeReclassifyModal = closeReclassifyModal;
+        window.toggleAllReclass = toggleAllReclass;
+        window.applyReclassify = applyReclassify;
+        window.classifyGroupSmart = classifyGroupSmart;
         window.markResult = markResult;
         window.renderResultsTab = renderResultsTab;
         window.deleteDeadChannels = deleteDeadChannels;
