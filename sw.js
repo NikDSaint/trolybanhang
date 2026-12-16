@@ -1,66 +1,94 @@
-// Service worker của A.I Store
-// - Luôn ưu tiên lấy bản mới nhất từ mạng (để sửa trang trên Vercel là mọi máy cập nhật ngay)
-// - Chỉ dùng bản lưu sẵn khi mất mạng, để app vẫn mở được
-// - Không đụng tới dữ liệu Firebase (Firebase tự đồng bộ)
-// Khi sửa tệp này, tăng số phiên bản để máy người dùng nhận bản mới.
-const CACHE = 'aistore-v6-110';
-const CORE = [
-  '/',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/favicon.png',
-  '/sounds/notify.mp3'
+/* AutoSell FB Studio — service worker
+   Mỗi lần sửa index.html chỉ cần tăng số ở APP_CACHE là máy tải bản mới.
+   Trang app: luôn đi mạng trước (sửa xong là thấy ngay), mất mạng mới lấy bản lưu.
+   Thư viện ngoài (Tailwind, Font Awesome, Inter): lấy bản lưu trước cho mở nhanh. */
+
+const APP_CACHE = "autosell-v1";
+const LIB_CACHE = "autosell-lib-v1";
+const SHELL = ["./", "./index.html", "./manifest.json"];
+
+// Các máy chủ thư viện — lưu lại để lần mở sau không phải tải lại
+const LIB_HOSTS = [
+  "cdn.tailwindcss.com",
+  "cdnjs.cloudflare.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com"
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+// Firebase / Firestore — dữ liệu sống, không bao giờ lưu
+const LIVE_HOSTS = [
+  "firestore.googleapis.com",
+  "identitytoolkit.googleapis.com",
+  "securetoken.googleapis.com",
+  "www.googleapis.com",
+  "firebaseinstallations.googleapis.com"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches.open(APP_CACHE)
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
+self.addEventListener("activate", e => {
+  e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(ks => Promise.all(
+        ks.filter(k => k !== APP_CACHE && k !== LIB_CACHE).map(k => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
 
-  // Dữ liệu Firebase / Google: để trình duyệt xử lý trực tiếp
-  if (/firestore|googleapis|firebaseio|identitytoolkit|securetoken/.test(url.hostname)) return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // Trang của mình + thư viện giao diện (Tailwind, Font Awesome, font, Firebase SDK):
-  // lấy từ mạng trước, lưu lại một bản; mất mạng thì dùng bản đã lưu.
-  const isOwn = url.origin === self.location.origin;
-  const isLib = /cdn\.tailwindcss\.com|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|www\.gstatic\.com|github\.com|githubusercontent\.com/.test(url.hostname);
-  if (!isOwn && !isLib) return;
+  // Dữ liệu Firebase: để nguyên, đi thẳng ra mạng
+  if (LIVE_HOSTS.indexOf(url.hostname) !== -1) return;
 
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : undefined))
+  // Thư viện ngoài: lấy bản lưu trước, đồng thời âm thầm tải bản mới cho lần sau
+  if (LIB_HOSTS.indexOf(url.hostname) !== -1) {
+    e.respondWith(
+      caches.open(LIB_CACHE).then(c =>
+        c.match(req).then(hit => {
+          const net = fetch(req).then(res => {
+            if (res && (res.ok || res.type === "opaque")) c.put(req, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => hit);
+          return hit || net;
+        })
       )
-  );
+    );
+    return;
+  }
+
+  // Cùng tên miền (app của mình): ưu tiên mạng để luôn chạy bản mới nhất
+  if (url.origin === location.origin) {
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(APP_CACHE).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then(r => r || caches.match("./index.html"))
+        )
+    );
+  }
+  // Ảnh sản phẩm và mọi thứ khác: không đụng vào, tránh phình bộ nhớ máy
 });
 
-// Bấm vào thông báo: mở lại app (hoặc đưa cửa sổ app đang mở lên trước)
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) { if ('focus' in c) return c.focus(); }
-      return self.clients.openWindow('/');
-    })
-  );
+// Cho phép app bảo service worker nhảy sang bản mới ngay
+self.addEventListener("message", e => {
+  if (e.data === "skip-waiting") self.skipWaiting();
 });
