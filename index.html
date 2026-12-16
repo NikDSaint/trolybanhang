@@ -3483,6 +3483,68 @@ html body .cf-pop > div h3 { font-size: 14px !important; }
 html body .cf-pop > div p { margin-bottom: 10px !important; }
 html body .cf-pop > div ul, html body .cf-pop > div .bg-amber-50 { font-size: 10.5px !important; padding: 8px !important; margin-bottom: 10px !important; }
 html body .cf-pop > div > div:last-child button { padding-top: 7px !important; padding-bottom: 7px !important; }
+
+/* popup Bán / Giữ hàng bật ra cạnh nút */
+html body #sell-modal.anc-pop.anc-pop, html body #hold-modal.anc-pop.anc-pop { background: rgba(240,240,250,.08) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; display: block !important; animation: none !important; }
+html body #sell-modal.anc-pop.hidden, html body #hold-modal.anc-pop.hidden { display: none !important; }
+html body #sell-modal.anc-pop > div, html body #hold-modal.anc-pop > div { position: fixed !important; margin: 0 !important; max-width: none !important;
+    animation: cfIn .22s cubic-bezier(.2,.9,.3,1.15) !important; box-shadow: 0 30px 70px -24px rgba(50,40,100,.5), 0 4px 14px rgba(50,40,100,.14) !important; }
+html body #hold-modal.anc-pop > div { overflow-y: auto !important; }
+
+/* ===== Tất cả popup: làm mờ nền phía sau ===== */
+html body #notif-modal.notif-pop.notif-pop:not(.x), html body #weather-modal.wx-side.wx-side:not(.x), html body #detail-modal.dt-anchor.dt-anchor:not(.x),
+html body #profile-modal.prof-pop.prof-pop:not(.x), html body #sell-modal.anc-pop.anc-pop:not(.x), html body #hold-modal.anc-pop.anc-pop:not(.x) {
+    background: radial-gradient(60% 50% at 15% 10%, rgba(150,160,255,.16) 0%, rgba(150,160,255,0) 70%), radial-gradient(55% 50% at 90% 95%, rgba(255,160,200,.14) 0%, rgba(255,160,200,0) 70%), rgba(245,245,252,.26) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important; backdrop-filter: blur(12px) saturate(140%) !important;
+    animation: gmFade .2s ease-out !important;
+}
+html body #confirm-delete-modal.cf-pop.cf-pop:not(.x), html body #confirm-cancel-order-modal.cf-pop.cf-pop:not(.x), html body .cf-wrap.cf-anchored {
+    background: rgba(245,245,252,.18) !important; -webkit-backdrop-filter: blur(5px) !important; backdrop-filter: blur(5px) !important; animation: gmFade .16s ease-out;
+}
+html.dark body #notif-modal.notif-pop.notif-pop:not(.x), html.dark body #weather-modal.wx-side.wx-side:not(.x), html.dark body #detail-modal.dt-anchor.dt-anchor:not(.x),
+html.dark body #profile-modal.prof-pop.prof-pop:not(.x), html.dark body #sell-modal.anc-pop.anc-pop:not(.x), html.dark body #hold-modal.anc-pop.anc-pop:not(.x),
+html.dark body #confirm-delete-modal.cf-pop.cf-pop:not(.x), html.dark body #confirm-cancel-order-modal.cf-pop.cf-pop:not(.x), html.dark body .cf-wrap.cf-anchored { background: rgba(10,10,18,.42) !important; }
+/* menu giao diện (không có lớp phủ): thêm lớp mờ phía sau */
+#pop-dim { display: none; }
+html.tm-open #pop-dim { display: block; position: fixed; inset: 0; z-index: 9998; pointer-events: none; background: rgba(245,245,252,.22);
+    -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); animation: gmFade .2s ease-out; }
+html.dark.tm-open #pop-dim { background: rgba(10,10,18,.4); }
+
+
+/* ===== Giảm giật khi mở popup ===== */
+/* lớp nền: mờ nhẹ hơn (8px, bỏ tăng màu), hiện nhanh */
+html body #notif-modal.notif-pop.notif-pop:not(.x), html body #weather-modal.wx-side.wx-side:not(.x), html body #detail-modal.dt-anchor.dt-anchor:not(.x),
+html body #profile-modal.prof-pop.prof-pop:not(.x), html body #sell-modal.anc-pop.anc-pop:not(.x), html body #hold-modal.anc-pop.anc-pop:not(.x),
+html body .fixed.inset-0.fixed.inset-0:has(> div.bg-white):not(.x), html body .fixed.inset-0.fixed.inset-0:has(> div > div.bg-white):not(.x) {
+    -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; animation: gmFade .14s linear !important;
+}
+html.tm-open #pop-dim { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; animation: gmFade .14s linear !important; }
+/* khung popup: không làm mờ lần hai (nền đã mờ), dùng nền trắng đặc gần như cũ */
+html body .fixed.inset-0:not(.hidden) > div.bg-white, html body .fixed.inset-0:not(.hidden) > div > div.bg-white, html body #theme-menu.gsel-menu {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html:not(.dark) body .fixed.inset-0:not(.hidden) > div.bg-white.bg-white { background-color: rgba(255,255,255,.94) !important; }
+/* hiệu ứng bật: chỉ phóng to + rõ dần, ngắn, chạy trên GPU */
+@keyframes popIn2 { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.96); } to { opacity: 1; transform: none; } }
+html body .fixed.inset-0:not(.hidden) > div.bg-white, html body #notif-modal.notif-pop > div, html body #weather-modal.wx-side > div, html body #detail-modal.dt-anchor > div,
+html body #profile-modal.prof-pop > div, html body #sell-modal.anc-pop > div, html body #hold-modal.anc-pop > div, html body #theme-menu.side-pop, .cf-box, html body .cf-pop > div {
+    animation: popIn2 .18s cubic-bezier(.2, .8, .3, 1) both !important; will-change: transform, opacity; backface-visibility: hidden;
+}
+html body .fixed.inset-0:not(.hidden) > div.bg-white, html body #sell-modal.anc-pop > div, html body #hold-modal.anc-pop > div, html body #profile-modal.prof-pop > div {
+    box-shadow: 0 18px 40px -16px rgba(50, 40, 100, .42), 0 2px 8px rgba(50, 40, 100, .10) !important;
+}
+@media (prefers-reduced-motion: reduce) { html body .fixed.inset-0 > div, .cf-box { animation: none !important; } }
+
+/* ===== Popup thông báo & giao diện: nhẹ hơn ===== */
+html body #notif-modal.notif-pop.notif-pop:not(.x), html.tm-open #pop-dim { animation: none !important; }
+html:not(.dark) body #notif-modal.notif-pop.notif-pop > div.bg-white.bg-white.bg-white, html.dark body #notif-modal.notif-pop.notif-pop > div.bg-white.bg-white.bg-white {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(.dark) body #notif-modal.notif-pop.notif-pop > div.bg-white.bg-white.bg-white { background: #fff !important; }
+html body div#theme-menu#theme-menu.gsel-menu.gsel-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(.dark) body div#theme-menu#theme-menu.gsel-menu.gsel-menu { background: #fbfaff !important; }
+html.dark body div#theme-menu#theme-menu.gsel-menu.gsel-menu { background: #22222c !important; }
+#notif-list > div { transition: none !important; }
+#notif-list .notif-more { text-align: center; font-size: 10.5px; color: #94a3b8; font-weight: 600; padding: 8px 6px 4px; }
 </style>
 <script>
 /* Đo phần cuối cửa sổ bị Taskbar Windows che (khi mở toàn màn hình / cửa sổ tràn xuống dưới Taskbar) */
@@ -5186,7 +5248,7 @@ html body .cf-pop > div > div:last-child button { padding-top: 7px !important; p
     </div>
 
     <!-- MODAL: XUẤT BÁN HÀNG -->
-    <div id="sell-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div id="sell-modal" onclick="if(event.target === this) closeSellModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 flex flex-col max-h-[92vh]">
             <div class="mh-grad bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-6 py-4 flex justify-between items-center">
                 <div class="flex items-center space-x-2.5">
@@ -10214,7 +10276,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const badgeEl = document.getElementById('notif-badge');
             
             if (listEl) {
-                listEl.innerHTML = notifs.map(n => `
+                const NOTIF_SHOW = 5, hiddenN = Math.max(0, notifs.length - NOTIF_SHOW);
+                listEl.innerHTML = notifs.slice(0, NOTIF_SHOW).map(n => `
                     <div class="p-3 ${readIds.has(String(n.id)) ? 'bg-white opacity-80' : 'bg-indigo-50/40 font-semibold'} hover:bg-slate-50 transition rounded-xl">
                         <div class="flex gap-3">
                             <div class="mt-0.5 text-lg w-6 text-center shrink-0">
@@ -10227,7 +10290,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `).join('') + (hiddenN ? `<p class="notif-more">Chỉ hiện ${NOTIF_SHOW} thông báo gần nhất · ${hiddenN} thông báo cũ hơn đã ẩn</p>` : '');
             }
             
             const unreadCount = notifs.filter(n => !readIds.has(String(n.id))).length;
@@ -12192,7 +12255,48 @@ window.toggleSideMini = function () {
         };
         g.__pp = true; window.openProfileModal = g;
     }
+    // popup Bán và Giữ hàng: bật ra ngay cạnh nút vừa bấm
+    // đặt panel ở bên phải / bên trái nút (không che nút); hết chỗ thì sang phía còn lại, cuối cùng mới đặt dưới/trên nút
+    function placeSide(panel, anchor, w, side) {
+        var r = anchor.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, gap = 12;
+        panel.style.width = w + 'px';
+        var ph = Math.min(panel.offsetHeight || 300, vh - 16);
+        var fitR = r.right + gap + w <= vw - 8, fitL = r.left - gap - w >= 8, left;
+        if (side === 'right' ? fitR : !fitL) left = fitR ? r.right + gap : null; else left = fitL ? r.left - gap - w : null;
+        if (left === null) { placeUnder(panel, anchor, w); return; }
+        var top = Math.max(8, Math.min(r.top + r.height / 2 - 46, vh - ph - 8));
+        panel.style.left = left + 'px'; panel.style.top = top + 'px';
+        var oy = (r.top + r.height / 2 - top) + 'px';
+        panel.style.transformOrigin = (left > r.left ? '0px ' : w + 'px ') + oy;
+    }
+    function anchorBig(id, w, side) {
+        var m = document.getElementById(id); if (!m) return;
+        var panel = m.firstElementChild, a = recentAnchor();
+        m.classList.toggle('anc-pop', !!a);
+        if (!panel) return;
+        if (!a) { ['left', 'top', 'width', 'maxHeight', 'transformOrigin'].forEach(function (k) { panel.style[k] = ''; }); return; }
+        panel.style.maxHeight = (innerHeight - 16) + 'px';
+        var go = function () { placeSide(panel, a, Math.min(w, innerWidth - 16), side); };
+        go();
+    }
+    function wrapBig(name, id, w, side) {
+        var f = window[name]; if (typeof f !== 'function' || f.__ab) return;
+        var g = function () { var r = f.apply(this, arguments); anchorBig(id, w, side); return r; };
+        g.__ab = true; window[name] = g;
+    }
+    window.addEventListener('resize', function () {
+        ['sell-modal', 'hold-modal'].forEach(function (id) { var m = document.getElementById(id); if (m && m.classList.contains('anc-pop') && !m.classList.contains('hidden')) m.classList.remove('anc-pop'), ['left','top','width','maxHeight','transformOrigin'].forEach(function (k) { m.firstElementChild.style[k] = ''; }); });
+    });
+    // lớp mờ phía sau menu giao diện
+    function dimWatch() {
+        if (document.getElementById('pop-dim') || !document.body) return;
+        var d = document.createElement('div'); d.id = 'pop-dim'; document.body.appendChild(d);
+        new MutationObserver(function () { document.documentElement.classList.toggle('tm-open', !!document.getElementById('theme-menu')); }).observe(document.body, { childList: true });
+    }
     function install() {
+        dimWatch();
+        wrapBig('openSellModal', 'sell-modal', 440, 'left');
+        wrapBig('openHoldModal', 'hold-modal', 420, 'right');
         wrapFn('requestDeleteProduct', 'confirm-delete-modal');
         wrapFn('requestCancelOrder', 'confirm-cancel-order-modal');
         wrapProfile();

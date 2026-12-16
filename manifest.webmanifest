@@ -1,0 +1,19 @@
+{
+  "name": "A.I Store - Quản Lý Bán Hàng",
+  "short_name": "A.I Store",
+  "description": "Quản lý kho điện thoại, bán hàng, hoa hồng và doanh thu",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#fdf4d9",
+  "lang": "vi",
+  "icons": [
+    { "src": "/icons/icon-192.png?v=12", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png?v=12", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png?v=12", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png?v=12", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
