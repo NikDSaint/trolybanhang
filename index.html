@@ -3,279 +3,258 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Đăng Bán FB — A.I Store</title>
-<meta name="theme-color" content="#0b1020">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📣</text></svg>">
+<title>Đăng Bán — A.I Store</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0b1020; --bg2:#121a33; --card:#16203c; --card2:#1d2950;
-  --line:#2a3766; --txt:#e8edff; --dim:#93a0c8; --dim2:#6b7aa6;
-  --acc:#4f7cff; --acc2:#7aa2ff; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
-  --mkt:#a855f7; --r:14px;
+  --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --line2:#cbd5e1;
+  --t:#0f172a; --t2:#475569; --t3:#94a3b8;
+  --ink:#0f172a; --ind:#4f46e5; --ind-bg:#eef2ff;
+  --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7;
+  --mkt:#7e22ce; --mkt-bg:#f3e8ff; --red:#b91c1c; --red-bg:#fee2e2;
 }
 html,body{margin:0;padding:0}
-body{background:linear-gradient(180deg,#0b1020,#0d1328 40%,#0b1020);color:var(--txt);
-  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  min-height:100vh;padding-bottom:90px}
-h1,h2,h3{margin:0 0 10px}
+body{background:var(--bg);color:var(--t);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--acc2)}
+button{cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
 
-/* ---------- layout ---------- */
-header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);padding:10px 14px}
-.hrow{display:flex;align-items:center;gap:10px}
-.logo{font-weight:800;letter-spacing:.3px;font-size:17px;white-space:nowrap}
-.logo span{color:var(--acc2)}
-.pill{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--card2);color:var(--dim);border:1px solid var(--line);white-space:nowrap}
-.pill.on{background:rgba(34,197,94,.15);color:#86efac;border-color:rgba(34,197,94,.4)}
-.pill.off{background:rgba(239,68,68,.13);color:#fca5a5;border-color:rgba(239,68,68,.35)}
-nav{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{background:var(--card);border:1px solid var(--line);color:var(--dim);
-  padding:8px 14px;border-radius:99px;white-space:nowrap;cursor:pointer;transition:.15s}
-nav button.active{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-main{padding:14px;max-width:1180px;margin:0 auto}
-.view{display:none}.view.active{display:block}
+/* ---------- khung ---------- */
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.hin{max-width:1500px;margin:0 auto;padding:0 14px;height:54px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.2px;white-space:nowrap}
+.brand b{color:var(--ind)}
+.tabs{display:flex;gap:2px;margin-left:6px}
+.tabs button{background:none;border:none;padding:8px 13px;border-radius:9px;color:var(--t2);font-weight:600;font-size:13.5px}
+.tabs button.on{background:var(--ink);color:#fff}
+.sp{flex:1}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--t2);white-space:nowrap}
+.chip.g{background:var(--ok-bg);color:var(--ok);border-color:#bbf7d0}
+.chip.r{background:var(--red-bg);color:var(--red);border-color:#fecaca}
+.chip.y{background:var(--warn-bg);color:var(--warn);border-color:#fde68a}
 
-/* ---------- bits ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+main{max-width:1500px;margin:0 auto;padding:14px}
+.view{display:none}.view.on{display:block}
+
+/* ---------- 2 cột ---------- */
+.split{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pane>.hd{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.pane>.bd{padding:13px}
+
+/* ---------- danh sách máy ---------- */
+.srch{display:flex;gap:7px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.srch input{flex:1;min-width:0}
+.fbar{display:flex;gap:5px;padding:9px 13px;border-bottom:1px solid var(--line);overflow-x:auto}
+.fbar::-webkit-scrollbar{display:none}
+.fbar button{background:#f8fafc;border:1px solid var(--line);padding:5px 10px;border-radius:7px;
+  font-size:12.5px;font-weight:600;color:var(--t2);white-space:nowrap}
+.fbar button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#plist{max-height:calc(100vh - 215px);overflow-y:auto}
+.prow{display:flex;gap:10px;padding:9px 13px;border-bottom:1px solid #f1f5f9;align-items:center}
+.prow:hover{background:#f8fafc}
+.prow.on{background:var(--ind-bg);box-shadow:inset 3px 0 0 var(--ind)}
+.prow .th{width:46px;height:46px;border-radius:9px;background:#f1f5f9 center/cover no-repeat;flex:none;
+  display:grid;place-items:center;font-size:17px;color:var(--t3);border:1px solid var(--line)}
+.prow .mid{flex:1;min-width:0}
+.prow .n{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .s{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .p{font-weight:700;font-size:13.5px;color:var(--ok);white-space:nowrap}
+.dots{display:flex;gap:3px;margin-top:3px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.dot.w{background:#2563eb}.dot.m{background:#9333ea}.dot.g{background:#16a34a}
+.pick{width:19px;height:19px;flex:none;accent-color:var(--ind)}
+
+/* ---------- chi tiết ---------- */
+.dhd{padding:11px 13px;border-bottom:1px solid var(--line)}
+.dname{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.dmeta{color:var(--t2);font-size:13px;margin-top:3px}
+.dprice{font-size:19px;font-weight:800;color:var(--ok);margin-top:2px}
+.dprice s{font-size:14px;font-weight:600;color:var(--t3);margin-left:7px}
+.sect{padding:10px 13px;border-bottom:1px solid var(--line)}
+.sect:last-child{border-bottom:none}
+.lbl{font-size:10.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.imgs{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px}
+.imgs img{width:58px;height:58px;object-fit:cover;border-radius:9px;border:1px solid var(--line);flex:none}
+.addimg{width:58px;height:58px;border-radius:9px;border:1.5px dashed var(--line2);background:#f8fafc;
+  display:grid;place-items:center;font-size:12px;color:var(--t2);font-weight:600;flex:none;text-align:center;line-height:1.2}
+.cap{width:100%;min-height:112px;border:1px solid var(--line);border-radius:10px;padding:11px;
+  background:#f8fafc;font:13.5px/1.65 inherit;resize:vertical;white-space:pre-wrap}
+.cap:focus{outline:none;border-color:var(--ind);background:#fff}
+
+/* ---------- nút nơi đăng ---------- */
+.dests{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.dest{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);
+  border-radius:10px;background:var(--card);text-align:left;width:100%}
+.dest:hover{border-color:var(--ind);background:var(--ind-bg)}
+.dest .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;background:#f1f5f9}
+.dest .tt{flex:1;min-width:0}
+.dest .t1{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dest .t2{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dest.done{background:var(--ok-bg);border-color:#bbf7d0}
+.dest.done .t2{color:var(--ok)}
+.dest.done .ic{background:#bbf7d0}
+.dest.wait{opacity:.55}
+.dest.mkt .ic{background:var(--mkt-bg)}
+
+/* ---------- nút ---------- */
+.b{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:9px;font-weight:600;font-size:13.5px}
+.b:hover{border-color:var(--line2);background:#f8fafc}
+.b.p{background:var(--ink);border-color:var(--ink);color:#fff}
+.b.p:hover{background:#1e293b}
+.b.i{background:var(--ind);border-color:var(--ind);color:#fff}
+.b.i:hover{background:#4338ca}
+.b.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.b.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.b.wide{width:100%;justify-content:center}
+.b[disabled]{opacity:.45;cursor:not-allowed}
+.b.dang{color:var(--red);border-color:#fecaca;background:var(--red-bg)}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--card);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ind)}
+.fld{margin-bottom:11px}
+.fld>label{display:block;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:0}
-.btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:9px 14px;
-  border-radius:10px;cursor:pointer;transition:.15s;font-weight:500;white-space:nowrap}
-.btn:hover{border-color:var(--acc);background:#243164}
-.btn:active{transform:scale(.97)}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.p:hover{background:#3d6bf0}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#04210f;font-weight:700}
-.btn.gh{background:transparent}
-.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
-.btn.xs{padding:4px 9px;font-size:12px;border-radius:7px}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-input,select,textarea{background:#0e1630;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
-input:focus,select,textarea:focus{outline:none;border-color:var(--acc)}
-textarea{resize:vertical;min-height:90px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6}
-label{display:block;font-size:12px;color:var(--dim);margin:0 0 5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-.field{margin-bottom:12px}
-.muted{color:var(--dim);font-size:13px}
-.tiny{font-size:12px;color:var(--dim2)}
-.empty{text-align:center;padding:50px 20px;color:var(--dim2)}
-.empty div:first-child{font-size:42px;margin-bottom:10px}
-hr{border:none;border-top:1px solid var(--line);margin:14px 0}
-
-/* ---------- inventory ---------- */
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.ph{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
-  display:flex;flex-direction:column;transition:.15s;position:relative}
-.ph.sel{border-color:var(--acc);box-shadow:0 0 0 2px rgba(79,124,255,.3)}
-.ph .thumb{height:150px;background:#0e1630 center/cover no-repeat;position:relative;flex:none}
-.ph .thumb .ni{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:32px}
-.ph .body{padding:11px;flex:1;display:flex;flex-direction:column;gap:5px}
-.ph .nm{font-weight:700;font-size:15px;line-height:1.3}
-.ph .pr{color:#86efac;font-weight:700;font-size:16px}
-.ph .meta{font-size:12px;color:var(--dim)}
-.ph .foot{padding:9px 11px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
-.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.bdg{font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--dim2);font-weight:600}
-.bdg.on{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(34,197,94,.4)}
-.bdg.mkt{background:rgba(168,85,247,.18);color:#d8b4fe;border-color:rgba(168,85,247,.45)}
-.bdg.due{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.4)}
-.chk{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:8px;border:2px solid #fff6;
-  background:#0009;display:grid;place-items:center;cursor:pointer;font-size:15px;z-index:2;backdrop-filter:blur(4px)}
-.ph.sel .chk{background:var(--acc);border-color:var(--acc)}
-
-/* ---------- run mode ---------- */
-.runwrap{max-width:720px;margin:0 auto}
-.runhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
-.prog{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin-bottom:14px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));transition:.3s}
-.target{font-size:20px;font-weight:800;line-height:1.25}
-.capbox{background:#0e1630;border:1px solid var(--line);border-radius:12px;padding:13px;
-  white-space:pre-wrap;font-size:14px;line-height:1.65;max-height:300px;overflow:auto}
-.imgstrip{display:flex;gap:7px;overflow-x:auto;padding:4px 0}
-.imgstrip img{height:76px;width:76px;object-fit:cover;border-radius:9px;border:1px solid var(--line);flex:none}
-.bigrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.bigrow .btn{padding:14px 10px;font-size:15px}
-.bigrow .btn.full{grid-column:1/-1}
-kbd{background:var(--card2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
-  padding:1px 5px;font-size:11px;font-family:ui-monospace,monospace;color:var(--dim)}
-
-/* ---------- lists ---------- */
-.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
-.item.done{opacity:.45}
-.item .t{font-weight:600}
+.mut{color:var(--t2);font-size:13px}
+.xs{font-size:12px;color:var(--t3)}
+.none{text-align:center;padding:46px 18px;color:var(--t3)}
+.none .e{font-size:34px;margin-bottom:8px}
+kbd{background:#f1f5f9;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11px;font-family:ui-monospace,monospace;color:var(--t2)}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
+th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
 
-/* ---------- toast / modal ---------- */
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
-  background:#111b3a;border:1px solid var(--acc);color:var(--txt);padding:11px 20px;border-radius:99px;
-  z-index:200;transition:.25s;box-shadow:0 10px 30px #0008;font-weight:600;max-width:90vw;text-align:center}
-#toast.show{transform:translateX(-50%) translateY(0)}
-#toast.ok{border-color:var(--ok)}
-#toast.bad{border-color:var(--bad)}
-.modal{position:fixed;inset:0;background:#000a;z-index:150;display:none;padding:16px;overflow:auto;backdrop-filter:blur(3px)}
-.modal.show{display:block}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:620px;
-  margin:4vh auto;padding:18px}
-.fab{position:fixed;right:16px;bottom:18px;z-index:60;background:var(--acc);color:#fff;border:none;
-  border-radius:99px;padding:15px 22px;font-weight:700;font-size:15px;box-shadow:0 8px 24px #0007;cursor:pointer}
-.fab:active{transform:scale(.96)}
-@media(max-width:560px){
-  main{padding:11px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
-  .ph .thumb{height:118px}
-  .ph .nm{font-size:13.5px}.ph .pr{font-size:14px}
-  .target{font-size:17px}
+/* ---------- chạy hàng loạt ---------- */
+#runbar{position:sticky;bottom:0;z-index:30;background:var(--ink);color:#fff;border-radius:12px;
+  padding:10px 14px;display:none;align-items:center;gap:12px;margin-top:12px}
+#runbar.on{display:flex}
+#runbar .b{background:#fff;border-color:#fff;color:var(--ink)}
+.ov{position:fixed;inset:0;background:#0f172ad9;z-index:100;display:none;overflow:auto;padding:16px}
+.ov.on{display:block}
+.ovbox{background:var(--card);border-radius:16px;max-width:680px;margin:3vh auto;overflow:hidden}
+.pg{height:4px;background:var(--line)}
+.pg i{display:block;height:100%;background:var(--ind)}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:9px;font-weight:600;font-size:13.5px;z-index:200;display:none;max-width:92vw;text-align:center}
+#toast.on{display:block}
+
+@media(max-width:900px){
+  .split{grid-template-columns:1fr}
+  #detail{display:none}
+  body.detail #list{display:none}
+  body.detail #detail{display:block}
+  #plist{max-height:none}
+  .hin{height:50px;gap:8px;padding:0 10px}
+  .tabs button{padding:7px 10px;font-size:13px}
+  main{padding:10px}
 }
 </style>
 </head>
 <body>
-
-<header>
-  <div class="hrow">
-    <div class="logo">📣 Đăng Bán <span>FB</span></div>
-    <div class="grow"></div>
-    <div class="pill" id="pConn">⏳ đang nối…</div>
-    <button class="btn xs gh" onclick="UI.reload()" title="Tải lại kho">⟳</button>
+<header><div class="hin">
+  <div class="brand">🛒 Đăng <b>Bán</b></div>
+  <div class="tabs">
+    <button data-v="sell" class="on">Bán hàng</button>
+    <button data-v="cmt">Comment</button>
+    <button data-v="cfg">Cài đặt</button>
   </div>
-  <nav>
-    <button data-v="kho" class="active">📦 Kho máy</button>
-    <button data-v="queue">🗂️ Hàng chờ <span id="qCount"></span></button>
-    <button data-v="run">▶️ Chạy</button>
-    <button data-v="cmt">💬 Comment dạo</button>
-    <button data-v="mau">📝 Mẫu &amp; Nhóm</button>
-    <button data-v="cfg">⚙️ Cài đặt</button>
-  </nav>
-</header>
+  <div class="sp"></div>
+  <div class="chip" id="conn">đang nối…</div>
+</div></header>
 
 <main>
-<!-- ============ KHO MÁY ============ -->
-<section class="view active" id="v-kho">
-  <div class="card">
-    <div class="row">
-      <input class="grow" id="qSearch" placeholder="🔍 Tìm tên máy, màu, dung lượng…" oninput="UI.renderKho()" style="max-width:280px">
-      <select id="qFilter" onchange="UI.renderKho()" style="max-width:190px">
-        <option value="all">Tất cả máy còn hàng</option>
-        <option value="nowall">Chưa đăng tường</option>
-        <option value="nomkt">Chưa lên Marketplace</option>
-        <option value="due">Tới hạn đăng lại nhóm</option>
-        <option value="never">Chưa đăng ở đâu cả</option>
-      </select>
-      <div class="grow"></div>
-      <button class="btn sm" onclick="UI.selectAllVisible()">Chọn hết</button>
-      <button class="btn sm" onclick="UI.clearSel()">Bỏ chọn</button>
+<section class="view on" id="v-sell">
+  <div class="split">
+    <!-- CỘT TRÁI -->
+    <div class="pane" id="list">
+      <div class="srch">
+        <input id="q" placeholder="Tìm máy…" oninput="UI.list()">
+        <button class="b sm" id="bMulti" onclick="UI.multi()">Chọn nhiều</button>
+      </div>
+      <div class="fbar" id="fbar"></div>
+      <div id="plist"></div>
     </div>
-    <div class="muted" style="margin-top:9px" id="khoStat"></div>
+    <!-- CỘT PHẢI -->
+    <div class="pane" id="detail"></div>
   </div>
-  <div class="grid" id="khoGrid"></div>
-</section>
-
-<!-- ============ HÀNG CHỜ ============ -->
-<section class="view" id="v-queue">
-  <div class="card">
-    <h3>Tạo việc đăng</h3>
-    <p class="muted" id="selInfo">Chưa chọn máy nào. Sang tab <b>Kho máy</b> tick chọn máy trước.</p>
-    <div class="field"><label>Đăng vào những nơi nào</label><div id="targetPick"></div></div>
-    <div class="row">
-      <button class="btn p" onclick="Queue.build()">➕ Thêm vào hàng chờ</button>
-      <button class="btn" onclick="Queue.build(true)">⚡ Thêm &amp; chạy ngay</button>
-    </div>
-    <p class="tiny" style="margin:9px 0 0">Marketplace tự động bị bỏ qua với máy đã lên Market. Nhóm nào chưa tới hạn đăng lại cũng bị bỏ qua (xem chu kỳ ở tab Mẫu &amp; Nhóm).</p>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <h3 class="grow" style="margin:0">Hàng chờ <span class="muted" id="qSum"></span></h3>
-      <button class="btn sm" onclick="Queue.clearDone()">Xóa việc xong</button>
-      <button class="btn sm" onclick="Queue.clearAll()">Xóa hết</button>
-    </div>
-    <div id="qList" style="margin-top:12px"></div>
+  <div id="runbar">
+    <span id="runinfo" style="font-weight:700"></span>
+    <div class="sp" style="flex:1"></div>
+    <button class="b sm" onclick="UI.multi(false)">Hủy</button>
+    <button class="b sm" onclick="Bulk.start()">▶ Chạy hàng loạt</button>
   </div>
 </section>
 
-<!-- ============ CHẠY ============ -->
-<section class="view" id="v-run">
-  <div class="runwrap" id="runBox"></div>
-</section>
-
-<!-- ============ COMMENT DẠO ============ -->
 <section class="view" id="v-cmt">
-  <div class="card">
-    <div class="row">
-      <select id="cmtCat" onchange="Cmt.render()" style="max-width:240px"></select>
-      <div class="grow"></div>
-      <button class="btn sm" onclick="Cmt.addCat()">+ Nhóm câu</button>
-      <button class="btn sm p" onclick="Cmt.add()">+ Câu mới</button>
+  <div class="split">
+    <div class="pane">
+      <div class="hd"><b class="grow">Nhóm câu</b><button class="b sm" onclick="Cmt.addCat()">+</button></div>
+      <div id="cmtcats"></div>
     </div>
-    <div class="field" style="margin:12px 0 0">
-      <label>Gắn kèm máy (để chèn [ten], [gia]… vào câu comment)</label>
-      <select id="cmtPhone" onchange="Cmt.render()"></select>
+    <div class="pane">
+      <div class="hd">
+        <select id="cmtPhone" onchange="Cmt.render()" style="max-width:330px"></select>
+        <div class="sp" style="flex:1"></div>
+        <button class="b sm i" onclick="Cmt.add()">+ Câu mới</button>
+      </div>
+      <div class="bd" id="cmtlist"></div>
     </div>
-  </div>
-  <div id="cmtList"></div>
-</section>
-
-<!-- ============ MẪU & NHÓM ============ -->
-<section class="view" id="v-mau">
-  <div class="card">
-    <h3>Nơi đăng</h3>
-    <p class="tiny">Tường &amp; Marketplace có sẵn. Thêm từng hội nhóm bạn hay đăng, dán link nhóm để app mở thẳng khung đăng. <b>Chu kỳ</b> = sau bao nhiêu ngày mới được đăng lại cùng 1 máy vào nhóm đó.</p>
-    <div id="grpList" style="margin-top:12px"></div>
-    <button class="btn p sm" onclick="Grp.add()" style="margin-top:10px">+ Thêm nhóm</button>
-  </div>
-
-  <div class="card">
-    <h3>Mẫu nội dung</h3>
-    <p class="tiny">Biến: <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [imei] [ghichu]</code> — xoay câu: <code>{Fullbox|Máy đẹp|Zin all}</code> sẽ random 1 trong 3 mỗi lần đăng, giúp tránh trùng bài.</p>
-    <div id="tplList" style="margin-top:12px"></div>
-    <button class="btn p sm" onclick="Tpl.add()" style="margin-top:10px">+ Thêm mẫu</button>
   </div>
 </section>
 
-<!-- ============ CÀI ĐẶT ============ -->
 <section class="view" id="v-cfg">
-  <div class="card">
-    <h3>Kho A.I Store</h3>
-    <p class="tiny" style="margin-top:0">Đã gắn sẵn <code>aistore-8f52c</code> / collection <code>products</code> — không phải dán gì.
-    Chỉ cần đăng nhập đúng tài khoản A.I Store để Firestore cho phép đọc.</p>
-    <div class="row">
-      <div class="field grow"><label>Email A.I Store</label><input id="cfgEmail" type="email" autocomplete="username" placeholder="email bạn dùng đăng nhập A.I Store"></div>
-      <div class="field grow"><label>Mật khẩu</label><input id="cfgPass" type="password" autocomplete="current-password"></div>
+  <div class="split" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="card2">
+        <h3>Kho A.I Store</h3>
+        <p class="xs" style="margin:5px 0 12px">Đã gắn sẵn <code>aistore-8f52c</code> / <code>products</code>. Chỉ cần đăng nhập để Firestore cho đọc.</p>
+        <div class="fld"><label>Email A.I Store</label><input id="cEmail" type="email" autocomplete="username"></div>
+        <div class="fld"><label>Mật khẩu</label><input id="cPass" type="password" autocomplete="current-password"></div>
+        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" style="width:16px"> Chỉ máy kho shop</label>
+        <label class="row xs" style="margin-bottom:11px"><input type="checkbox" id="cParts" style="width:16px"> Bỏ linh kiện</label>
+        <div class="fld"><label>Bảo hành mặc định</label><input id="cBh" placeholder="3 tháng"></div>
+        <div class="row">
+          <button class="b p" onclick="Cfg.save()">Lưu &amp; đồng bộ</button>
+          <button class="b" onclick="Cfg.demo()">Dữ liệu demo</button>
+          <button class="b" onclick="Cfg.peek()">Soi bản ghi</button>
+        </div>
+        <pre id="peek" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;overflow:auto;max-height:260px;margin-top:11px"></pre>
+      </div>
+      <div class="card2">
+        <h3>Sao lưu</h3>
+        <p class="xs" style="margin:5px 0 11px">Nhóm, mẫu, ảnh, lịch sử đăng.</p>
+        <div class="row">
+          <button class="b sm" onclick="Cfg.exp()">Xuất JSON</button>
+          <button class="b sm" onclick="document.getElementById('imp').click()">Nhập JSON</button>
+          <input type="file" id="imp" accept=".json" style="display:none" onchange="Cfg.imp(this)">
+          <button class="b sm dang" onclick="Cfg.resetLog()">Xóa lịch sử đăng</button>
+        </div>
+      </div>
     </div>
-    <p class="tiny">Chỉ lưu trong trình duyệt máy này, không gửi đi đâu khác ngoài Firebase. Máy dùng chung thì để trống, mỗi lần mở nhập lại.</p>
-    <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;font-weight:400;margin:8px 0">
-      <input type="checkbox" id="cfgStore" style="width:17px;height:17px;flex:none"> Chỉ lấy máy kho shop (bỏ kho liên kết)</label>
-    <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;font-weight:400;margin:0 0 12px">
-      <input type="checkbox" id="cfgParts" style="width:17px;height:17px;flex:none"> Bỏ linh kiện, chỉ lấy điện thoại</label>
-    <div class="field"><label>Bảo hành mặc định (A.I Store không có field này)</label><input id="cfgBh" placeholder="3 tháng"></div>
-    <div class="row">
-      <button class="btn p" onclick="Cfg.save()">💾 Lưu &amp; đồng bộ</button>
-      <button class="btn gh" onclick="Cfg.peek()">Soi 1 bản ghi gốc</button>
-      <button class="btn gh" onclick="Cfg.demo()">Dữ liệu demo</button>
-    </div>
-    <pre id="peekOut" class="capbox" style="display:none;margin-top:12px;font-size:12px"></pre>
-  </div>
-
-  <div class="card">
-    <h3>Sao lưu</h3>
-    <p class="tiny">Mẫu, nhóm, câu comment và lịch sử đăng. Nếu đã nối Firebase thì tự đồng bộ giữa điện thoại và máy tính.</p>
-    <div class="row">
-      <button class="btn sm" onclick="Cfg.export()">⬇️ Xuất JSON</button>
-      <button class="btn sm" onclick="document.getElementById('impFile').click()">⬆️ Nhập JSON</button>
-      <input type="file" id="impFile" accept=".json" style="display:none" onchange="Cfg.import(this)">
-      <button class="btn sm gh" onclick="Cfg.resetLog()" style="color:#fca5a5">Xóa lịch sử đăng</button>
+    <div>
+      <div class="card2">
+        <div class="row"><h3 class="grow">Nơi đăng</h3><button class="b sm i" onclick="Grp.add()">+ Nhóm</button></div>
+        <p class="xs" style="margin:5px 0 11px">Chu kỳ = bao nhiêu ngày mới được đăng lại cùng 1 máy. Tick hãng để nhóm chỉ nhận máy hãng đó.</p>
+        <div id="grps"></div>
+      </div>
+      <div class="card2">
+        <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
+        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu]</code> · xoay câu <code>{A|B|C}</code>.</p>
+        <div id="tpls"></div>
+      </div>
     </div>
   </div>
 </section>
 </main>
 
-<button class="fab" id="fab" onclick="UI.go('queue')" style="display:none"></button>
+<div class="ov" id="ov"><div class="ovbox" id="ovbox"></div></div>
 <div id="toast"></div>
-<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <script type="module">
 /* Firebase nạp động: app vẫn chạy (demo / offline) nếu CDN bị chặn */
 let FB = null;
@@ -295,9 +274,7 @@ const doc        = (...a)=>FB.doc(...a);
 const getDoc     = (...a)=>FB.getDoc(...a);
 const setDoc     = (...a)=>FB.setDoc(...a);
 
-/* =====================================================================
-   1. CẤU HÌNH  — sửa ở đây là xong, hoặc sửa trong tab Cài đặt
-   ===================================================================== */
+
 const DEFAULTS = {
   /* Lấy thẳng từ mã nguồn A.I Store — không phải khai báo gì nữa */
   firebase: {
@@ -316,36 +293,19 @@ const DEFAULTS = {
   noParts:   true          // bỏ Linh kiện
 };
 
-/* =====================================================================
-   2. STATE + LƯU TRỮ
-   ===================================================================== */
+
 const LS = {
   get:(k,d)=>{try{const v=localStorage.getItem("dbfb_"+k);return v?JSON.parse(v):d}catch(e){return d}},
   set:(k,v)=>{try{localStorage.setItem("dbfb_"+k,JSON.stringify(v))}catch(e){}}
 };
-let CFG = Object.assign({}, DEFAULTS, LS.get("cfg",{}));
-/* config kho luôn lấy từ code, không để bản lưu cũ đè lên */
-CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAULTS.appColl;
 
-let db=null, fbOk=false;
-const S = {
-  phones:   [],                       // kho máy
-  sel:      new Set(),                // máy đang tick
-  groups:   LS.get("groups", null),   // nơi đăng
-  tpls:     LS.get("tpls",   null),   // mẫu nội dung
-  cmts:     LS.get("cmts",   null),   // comment dạo
-  log:      LS.get("log",    {}),     // {phoneId: {targetId: timestamp}}
-  imgs:     LS.get("imgs",   {}),     // {phoneId:[url]} — A.I Store chưa có field ảnh
-  queue:    LS.get("queue",  []),     // [{id,phoneId,targetId,cap,done}]
-  runIdx:   0,
-  demo:     false
-};
 
-/* --- dữ liệu mặc định lần đầu --- */
 const SEED_GROUPS = [
   {id:"wall",   name:"Tường cá nhân",  url:"https://www.facebook.com/", cycle:0,  tpl:"t_wall", fixed:true},
   {id:"market", name:"Marketplace",    url:"https://www.facebook.com/marketplace/create/item", cycle:-1, tpl:"t_mkt", fixed:true, once:true}
 ];
+
+
 const SEED_TPLS = [
   {id:"t_wall", name:"Tường — bán máy", body:
 `{🔥|⚡|📱} [ten] [dungluong] — [mau]
@@ -366,83 +326,43 @@ Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc.`},
 [ghichu]
 {Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏`}
 ];
+
+
 const SEED_CMTS = [
   {cat:"Ai cần máy giá rẻ", items:["Bên mình còn [ten] [dungluong] pin [pin]% giá [gia], bạn tham khảo nhé 👍","Mình có [ten] giá [gia], máy đẹp bảo hành [baohanh], ib mình nha"]},
   {cat:"Hỏi giá / tư vấn",  items:["Tầm giá đó lấy [ten] [dungluong] là ổn nhất đó bạn, bên mình đang có [gia]","Bạn nhắn mình nhé, mình tư vấn free không mua cũng được 😄"]},
   {cat:"Chào hỏi tạo tương tác", items:["Hóng ạ","Máy này ngon đó bạn","Giá này quá tốt rồi 👍"]}
 ];
-if(!S.groups) S.groups = JSON.parse(JSON.stringify(SEED_GROUPS));
-if(!S.tpls)   S.tpls   = JSON.parse(JSON.stringify(SEED_TPLS));
-if(!S.cmts)   S.cmts   = JSON.parse(JSON.stringify(SEED_CMTS));
 
-function persist(keys){
-  (keys||["groups","tpls","cmts","log","imgs","queue"]).forEach(k=>{
-    LS.set(k, S[k]);
-    if(fbOk) setDoc(doc(db, CFG.appColl, k), {data:JSON.stringify(S[k]), at:Date.now()}).catch(()=>{});
-  });
-}
-async function pullCloud(){
-  if(!fbOk) return;
-  for(const k of ["groups","tpls","cmts","log","imgs"]){
-    try{
-      const d = await getDoc(doc(db, CFG.appColl, k));
-      if(d.exists() && d.data().data){ S[k] = JSON.parse(d.data().data); LS.set(k,S[k]); }
-    }catch(e){}
+
+function spin(s){
+  let out=s, guard=0;
+  while(/\{[^{}]*\|[^{}]*\}/.test(out) && guard++<50){
+    out = out.replace(/\{([^{}]*\|[^{}]*)\}/, (_,g)=>{
+      const opts=g.split("|"); return opts[Math.floor(Math.random()*opts.length)];
+    });
   }
+  return out;
 }
 
-/* =====================================================================
-   3. TIỆN ÍCH
-   ===================================================================== */
-const $  = s=>document.querySelector(s);
-const $$ = s=>[...document.querySelectorAll(s)];
-const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const DAY = 86400000;
-let toastT;
-function toast(msg, kind){
-  const t=$("#toast"); t.textContent=msg; t.className="show "+(kind||"");
-  clearTimeout(toastT); toastT=setTimeout(()=>t.className="",1900);
-}
-function money(v){
-  if(v==null||v==="") return "";
-  const n = Number(String(v).replace(/[^\d.-]/g,""));
-  if(!isFinite(n)||n===0) return String(v);
-  return n.toLocaleString("vi-VN")+"đ";
-}
-const uid = ()=>Math.random().toString(36).slice(2,9);
-async function copy(txt){
-  try{ await navigator.clipboard.writeText(txt); return true }
-  catch(e){
-    const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity=0;
-    document.body.appendChild(ta); ta.select();
-    let ok=false; try{ok=document.execCommand("copy")}catch(_){}
-    ta.remove(); return ok;
-  }
-}
-function modal(html){ $("#modalBox").innerHTML = html + '<div style="text-align:right;margin-top:14px"><button class="btn" onclick="UI.closeModal()">Đóng</button></div>'; $("#modal").classList.add("show"); }
 
-/* =====================================================================
-   4. KHO MÁY
-   ===================================================================== */
-const DEMO = [
-  {id:"d1",brand:"iPhone",name:"13 Pro Max",ram:"6GB",storage:"256GB",color:"Xanh Sierra",battery:"89",
-   condition:"Zin áp suất",appearance:"Hình thức 99%",accessories:"Sạc 20W, ốp",
-   selling_price:14500000,listed_price:16900000,status:"AVAILABLE",warehouse:"STORE"},
-  {id:"d2",brand:"Samsung",name:"S23 Ultra",ram:"12GB",storage:"256GB",color:"Đen",battery:"94",
-   condition:"Like new",appearance:"Đẹp 99%",accessories:"Bút S-Pen",
-   selling_price:13900000,status:"AVAILABLE",warehouse:"STORE"},
-  {id:"d3",brand:"iPhone",name:"12",ram:"4GB",storage:"128GB",color:"Trắng",battery:"82",
-   condition:"Zin",appearance:"98%",selling_price:7200000,status:"AVAILABLE",warehouse:"STORE"},
-  {id:"d4",brand:"Xiaomi",name:"13T Pro",ram:"12GB",storage:"512GB",color:"Xanh rêu",battery:"97",
-   condition:"Mới 99%",appearance:"Fullbox",accessories:"Sạc 120W",
-   selling_price:9800000,status:"AVAILABLE",warehouse:"STORE"}
-];
+function fill(tplBody, p){
+  const val = {
+    ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
+    gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
+    tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu
+  };
+  let out = tplBody.replace(/\[(\w+)\]/g, (m,k)=> (k in val) ? (val[k]??"") : m);
+  out = spin(out);
+  return out.split("\n").filter(l=>l.trim()!=="").join("\n");
+}
+
+
 const BRANDS = {apple:/iphone|apple|ipad/i, samsung:/samsung|galaxy/i, xiaomi:/xiaomi|redmi|poco/i,
   oppo:/oppo|realme|reno/i, vivo:/vivo|iqoo/i, huawei:/huawei|honor/i};
 function brandFamily(s){ for(const k in BRANDS) if(BRANDS[k].test(s)) return k; return "other" }
 
-/* Đổi 1 document products của A.I Store thành 1 máy trong app này.
-   Quy ước ghép tên và chọn giá giống nút "Copy list" bên A.I Store. */
+
 function normalize(raw, id){
   const brand = String(raw.brand||"").trim();
   const nm    = String(raw.name||"").trim();
@@ -467,6 +387,8 @@ function normalize(raw, id){
     _raw: raw
   };
 }
+
+
 /* Lọc đúng như A.I Store: chỉ máy còn hàng, kho shop, không phải linh kiện */
 function isAvail(p){
   if(p.trangthai !== "AVAILABLE") return false;
@@ -476,554 +398,482 @@ function isAvail(p){
   return true;
 }
 
-/* ---------- ĐỒNG BỘ REALTIME ---------- */
-let unsub = null;
-function applyDocs(docs){            // docs = [{id, ...data}]
-  S.phones = docs.map(d=>normalize(d.__raw, d.id)).filter(isAvail);
-  UI.renderKho(); UI.renderCmtPhones(); UI.renderQueue();
-  const pill=$("#pConn");
-  pill.className="pill on"; pill.textContent=`🟢 ${S.phones.length} máy · đồng bộ`;
-}
-function watchInventory(){
-  if(unsub){ try{unsub()}catch(e){} unsub=null }
-  if(S.demo){ S.phones=DEMO.map(d=>normalize(d,d.id)); UI.renderKho(); UI.renderCmtPhones(); return }
-  if(!fbOk){ S.phones=[]; return }
-  unsub = FB.onSnapshot(collection(db, CFG.coll),
-    snap => applyDocs(snap.docs.map(d=>({id:d.id, __raw:d.data()}))),
-    err  => { const pill=$("#pConn"); pill.className="pill off"; pill.textContent="🔴 mất kết nối";
-              toast("Lỗi đọc '"+CFG.coll+"': "+err.message,"bad") }
-  );
-}
-async function loadInventory(){ watchInventory() }
 
-/* =====================================================================
-   5. SINH NỘI DUNG  (biến [x] + xoay câu {a|b|c})
-   ===================================================================== */
-function spin(s){
-  let out=s, guard=0;
-  while(/\{[^{}]*\|[^{}]*\}/.test(out) && guard++<50){
-    out = out.replace(/\{([^{}]*\|[^{}]*)\}/, (_,g)=>{
-      const opts=g.split("|"); return opts[Math.floor(Math.random()*opts.length)];
-    });
+const DEMO = [
+  {id:"d1",brand:"iPhone",name:"13 Pro Max",ram:"6GB",storage:"256GB",color:"Xanh Sierra",battery:"89",
+   condition:"Zin áp suất",appearance:"Hình thức 99%",accessories:"Sạc 20W, ốp",
+   selling_price:14500000,listed_price:16900000,status:"AVAILABLE",warehouse:"STORE"},
+  {id:"d2",brand:"Samsung",name:"S23 Ultra",ram:"12GB",storage:"256GB",color:"Đen",battery:"94",
+   condition:"Like new",appearance:"Đẹp 99%",accessories:"Bút S-Pen",
+   selling_price:13900000,status:"AVAILABLE",warehouse:"STORE"},
+  {id:"d3",brand:"iPhone",name:"12",ram:"4GB",storage:"128GB",color:"Trắng",battery:"82",
+   condition:"Zin",appearance:"98%",selling_price:7200000,status:"AVAILABLE",warehouse:"STORE"},
+  {id:"d4",brand:"Xiaomi",name:"13T Pro",ram:"12GB",storage:"512GB",color:"Xanh rêu",battery:"97",
+   condition:"Mới 99%",appearance:"Fullbox",accessories:"Sạc 120W",
+   selling_price:9800000,status:"AVAILABLE",warehouse:"STORE"}
+];
+
+/* ===================== STATE ===================== */
+let CFG = Object.assign({}, DEFAULTS, LS.get("cfg",{}));
+CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAULTS.appColl;
+
+let db=null, fbOk=false, unsub=null;
+const S = {
+  phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
+  groups: LS.get("groups",null), tpls: LS.get("tpls",null), cmts: LS.get("cmts",null),
+  log: LS.get("log",{}), imgs: LS.get("imgs",{}), queue:[], qi:0
+};
+if(!S.groups) S.groups = JSON.parse(JSON.stringify(SEED_GROUPS));
+if(!S.tpls)   S.tpls   = JSON.parse(JSON.stringify(SEED_TPLS));
+if(!S.cmts)   S.cmts   = JSON.parse(JSON.stringify(SEED_CMTS));
+
+function persist(keys){
+  (keys||["groups","tpls","cmts","log","imgs"]).forEach(k=>{
+    LS.set(k,S[k]);
+    if(fbOk) setDoc(doc(db,CFG.appColl,k),{data:JSON.stringify(S[k]),at:Date.now()}).catch(()=>{});
+  });
+}
+async function pullCloud(){
+  if(!fbOk) return;
+  for(const k of ["groups","tpls","cmts","log","imgs"]){
+    try{ const d=await getDoc(doc(db,CFG.appColl,k));
+         if(d.exists()&&d.data().data){ S[k]=JSON.parse(d.data().data); LS.set(k,S[k]) } }catch(e){}
   }
-  return out;
-}
-function fill(tplBody, p){
-  const val = {
-    ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
-    gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
-    tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu
-  };
-  let out = tplBody.replace(/\[(\w+)\]/g, (m,k)=> (k in val) ? (val[k]??"") : m);
-  out = spin(out);
-  return out.split("\n").filter(l=>l.trim()!=="").join("\n");
-}
-function tplFor(targetId){
-  const g = S.groups.find(x=>x.id===targetId);
-  const t = S.tpls.find(x=>x.id===(g&&g.tpl)) || S.tpls.find(x=>x.id==="t_grp") || S.tpls[0];
-  return t ? t.body : "[ten] [dungluong] — [gia]";
 }
 
-/* =====================================================================
-   6. LỊCH SỬ ĐĂNG
-   ===================================================================== */
+/* ===================== TIỆN ÍCH ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DAY=86400000;
+let tT; function toast(m){ const t=$("#toast"); t.textContent=m; t.className="on"; clearTimeout(tT); tT=setTimeout(()=>t.className="",1700) }
+function money(v){ const n=Number(String(v??"").replace(/[^\d.-]/g,"")); return (isFinite(n)&&n)?n.toLocaleString("vi-VN")+"đ":"" }
+async function copy(t){
+  try{ await navigator.clipboard.writeText(t); return true }catch(e){}
+  const ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;opacity:0";
+  document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy")}catch(_){}
+  ta.remove(); return ok;
+}
+function ov(html){ $("#ovbox").innerHTML=html; $("#ov").className="ov on" }
+function ovClose(){ $("#ov").className="ov" }
+function ago(t){
+  if(!t) return "";
+  const d=Math.floor((Date.now()-t)/DAY);
+  if(d===0) return "hôm nay"; if(d===1) return "hôm qua"; return d+" ngày trước";
+}
+
+/* ===================== LỊCH SỬ / NHÓM ===================== */
 const Log = {
-  at:(pid,tid)=> (S.log[pid]||{})[tid] || 0,
-  mark(pid,tid){ (S.log[pid]=S.log[pid]||{})[tid]=Date.now(); persist(["log"]) },
-  unmark(pid,tid){ if(S.log[pid]) delete S.log[pid][tid]; persist(["log"]) },
-  /* cần đăng không? xét chu kỳ */
+  at:(p,t)=>(S.log[p]||{})[t]||0,
+  mark(p,t){ (S.log[p]=S.log[p]||{})[t]=Date.now(); persist(["log"]) },
+  un(p,t){ if(S.log[p]) delete S.log[p][t]; persist(["log"]) },
   need(pid,tid){
     const g=S.groups.find(x=>x.id===tid); if(!g) return false;
-    const last=Log.at(pid,tid);
-    if(g.once) return !last;                 // Marketplace: 1 lần duy nhất
-    if(!last) return true;
-    const cyc = Number(g.cycle||0);
-    if(cyc<=0) return true;                  // 0 = đăng lại tùy ý
-    return Date.now()-last >= cyc*DAY;
+    const l=Log.at(pid,tid);
+    if(g.once) return !l;
+    if(!l) return true;
+    const c=Number(g.cycle||0); return c<=0 ? true : (Date.now()-l>=c*DAY);
   },
-  dueCount(pid){ return S.groups.filter(g=>!g.fixed && Log.need(pid,g.id)).length }
+  due(pid){ return S.groups.filter(g=>!g.fixed&&groupFits(g,S.phones.find(p=>p.id===pid)||{})&&Log.need(pid,g.id)).length }
 };
-
-/* =====================================================================
-   7. HÀNG CHỜ
-   ===================================================================== */
-const Queue = {
-  build(andRun){
-    const tids = $$("#targetPick input:checked").map(i=>i.value);
-    if(!S.sel.size)  return toast("Chưa chọn máy nào","bad");
-    if(!tids.length) return toast("Chưa chọn nơi đăng","bad");
-    let added=0, skip=0;
-    S.sel.forEach(pid=>{
-      const p = S.phones.find(x=>x.id===pid); if(!p) return;
-      tids.forEach(tid=>{
-        if(S.queue.some(j=>j.phoneId===pid&&j.targetId===tid&&!j.done)) return;
-        const gg=S.groups.find(x=>x.id===tid);
-        if(gg && !gg.fixed && !groupFits(gg,p)){ skip++; return }
-        if(!Log.need(pid,tid)){ skip++; return }
-        S.queue.push({id:uid(), phoneId:pid, targetId:tid, cap:fill(tplFor(tid),p), done:false});
-        added++;
-      });
-    });
-    persist(["queue"]); UI.renderQueue(); UI.badge();
-    toast(`Thêm ${added} việc`+(skip?` · bỏ qua ${skip} (đã đăng/chưa tới hạn)`:""),"ok");
-    if(andRun && added){ S.runIdx = S.queue.findIndex(j=>!j.done); UI.go("run") }
-  },
-  regen(jid){
-    const j=S.queue.find(x=>x.id===jid); if(!j) return;
-    const p=S.phones.find(x=>x.id===j.phoneId); if(!p) return;
-    j.cap = fill(tplFor(j.targetId), p); persist(["queue"]);
-    UI.renderQueue(); if($("#v-run").classList.contains("active")) Run.render();
-    toast("Đã đổi câu chữ","ok");
-  },
-  done(jid){
-    const j=S.queue.find(x=>x.id===jid); if(!j) return;
-    j.done=true; Log.mark(j.phoneId,j.targetId); persist(["queue"]); UI.badge();
-  },
-  remove(jid){ S.queue=S.queue.filter(j=>j.id!==jid); persist(["queue"]); UI.renderQueue(); UI.badge() },
-  clearDone(){ S.queue=S.queue.filter(j=>!j.done); persist(["queue"]); UI.renderQueue(); UI.badge() },
-  clearAll(){ if(!confirm("Xóa toàn bộ hàng chờ?"))return; S.queue=[]; persist(["queue"]); UI.renderQueue(); UI.badge() }
-};
-
-/* =====================================================================
-   8. CHẾ ĐỘ CHẠY
-   ===================================================================== */
-const Run = {
-  list(){ return S.queue.filter(j=>!j.done) },
-  cur(){ const l=Run.list(); if(!l.length) return null; if(S.runIdx>=l.length) S.runIdx=0; return l[S.runIdx] },
-  next(){ const l=Run.list(); S.runIdx = l.length ? (S.runIdx) % l.length : 0; Run.render() },
-  skip(){ const l=Run.list(); if(l.length) S.runIdx=(S.runIdx+1)%l.length; Run.render() },
-  async doCopy(){
-    const j=Run.cur(); if(!j) return;
-    toast(await copy(j.cap) ? "✅ Đã copy caption" : "Không copy được, bôi đen tay nhé", "ok");
-  },
-  async images(){
-    const j=Run.cur(); if(!j) return;
-    const p=S.phones.find(x=>x.id===j.phoneId);
-    if(!p||!p.anh.length) return toast("Máy này chưa có ảnh trong kho","bad");
-    let n=0;
-    for(const [i,url] of p.anh.entries()){
-      try{
-        const r=await fetch(url,{mode:"cors"}); const b=await r.blob();
-        const a=document.createElement("a"); a.href=URL.createObjectURL(b);
-        a.download=`${p.ten.replace(/[^\w]+/g,"_")}_${i+1}.jpg`; a.click();
-        setTimeout(()=>URL.revokeObjectURL(a.href),4000); n++;
-      }catch(e){ window.open(url,"_blank") }
-      await new Promise(r=>setTimeout(r,250));
-    }
-    toast(n?`Đã tải ${n} ảnh`:"Mở ảnh ở tab mới (host chặn tải trực tiếp)","ok");
-  },
-  open(){
-    const j=Run.cur(); if(!j) return;
-    const g=S.groups.find(x=>x.id===j.targetId);
-    let u = g&&g.url ? g.url : "https://www.facebook.com/";
-    if(g&&g.id==="wall") u="https://www.facebook.com/";
-    window.open(u,"_blank","noopener");
-  },
-  posted(){
-    const j=Run.cur(); if(!j) return;
-    Queue.done(j.id);
-    toast("✅ Xong — việc tiếp theo","ok");
-    S.runIdx=0; Run.render(); UI.renderQueue(); UI.renderKho();
-  },
-  render(){
-    const box=$("#runBox"), l=Run.list(), j=Run.cur();
-    if(!j){
-      box.innerHTML = `<div class="empty"><div>🎉</div><div style="font-size:17px;color:var(--txt);font-weight:600">Hết việc rồi</div>
-        <p class="muted">Sang <b>Kho máy</b> chọn máy → <b>Hàng chờ</b> để tạo việc mới.</p>
-        <button class="btn p" onclick="UI.go('kho')">Chọn máy</button></div>`;
-      return;
-    }
-    const p = S.phones.find(x=>x.id===j.phoneId)||{ten:"?",anh:[]};
-    const g = S.groups.find(x=>x.id===j.targetId)||{name:"?"};
-    const total = S.queue.length, done = S.queue.filter(x=>x.done).length;
-    box.innerHTML = `
-      <div class="prog"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>
-      <div class="runhead">
-        <div>
-          <div class="tiny">CÒN ${l.length} VIỆC · ĐÃ XONG ${done}/${total}</div>
-          <div class="target">${esc(p.ten)} ${esc(p.dungluong)}</div>
-          <div class="muted">→ đăng vào <b style="color:var(--acc2)">${esc(g.name)}</b>${g.once?' <span class="bdg mkt">1 lần duy nhất</span>':''}</div>
-        </div>
-        <button class="btn sm gh" onclick="Run.skip()">Để sau ⏭</button>
-      </div>
-      ${p.anh.length?`<div class="imgstrip">${p.anh.map(u=>`<img src="${esc(u)}" loading="lazy">`).join("")}</div>`:''}
-      <div class="capbox" id="capLive" contenteditable="true" oninput="Run.edit(this)">${esc(j.cap)}</div>
-      <div class="bigrow">
-        <button class="btn p" onclick="Run.doCopy()">📋 Copy caption <kbd>1</kbd></button>
-        <button class="btn" onclick="Run.images()">🖼️ Tải ảnh <kbd>2</kbd></button>
-        <button class="btn" onclick="Run.open()">↗️ Mở nơi đăng <kbd>3</kbd></button>
-        <button class="btn" onclick="Queue.regen('${j.id}')">🎲 Đổi câu chữ</button>
-        <button class="btn ok full" onclick="Run.posted()">✅ Đã đăng xong — việc tiếp <kbd>Enter</kbd></button>
-      </div>
-      <p class="tiny" style="margin-top:10px">Mẹo: bấm <b>Copy</b> → <b>Mở nơi đăng</b> → dán (Ctrl/Cmd+V) → kéo ảnh vào → Đăng → quay lại bấm <b>Đã đăng xong</b>. Caption ở trên sửa trực tiếp được.</p>`;
-  },
-  edit(el){ const j=Run.cur(); if(j){ j.cap=el.innerText; persist(["queue"]) } }
-};
-
-/* =====================================================================
-   9. NHÓM / MẪU / COMMENT
-   ===================================================================== */
-const Grp = {
-  add(){ S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp"}); persist(["groups"]); UI.renderMau(); UI.renderTargets() },
-  del(id){ if(!confirm("Xóa nơi đăng này?"))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.renderMau(); UI.renderTargets() },
-  set(id,k,v){ const g=S.groups.find(x=>x.id===id); if(!g)return; g[k]= (k==="cycle")?Number(v):v; persist(["groups"]); if(k!=="name")UI.renderTargets() },
-  fam(id,f,on){ const g=S.groups.find(x=>x.id===id); if(!g)return;
-    g.fams = g.fams||[]; g.fams = on ? [...new Set([...g.fams,f])] : g.fams.filter(x=>x!==f);
-    persist(["groups"]); UI.renderMau() }
-};
-const Tpl = {
-  add(){ S.tpls.push({id:uid(),name:"Mẫu mới",body:"[ten] [dungluong] [mau]\nPin [pin]% · [tinhtrang]\nGiá [gia]"}); persist(["tpls"]); UI.renderMau() },
-  del(id){ if(!confirm("Xóa mẫu này?"))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.renderMau() },
-  set(id,k,v){ const t=S.tpls.find(x=>x.id===id); if(t){t[k]=v; persist(["tpls"])} },
-  preview(id){
-    const t=S.tpls.find(x=>x.id===id); const p=S.phones[0];
-    if(!p) return toast("Chưa có máy nào trong kho để xem thử","bad");
-    modal(`<h3>${esc(t.name)}</h3><p class="tiny">Thử với: ${esc(p.ten)}</p>
-      <div class="capbox">${esc(fill(t.body,p))}</div>`);
-  }
-};
-const Cmt = {
-  cat(){ const i=Number($("#cmtCat").value||0); return S.cmts[i] },
-  addCat(){ const n=prompt("Tên nhóm câu:"); if(!n)return; S.cmts.push({cat:n,items:[]}); persist(["cmts"]); UI.renderCmtCats(); },
-  add(){ const c=Cmt.cat(); if(!c)return toast("Tạo nhóm câu trước","bad"); c.items.push(""); persist(["cmts"]); Cmt.render() },
-  set(i,v){ const c=Cmt.cat(); if(c){c.items[i]=v; persist(["cmts"])} },
-  del(i){ const c=Cmt.cat(); if(c){c.items.splice(i,1); persist(["cmts"]); Cmt.render()} },
-  delCat(){ const i=Number($("#cmtCat").value||0); if(!confirm("Xóa cả nhóm câu này?"))return;
-    S.cmts.splice(i,1); persist(["cmts"]); UI.renderCmtCats() },
-  async use(i){
-    const c=Cmt.cat(); if(!c)return;
-    const pid=$("#cmtPhone").value;
-    const p = S.phones.find(x=>x.id===pid) || {ten:"",dungluong:"",mau:"",pin:"",gia:"",baohanh:"",tinhtrang:"",imei:"",ghichu:"",giacu:""};
-    const txt = fill(c.items[i], p);
-    toast(await copy(txt) ? "✅ Đã copy, dán vào ô comment" : "Không copy được","ok");
-  },
-  render(){
-    const c=Cmt.cat(); const box=$("#cmtList");
-    if(!c){ box.innerHTML='<div class="empty"><div>💬</div><p>Chưa có nhóm câu nào.</p></div>'; return }
-    const pid=$("#cmtPhone").value;
-    const p = S.phones.find(x=>x.id===pid);
-    box.innerHTML = c.items.map((t,i)=>`
-      <div class="item">
-        <textarea style="min-height:62px" oninput="Cmt.set(${i},this.value)">${esc(t)}</textarea>
-        ${p?`<div class="tiny" style="margin:6px 0 8px;color:var(--dim)">→ ${esc(fill(t,p))}</div>`:''}
-        <div class="row">
-          <button class="btn sm p" onclick="Cmt.use(${i})">📋 Copy câu này</button>
-          <div class="grow"></div>
-          <button class="btn xs gh" onclick="Cmt.del(${i})" style="color:#fca5a5">Xóa</button>
-        </div>
-      </div>`).join("") + `<div style="text-align:center;margin:10px 0 30px">
-        <button class="btn sm gh" onclick="Cmt.delCat()" style="color:#fca5a5">Xóa nhóm câu "${esc(c.cat)}"</button></div>`;
-  }
-};
-
-/* =====================================================================
-   10. GIAO DIỆN
-   ===================================================================== */
-/* ---- Ảnh: A.I Store chưa có field ảnh nên lưu link ở app này, sống qua mọi lần đồng bộ ---- */
-const Img = {
-  edit(id){
-    const p=S.phones.find(x=>x.id===id); if(!p) return;
-    modal(`<h3>Ảnh — ${esc(p.ten)}</h3>
-      <p class="tiny">Kho A.I Store chưa có ô ảnh, nên dán link ảnh ở đây <b>một lần</b>. Mỗi dòng 1 link. App nhớ mãi, đồng bộ lại không mất.</p>
-      <textarea id="imgTa" style="min-height:130px" placeholder="https://...jpg&#10;https://...jpg">${esc((S.imgs[id]||[]).join("\n"))}</textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="btn p" onclick="Img.save('${id}')">Lưu ảnh</button>
-        <span class="tiny">Tip: upload ảnh lên postimages.org / imgur rồi copy link trực tiếp.</span>
-      </div>`);
-  },
-  save(id){
-    const arr = $("#imgTa").value.split("\n").map(s=>s.trim()).filter(Boolean);
-    if(arr.length) S.imgs[id]=arr; else delete S.imgs[id];
-    persist(["imgs"]);
-    const p=S.phones.find(x=>x.id===id); if(p) p.anh=arr;
-    UI.closeModal(); UI.renderKho(); toast(arr.length?`Đã lưu ${arr.length} ảnh`:"Đã xóa ảnh","ok");
-  }
-};
-
-/* ---- Dòng máy: nhóm nào bán hãng nào ---- */
-const FAMS = {apple:"iPhone",samsung:"Samsung",xiaomi:"Xiaomi/Redmi/POCO",oppo:"OPPO/Realme",
-  vivo:"Vivo/iQOO",huawei:"Huawei/Honor",other:"Hãng khác"};
-function groupFits(g,p){
-  if(!g.fams || !g.fams.length) return true;      // chưa chọn = nhận mọi hãng
-  return g.fams.includes(p.family);
+const FAMS={apple:"iPhone",samsung:"Samsung",xiaomi:"Xiaomi",oppo:"OPPO/Realme",vivo:"Vivo",huawei:"Huawei",other:"Khác"};
+function groupFits(g,p){ return (!g.fams||!g.fams.length) ? true : g.fams.includes(p.family) }
+function destsFor(p){ return S.groups.filter(g=>g.fixed||groupFits(g,p)) }
+function tplFor(tid){
+  const g=S.groups.find(x=>x.id===tid);
+  const t=S.tpls.find(x=>x.id===(g&&g.tpl))||S.tpls.find(x=>x.id==="t_grp")||S.tpls[0];
+  return t?t.body:"[ten] [dungluong] — [gia]";
 }
 
+/* ===================== KHO (realtime) ===================== */
+function applyDocs(docs){
+  S.phones = docs.map(d=>normalize(d.__raw,d.id)).filter(isAvail)
+                 .sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
+  if(S.cur && !S.phones.some(p=>p.id===S.cur)) S.cur=null;
+  const c=$("#conn"); c.className="chip g"; c.textContent=S.phones.length+" máy · đồng bộ";
+  UI.list(); UI.detail(); UI.cmtPhones();
+}
+function watch(){
+  if(unsub){ try{unsub()}catch(e){} unsub=null }
+  if(S.demo){ applyDocs(DEMO.map(d=>({id:d.id,__raw:d}))); const c=$("#conn"); c.className="chip y"; c.textContent="dữ liệu demo"; return }
+  if(!fbOk){ S.phones=[]; UI.list(); UI.detail(); return }
+  unsub = FB.onSnapshot(collection(db,CFG.coll),
+    s=>applyDocs(s.docs.map(d=>({id:d.id,__raw:d.data()}))),
+    e=>{ const c=$("#conn"); c.className="chip r";
+         c.textContent = /permission/i.test(e.message)?"chưa đăng nhập":"mất kết nối";
+         toast("Firestore: "+(e.code||e.message)) });
+}
+
+/* ===================== GIAO DIỆN ===================== */
+const FILTERS=[["all","Tất cả"],["due","Cần đăng"],["nowall","Tường"],["nomkt","Market"],["noimg","Thiếu ảnh"]];
 const UI = {
   go(v){
-    $$("nav button").forEach(b=>b.classList.toggle("active", b.dataset.v===v));
-    $$(".view").forEach(s=>s.classList.toggle("active", s.id==="v-"+v));
-    window.scrollTo(0,0);
-    if(v==="run") Run.render();
-    if(v==="queue"){ UI.renderTargets(); UI.renderQueue() }
-    if(v==="cmt"){ UI.renderCmtPhones(); Cmt.render() }
-    if(v==="mau") UI.renderMau();
-    if(v==="cfg") UI.renderCfg();
-    $("#fab").style.display = (v==="kho" && S.sel.size) ? "block" : "none";
+    $$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+    $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+    if(v==="cmt"){ UI.cmtCats(); UI.cmtPhones(); Cmt.render() }
+    if(v==="cfg"){ UI.cfg(); UI.grps(); UI.tpls() }
   },
-  badge(){
-    const n=S.queue.filter(j=>!j.done).length;
-    $("#qCount").textContent = n?`(${n})`:"";
-    $("#qSum").textContent = S.queue.length? `· ${S.queue.filter(j=>j.done).length}/${S.queue.length} xong`:"";
-  },
-  toggle(id){
-    S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id);
-    UI.renderKho(); UI.selInfo();
-    $("#fab").style.display = S.sel.size ? "block" : "none";
-    $("#fab").textContent = `Đăng ${S.sel.size} máy →`;
-  },
-  selectAllVisible(){ UI.visible().forEach(p=>S.sel.add(p.id)); UI.renderKho(); UI.selInfo();
-    $("#fab").style.display=S.sel.size?"block":"none"; $("#fab").textContent=`Đăng ${S.sel.size} máy →` },
-  clearSel(){ S.sel.clear(); UI.renderKho(); UI.selInfo(); $("#fab").style.display="none" },
-  selInfo(){
-    const el=$("#selInfo"); if(!el) return;
-    el.innerHTML = S.sel.size
-      ? `Đang chọn <b style="color:var(--acc2)">${S.sel.size}</b> máy: ${[...S.sel].map(id=>esc((S.phones.find(p=>p.id===id)||{}).ten||"")).join(" · ")}`
-      : 'Chưa chọn máy nào. Sang tab <b>Kho máy</b> tick chọn máy trước.';
-  },
+  filt(f){ S.filt=f; UI.list() },
   visible(){
-    const q=($("#qSearch").value||"").toLowerCase().trim();
-    const f=$("#qFilter").value;
+    const q=($("#q").value||"").toLowerCase().trim();
     return S.phones.filter(p=>{
-      if(q && !`${p.ten} ${p.dungluong} ${p.mau} ${p.tinhtrang}`.toLowerCase().includes(q)) return false;
-      if(f==="nowall") return !Log.at(p.id,"wall");
-      if(f==="nomkt")  return !Log.at(p.id,"market");
-      if(f==="due")    return Log.dueCount(p.id)>0;
-      if(f==="never")  return !Object.keys(S.log[p.id]||{}).length;
+      if(q && !(p.ten+" "+p.dungluong+" "+p.mau).toLowerCase().includes(q)) return false;
+      if(S.filt==="due")    return Log.due(p.id)>0 || !Log.at(p.id,"wall") || !Log.at(p.id,"market");
+      if(S.filt==="nowall") return !Log.at(p.id,"wall");
+      if(S.filt==="nomkt")  return !Log.at(p.id,"market");
+      if(S.filt==="noimg")  return !p.anh.length;
       return true;
     });
   },
-  renderKho(){
-    const list=UI.visible(), g=$("#khoGrid");
-    $("#khoStat").innerHTML = `Kho: <b>${S.phones.length}</b> máy còn hàng · đang hiện <b>${list.length}</b>`
-      + (S.demo?' · <span style="color:var(--warn)">dữ liệu DEMO</span>':'');
-    if(!list.length){
-      g.innerHTML = `<div class="empty" style="grid-column:1/-1"><div>📦</div>
-        <p>${S.phones.length?"Không có máy nào khớp bộ lọc.":"Chưa nối được kho. Sang <b>Cài đặt</b> dán Firebase config, hoặc bấm <b>Dùng dữ liệu demo</b> để thử trước."}</p>
-        ${S.phones.length?'':'<button class="btn p" onclick="UI.go(\'cfg\')">Mở Cài đặt</button>'}</div>`;
+  list(){
+    $("#fbar").innerHTML = FILTERS.map(([k,t])=>{
+      let n="";
+      if(k==="due")   n=S.phones.filter(p=>Log.due(p.id)>0||!Log.at(p.id,"wall")||!Log.at(p.id,"market")).length;
+      if(k==="nomkt") n=S.phones.filter(p=>!Log.at(p.id,"market")).length;
+      if(k==="noimg") n=S.phones.filter(p=>!p.anh.length).length;
+      return `<button class="${S.filt===k?'on':''}" onclick="UI.filt('${k}')">${t}${n?" "+n:""}</button>`;
+    }).join("");
+    const L=UI.visible(), box=$("#plist");
+    if(!L.length){
+      box.innerHTML=`<div class="none"><div class="e">📦</div>${
+        S.phones.length?"Không có máy nào khớp.":"Chưa đọc được kho.<br><button class='b sm p' style='margin-top:10px' onclick=\"UI.go('cfg')\">Mở Cài đặt</button>"}</div>`;
       return;
     }
-    g.innerHTML = list.map(p=>{
-      const wall=Log.at(p.id,"wall"), mkt=Log.at(p.id,"market"), due=Log.dueCount(p.id);
-      const img = p.anh[0];
-      return `<div class="ph ${S.sel.has(p.id)?'sel':''}">
-        <div class="chk" onclick="UI.toggle('${p.id}')">${S.sel.has(p.id)?'✓':''}</div>
-        <div class="thumb" style="${img?`background-image:url('${esc(img)}')`:''}">${img?'':'<div class="ni">📱</div>'}</div>
-        <div class="body">
-          <div class="nm">${esc(p.ten)}</div>
-          <div class="meta">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</div>
-          <div class="pr">${money(p.gia)}</div>
-          <div class="badges">
-            <span class="bdg ${wall?'on':''}">${wall?'✓ Tường':'Tường'}</span>
-            <span class="bdg ${mkt?'mkt':''}">${mkt?'✓ Market':'Market'}</span>
-            ${due?`<span class="bdg due">${due} nhóm tới hạn</span>`:'<span class="bdg">nhóm: đủ</span>'}
+    box.innerHTML = L.map(p=>{
+      const w=Log.at(p.id,"wall"), m=Log.at(p.id,"market"), d=Log.due(p.id);
+      return `<div class="prow ${S.cur===p.id?'on':''}" onclick="UI.open('${p.id}')">
+        ${S.multi?`<input type="checkbox" class="pick" ${S.sel.has(p.id)?'checked':''} onclick="event.stopPropagation();UI.tick('${p.id}',this.checked)">`:''}
+        <div class="th" style="${p.anh[0]?`background-image:url('${esc(p.anh[0])}')`:''}">${p.anh[0]?'':'📱'}</div>
+        <div class="mid">
+          <div class="n">${esc(p.ten)}</div>
+          <div class="s">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</div>
+          <div class="dots">
+            <i class="dot ${w?'w':''}" title="tường"></i>
+            <i class="dot ${m?'m':''}" title="market"></i>
+            <i class="dot ${(S.groups.filter(g=>!g.fixed&&groupFits(g,p)).length && !d)?'g':''}" title="nhóm"></i>
+            ${p.anh.length?'':'<span class="xs" style="color:#b45309;margin-left:4px">thiếu ảnh</span>'}
           </div>
         </div>
-        <div class="foot">
-          <button class="btn xs" onclick="UI.quick('${p.id}')">⚡ Đăng nhanh</button>
-          <button class="btn xs ${p.anh.length?'':'gh'}" onclick="Img.edit('${p.id}')" ${p.anh.length?'':'style="color:#fcd34d"'}>🖼️ ${p.anh.length||'thêm ảnh'}</button>
-          <button class="btn xs gh" onclick="UI.hist('${p.id}')">Lịch sử</button>
-        </div>
-      </div>`}).join("");
-  },
-  quick(id){ S.sel.clear(); S.sel.add(id); UI.renderKho(); UI.selInfo(); UI.go("queue") },
-  hist(id){
-    const p=S.phones.find(x=>x.id===id); const h=S.log[id]||{};
-    const rows = S.groups.map(g=>{
-      const t=h[g.id];
-      return `<tr><td>${esc(g.name)}</td>
-        <td>${t?new Date(t).toLocaleString("vi-VN"):'<span class="tiny">chưa đăng</span>'}</td>
-        <td>${t?`<button class="btn xs gh" onclick="Log.unmark('${id}','${g.id}');UI.closeModal();UI.renderKho()">bỏ đánh dấu</button>`:''}</td></tr>`;
+        <div class="p">${money(p.gia)}</div>
+      </div>`;
     }).join("");
-    modal(`<h3>${esc(p.ten)}</h3><table><tr><th>Nơi đăng</th><th>Lần cuối</th><th></th></tr>${rows}</table>`);
   },
-  renderTargets(){
-    const box=$("#targetPick"); if(!box) return;
-    box.innerHTML = S.groups.map(g=>`
-      <label style="display:flex;gap:9px;align-items:center;text-transform:none;font-size:14px;font-weight:400;
-        padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;background:#0e1630">
-        <input type="checkbox" value="${g.id}" style="width:18px;height:18px;flex:none" ${g.fixed?'checked':''}>
-        <span class="grow"><b>${esc(g.name)}</b>
-          <span class="tiny"> — ${g.once?'chỉ 1 lần/máy':(Number(g.cycle)>0?`đăng lại sau ${g.cycle} ngày`:'không giới hạn')}</span></span>
-      </label>`).join("");
+  open(id){ S.cur=id; document.body.classList.add("detail"); UI.list(); UI.detail(); },
+  back(){ document.body.classList.remove("detail") },
+  multi(on){
+    S.multi = (on===undefined) ? !S.multi : on;
+    if(!S.multi) S.sel.clear();
+    $("#bMulti").textContent = S.multi?"Xong":"Chọn nhiều";
+    $("#bMulti").className = "b sm"+(S.multi?" i":"");
+    UI.runbar(); UI.list();
   },
-  renderQueue(){
-    const box=$("#qList"); if(!box) return;
-    UI.badge(); UI.selInfo();
-    if(!S.queue.length){ box.innerHTML='<div class="empty"><div>🗂️</div><p>Hàng chờ trống.</p></div>'; return }
-    box.innerHTML = S.queue.map((j,i)=>{
-      const p=S.phones.find(x=>x.id===j.phoneId)||{ten:"(máy đã bán/xóa)"};
-      const g=S.groups.find(x=>x.id===j.targetId)||{name:"?"};
-      return `<div class="item ${j.done?'done':''}">
-        <div class="row">
-          <div class="grow"><div class="t">${j.done?'✅ ':''}${esc(p.ten)} <span class="muted">→ ${esc(g.name)}</span></div></div>
-          ${j.done?'':`<button class="btn xs" onclick="S.runIdx=${S.queue.filter(x=>!x.done).findIndex(x=>x.id===j.id)};UI.go('run')">▶ Chạy</button>`}
-          <button class="btn xs gh" onclick="Queue.remove('${j.id}')" style="color:#fca5a5">✕</button>
+  tick(id,on){ on?S.sel.add(id):S.sel.delete(id); UI.runbar() },
+  runbar(){
+    const b=$("#runbar"); b.className = (S.multi&&S.sel.size)?"on":"";
+    $("#runinfo").textContent = `${S.sel.size} máy đã chọn`;
+  },
+  detail(){
+    const box=$("#detail"), p=S.phones.find(x=>x.id===S.cur);
+    if(!p){ box.innerHTML=`<div class="none"><div class="e">👈</div>Chọn một máy bên trái để đăng bán.</div>`; return }
+    const dests=destsFor(p);
+    box.innerHTML = `
+    <div class="dhd">
+      <div class="row">
+        <button class="b sm" onclick="UI.back()" style="display:none" id="bBack">←</button>
+        <div class="grow">
+          <div class="dname">${esc(p.ten)}</div>
+          <div class="dmeta">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}${p.tinhtrang?" · "+esc(p.tinhtrang):""}</div>
+          <div class="dprice">${money(p.gia)}${p.giacu?`<s>${money(p.giacu)}</s>`:""}</div>
         </div>
-      </div>`}).join("");
+      </div>
+    </div>
+    <div class="sect">
+      <div class="lbl">Ảnh — kéo vào Facebook sau khi dán chữ</div>
+      <div class="imgs">
+        ${p.anh.map(u=>`<img src="${esc(u)}" loading="lazy" onclick="window.open('${esc(u)}','_blank')">`).join("")}
+        <div class="addimg" onclick="Img.edit('${p.id}')">${p.anh.length?"sửa<br>ảnh":"+ dán<br>link ảnh"}</div>
+      </div>
+      ${p.anh.length?`<button class="b sm" style="margin-top:8px" onclick="Img.dl('${p.id}')">⬇ Tải ${p.anh.length} ảnh về máy</button>`:''}
+    </div>
+    <div class="sect">
+      <div class="row" style="margin-bottom:7px">
+        <div class="lbl grow" style="margin:0">Nội dung bài</div>
+        <select id="selTpl" onchange="UI.cap()" style="width:auto;padding:4px 8px;font-size:12.5px">
+          ${S.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
+        </select>
+        <button class="b sm" onclick="UI.cap(1)">🎲 Đổi chữ</button>
+        <button class="b sm i" onclick="UI.copyCap()">📋 Copy <kbd style="background:#fff3;border-color:#fff6;color:#fff">C</kbd></button>
+      </div>
+      <textarea class="cap" id="capBox"></textarea>
+    </div>
+    <div class="sect">
+      <div class="lbl">Bấm 1 nơi → tự copy chữ + mở Facebook + đánh dấu đã đăng</div>
+      <div class="dests">
+        ${dests.map(g=>{
+          const last=Log.at(p.id,g.id), can=Log.need(p.id,g.id);
+          const ic = g.id==="wall"?"👤":(g.id==="market"?"🏷️":"👥");
+          let st = can ? (last?("đăng lại được · "+ago(last)):"chưa đăng") :
+                   (g.once?"đã lên Market "+ago(last):"chờ "+Math.max(1,Math.ceil(g.cycle-(Date.now()-last)/DAY))+" ngày nữa");
+          return `<button class="dest ${last&&!can?'done':''} ${can?'':'wait'} ${g.id==='market'?'mkt':''}"
+            onclick="Post.go('${p.id}','${g.id}')" oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')">
+            <div class="ic">${ic}</div>
+            <div class="tt"><div class="t1">${esc(g.name)}</div><div class="t2">${st}</div></div>
+            ${last?`<span class="xs" onclick="event.stopPropagation();Post.undo('${p.id}','${g.id}')" title="bỏ đánh dấu">✕</span>`:''}
+          </button>`}).join("")}
+      </div>
+      ${dests.length<=2?'<p class="xs" style="margin-top:9px">Chưa có hội nhóm nào. Thêm ở <b>Cài đặt → Nơi đăng</b>.</p>':''}
+    </div>`;
+    if(window.innerWidth<=900) $("#bBack").style.display="inline-block";
+    UI.cap();
   },
-  renderMau(){
-    $("#grpList").innerHTML = S.groups.map(g=>`
-      <div class="item">
-        <div class="row">
-          <input class="grow" value="${esc(g.name)}" oninput="Grp.set('${g.id}','name',this.value)" placeholder="Tên nhóm" style="max-width:230px">
-          <select onchange="Grp.set('${g.id}','tpl',this.value)" style="max-width:190px">
-            ${S.tpls.map(t=>`<option value="${t.id}" ${g.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join("")}
-          </select>
-          ${g.once?'<span class="bdg mkt">1 lần/máy</span>':
-            `<span class="tiny">chu kỳ</span><input type="number" min="0" value="${g.cycle||0}" onchange="Grp.set('${g.id}','cycle',this.value)" style="width:70px"><span class="tiny">ngày</span>`}
-          ${g.fixed?'':`<button class="btn xs gh" onclick="Grp.del('${g.id}')" style="color:#fca5a5">Xóa</button>`}
-        </div>
-        <input style="margin-top:7px" value="${esc(g.url||"")}" oninput="Grp.set('${g.id}','url',this.value)" placeholder="Link nhóm, vd https://www.facebook.com/groups/123456">
-        ${g.fixed?'':`<div class="row" style="margin-top:8px">
-          <span class="tiny">Chỉ đăng máy hãng:</span>
-          ${Object.keys(FAMS).map(f=>`<label style="display:inline-flex;gap:4px;align-items:center;text-transform:none;font-size:12px;font-weight:400;margin:0">
-            <input type="checkbox" ${(g.fams||[]).includes(f)?'checked':''} onchange="Grp.fam('${g.id}','${f}',this.checked)" style="width:15px;height:15px"> ${FAMS[f]}</label>`).join("")}
-          <span class="tiny">${(g.fams||[]).length?'':'(bỏ trống = mọi hãng)'}</span>
-        </div>`}
-      </div>`).join("");
-    $("#tplList").innerHTML = S.tpls.map(t=>`
-      <div class="item">
-        <div class="row">
-          <input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:260px">
-          <button class="btn xs" onclick="Tpl.preview('${t.id}')">Xem thử</button>
-          <button class="btn xs gh" onclick="Tpl.del('${t.id}')" style="color:#fca5a5">Xóa</button>
-        </div>
-        <textarea style="margin-top:7px" oninput="Tpl.set('${t.id}','body',this.value)">${esc(t.body)}</textarea>
-      </div>`).join("");
+  cap(reroll){
+    const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
+    const tid=$("#selTpl").value;
+    const t=S.tpls.find(x=>x.id===tid);
+    $("#capBox").value = fill(t?t.body:"[ten] [gia]", p);
+    if(reroll) toast("Đã đổi câu chữ");
   },
-  renderCmtCats(){
-    const s=$("#cmtCat"); s.innerHTML = S.cmts.map((c,i)=>`<option value="${i}">${esc(c.cat)}</option>`).join("");
-    Cmt.render();
-  },
-  renderCmtPhones(){
-    const s=$("#cmtPhone");
-    s.innerHTML = '<option value="">— không gắn máy —</option>' +
-      S.phones.map(p=>`<option value="${p.id}">${esc(p.ten)} ${esc(p.dungluong)} — ${money(p.gia)}</option>`).join("");
-  },
-  renderCfg(){
-    $("#cfgEmail").value = CFG.email||""; $("#cfgPass").value = CFG.pass||"";
-    $("#cfgStore").checked = CFG.onlyStore!==false;
-    $("#cfgParts").checked = CFG.noParts!==false;
-    $("#cfgBh").value = CFG.baohanh||"3 tháng";
-  },
-  closeModal(){ $("#modal").classList.remove("show") },
-  reload(){ watchInventory(); toast("Đang đồng bộ lại…") },
-  reloadDone(){}
+  async copyCap(){ toast(await copy($("#capBox").value)?"✅ Đã copy nội dung":"Không copy được") }
 };
 
-/* =====================================================================
-   11. CÀI ĐẶT
-   ===================================================================== */
+/* ===================== ĐĂNG 1 CHẠM ===================== */
+const Post = {
+  async go(pid,gid){
+    const p=S.phones.find(x=>x.id===pid), g=S.groups.find(x=>x.id===gid);
+    if(!p||!g) return;
+    if(g.once && Log.at(pid,gid)){ if(!confirm("Máy này đã lên Marketplace rồi. Vẫn mở?")) return }
+    const cap = (S.cur===pid && $("#capBox")) ? $("#capBox").value : fill(tplFor(gid),p);
+    await copy(cap);
+    window.open(g.url||"https://www.facebook.com/","_blank","noopener");
+    Log.mark(pid,gid);
+    UI.list(); UI.detail();
+    toast("Đã copy + mở "+g.name+" · đã đánh dấu");
+  },
+  undo(pid,gid){ Log.un(pid,gid); UI.list(); UI.detail(); toast("Đã bỏ đánh dấu") }
+};
+
+/* ===================== ẢNH ===================== */
+const Img = {
+  edit(id){
+    const p=S.phones.find(x=>x.id===id); if(!p) return;
+    ov(`<div style="padding:16px">
+      <h3>Ảnh — ${esc(p.ten)}</h3>
+      <p class="xs" style="margin:6px 0 10px">Kho A.I Store chưa có ô ảnh nên dán link ở đây <b>một lần</b>, mỗi dòng 1 link. App nhớ mãi, đồng bộ lại không mất.</p>
+      <textarea id="imgTa" style="min-height:140px;font-size:12.5px">${esc((S.imgs[id]||[]).join("\n"))}</textarea>
+      <div class="row" style="margin-top:11px">
+        <button class="b p" onclick="Img.save('${id}')">Lưu</button>
+        <button class="b" onclick="ovClose()">Hủy</button>
+        <span class="xs">Up ảnh lên postimages.org rồi copy direct link.</span>
+      </div></div>`);
+  },
+  save(id){
+    const a=$("#imgTa").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    a.length ? S.imgs[id]=a : delete S.imgs[id];
+    persist(["imgs"]);
+    const p=S.phones.find(x=>x.id===id); if(p) p.anh=a;
+    ovClose(); UI.list(); UI.detail(); toast(a.length?`Đã lưu ${a.length} ảnh`:"Đã xóa ảnh");
+  },
+  async dl(id){
+    const p=S.phones.find(x=>x.id===id); if(!p) return;
+    let n=0;
+    for(const [i,u] of p.anh.entries()){
+      try{ const r=await fetch(u); const b=await r.blob(); const a=document.createElement("a");
+           a.href=URL.createObjectURL(b); a.download=p.ten.replace(/[^\w]+/g,"_")+"_"+(i+1)+".jpg"; a.click();
+           setTimeout(()=>URL.revokeObjectURL(a.href),4000); n++;
+      }catch(e){ window.open(u,"_blank") }
+      await new Promise(r=>setTimeout(r,200));
+    }
+    toast(n?`Đã tải ${n} ảnh`:"Mở ảnh ở tab mới");
+  }
+};
+
+/* ===================== CHẠY HÀNG LOẠT ===================== */
+const Bulk = {
+  start(){
+    S.queue=[];
+    S.sel.forEach(pid=>{
+      const p=S.phones.find(x=>x.id===pid); if(!p) return;
+      destsFor(p).forEach(g=>{ if(Log.need(pid,g.id)) S.queue.push({pid,gid:g.id,cap:fill(tplFor(g.id),p)}) });
+    });
+    if(!S.queue.length) return toast("Không có việc nào — các máy đã đăng đủ");
+    S.qi=0; Bulk.render();
+  },
+  render(){
+    const j=S.queue[S.qi];
+    if(!j){ ovClose(); UI.multi(false); UI.list(); UI.detail(); return toast("🎉 Xong hết") }
+    const p=S.phones.find(x=>x.id===j.pid), g=S.groups.find(x=>x.id===j.gid);
+    ov(`<div class="pg"><i style="width:${Math.round(S.qi/S.queue.length*100)}%"></i></div>
+      <div style="padding:16px">
+        <div class="row"><span class="xs grow">VIỆC ${S.qi+1}/${S.queue.length}</span>
+          <button class="b sm" onclick="Bulk.skip()">Bỏ qua</button>
+          <button class="b sm" onclick="Bulk.stop()">Dừng</button></div>
+        <div class="dname" style="margin-top:7px">${esc(p.ten)}</div>
+        <div class="dmeta">→ <b>${esc(g.name)}</b></div>
+        ${p.anh.length?`<div class="imgs" style="margin-top:10px">${p.anh.map(u=>`<img src="${esc(u)}">`).join("")}</div>`:
+          '<p class="xs" style="color:#b45309;margin-top:8px">⚠ Máy này chưa có ảnh</p>'}
+        <textarea class="cap" id="bCap" style="margin-top:10px">${esc(j.cap)}</textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="b i grow" onclick="Bulk.copyOpen()">📋 Copy + mở ${esc(g.name)}</button>
+          ${p.anh.length?`<button class="b" onclick="Img.dl('${p.pid||p.id}')">⬇ Ảnh</button>`:''}
+        </div>
+        <button class="b ok wide" style="margin-top:8px" onclick="Bulk.done()">✅ Đã đăng — việc tiếp <kbd>Enter</kbd></button>
+      </div>`);
+  },
+  async copyOpen(){
+    const j=S.queue[S.qi]; const g=S.groups.find(x=>x.id===j.gid);
+    j.cap=$("#bCap").value; await copy(j.cap);
+    window.open(g.url||"https://www.facebook.com/","_blank","noopener"); toast("Đã copy + mở tab");
+  },
+  done(){ const j=S.queue[S.qi]; Log.mark(j.pid,j.gid); S.qi++; Bulk.render() },
+  skip(){ S.qi++; Bulk.render() },
+  stop(){ ovClose(); UI.list(); UI.detail() }
+};
+
+/* ===================== NHÓM / MẪU ===================== */
+const Grp = {
+  add(){ S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[]}); persist(["groups"]); UI.grps() },
+  del(id){ if(!confirm("Xóa nơi đăng này?"))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
+  set(id,k,v){ const g=S.groups.find(x=>x.id===id); if(!g)return; g[k]=(k==="cycle")?Number(v):v; persist(["groups"]); UI.detail() },
+  fam(id,f,on){ const g=S.groups.find(x=>x.id===id); if(!g)return;
+    g.fams=g.fams||[]; g.fams= on?[...new Set([...g.fams,f])]:g.fams.filter(x=>x!==f);
+    persist(["groups"]); UI.grps(); UI.detail() }
+};
+const Tpl = {
+  add(){ S.tpls.push({id:uid(),name:"Mẫu mới",body:"[ten] [dungluong] [mau]\nPin [pin]% · [tinhtrang]\nGiá [gia]"}); persist(["tpls"]); UI.tpls() },
+  del(id){ if(!confirm("Xóa mẫu này?"))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.tpls() },
+  set(id,k,v){ const t=S.tpls.find(x=>x.id===id); if(t){ t[k]=v; persist(["tpls"]) } }
+};
+UI.grps=()=>{ $("#grps").innerHTML = S.groups.map(g=>`
+  <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
+    <div class="row">
+      <input class="grow" value="${esc(g.name)}" oninput="Grp.set('${g.id}','name',this.value)" style="max-width:200px">
+      <select onchange="Grp.set('${g.id}','tpl',this.value)" style="width:auto">
+        ${S.tpls.map(t=>`<option value="${t.id}" ${g.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join("")}
+      </select>
+      ${g.once?'<span class="chip" style="background:var(--mkt-bg);color:var(--mkt);border-color:#e9d5ff">1 lần/máy</span>':
+        `<span class="xs">mỗi</span><input type="number" min="0" value="${g.cycle||0}" onchange="Grp.set('${g.id}','cycle',this.value)" style="width:62px"><span class="xs">ngày</span>`}
+      ${g.fixed?'':`<button class="b sm dang" onclick="Grp.del('${g.id}')">Xóa</button>`}
+    </div>
+    ${g.fixed?'':`<input style="margin-top:7px" value="${esc(g.url||"")}" oninput="Grp.set('${g.id}','url',this.value)" placeholder="https://www.facebook.com/groups/...">
+    <div class="row" style="margin-top:7px;gap:4px">${Object.keys(FAMS).map(f=>
+      `<label class="xs" style="display:inline-flex;gap:3px;align-items:center;border:1px solid ${(g.fams||[]).includes(f)?'var(--ind)':'var(--line)'};border-radius:6px;padding:2px 6px;cursor:pointer;${(g.fams||[]).includes(f)?'background:var(--ind-bg);color:var(--ind);font-weight:600':''}">
+       <input type="checkbox" ${(g.fams||[]).includes(f)?'checked':''} onchange="Grp.fam('${g.id}','${f}',this.checked)" style="width:13px;height:13px">${FAMS[f]}</label>`).join("")}
+      ${(g.fams||[]).length?'':'<span class="xs">= mọi hãng</span>'}</div>`}
+  </div>`).join("") };
+UI.tpls=()=>{ $("#tpls").innerHTML = S.tpls.map(t=>`
+  <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
+    <div class="row"><input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:220px">
+      <button class="b sm dang" onclick="Tpl.del('${t.id}')">Xóa</button></div>
+    <textarea style="margin-top:7px;min-height:110px;font-size:12.5px;font-family:ui-monospace,monospace"
+      oninput="Tpl.set('${t.id}','body',this.value)">${esc(t.body)}</textarea>
+  </div>`).join("") };
+
+/* ===================== COMMENT ===================== */
+let cmtI=0;
+const Cmt = {
+  cat(){ return S.cmts[cmtI] },
+  pick(i){ cmtI=i; UI.cmtCats(); Cmt.render() },
+  addCat(){ const n=prompt("Tên nhóm câu:"); if(!n)return; S.cmts.push({cat:n,items:[]}); persist(["cmts"]); cmtI=S.cmts.length-1; UI.cmtCats(); Cmt.render() },
+  delCat(){ if(!confirm("Xóa nhóm câu này?"))return; S.cmts.splice(cmtI,1); cmtI=0; persist(["cmts"]); UI.cmtCats(); Cmt.render() },
+  add(){ const c=Cmt.cat(); if(!c)return toast("Tạo nhóm câu trước"); c.items.push(""); persist(["cmts"]); Cmt.render() },
+  set(i,v){ const c=Cmt.cat(); if(c){ c.items[i]=v; persist(["cmts"]) } },
+  del(i){ const c=Cmt.cat(); if(c){ c.items.splice(i,1); persist(["cmts"]); Cmt.render() } },
+  async use(i){
+    const c=Cmt.cat(); const p=S.phones.find(x=>x.id===$("#cmtPhone").value)
+      || {ten:"",dungluong:"",mau:"",pin:"",gia:"",giacu:"",tinhtrang:"",baohanh:"",imei:"",ghichu:""};
+    toast(await copy(fill(c.items[i],p))?"✅ Đã copy, dán vào ô comment":"Không copy được");
+  },
+  render(){
+    const c=Cmt.cat(), box=$("#cmtlist");
+    if(!c){ box.innerHTML='<div class="none"><div class="e">💬</div>Chưa có nhóm câu.</div>'; return }
+    const p=S.phones.find(x=>x.id===$("#cmtPhone").value);
+    box.innerHTML = c.items.map((t,i)=>`
+      <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
+        <textarea style="min-height:56px;font-size:13px" oninput="Cmt.set(${i},this.value)">${esc(t)}</textarea>
+        ${p?`<div class="xs" style="margin:6px 0 8px;color:var(--t2)">→ ${esc(fill(t,p))}</div>`:''}
+        <div class="row"><button class="b sm i" onclick="Cmt.use(${i})">📋 Copy</button>
+          <div class="grow"></div><button class="b sm dang" onclick="Cmt.del(${i})">Xóa</button></div>
+      </div>`).join("");
+  }
+};
+UI.cmtCats=()=>{ $("#cmtcats").innerHTML = S.cmts.map((c,i)=>
+  `<div class="prow ${i===cmtI?'on':''}" onclick="Cmt.pick(${i})"><div class="mid"><div class="n">${esc(c.cat)}</div>
+   <div class="s">${c.items.length} câu</div></div></div>`).join("")
+   + `<div style="padding:10px"><button class="b sm dang wide" onclick="Cmt.delCat()">Xóa nhóm câu đang chọn</button></div>` };
+UI.cmtPhones=()=>{ const s=$("#cmtPhone"); if(!s)return; const v=s.value;
+  s.innerHTML='<option value="">— không gắn máy —</option>'+S.phones.map(p=>
+    `<option value="${p.id}">${esc(p.ten)} ${esc(p.dungluong)} — ${money(p.gia)}</option>`).join(""); s.value=v };
+
+/* ===================== CÀI ĐẶT ===================== */
 const Cfg = {
   async save(){
-    CFG.email = $("#cfgEmail").value.trim();
-    CFG.pass  = $("#cfgPass").value;
-    CFG.onlyStore = $("#cfgStore").checked;
-    CFG.noParts   = $("#cfgParts").checked;
-    CFG.baohanh   = $("#cfgBh").value.trim() || "3 tháng";
-    LS.set("cfg", CFG);
-    S.demo=false;
-    await boot(true);
+    CFG.email=$("#cEmail").value.trim(); CFG.pass=$("#cPass").value;
+    CFG.onlyStore=$("#cStore").checked; CFG.noParts=$("#cParts").checked;
+    CFG.baohanh=$("#cBh").value.trim()||"3 tháng";
+    LS.set("cfg",CFG); S.demo=false; await boot(true);
   },
+  async demo(){ S.demo=true; watch(); UI.go("sell"); toast("Đang dùng 4 máy demo") },
   async peek(){
-    if(!fbOk) return toast("Chưa kết nối Firebase","bad");
-    try{
-      const snap = await getDocs(collection(db, CFG.coll));
-      if(!snap.docs.length) return toast("Collection rỗng hoặc sai tên","bad");
-      const d = snap.docs[0];
-      $("#peekOut").style.display="block";
-      $("#peekOut").textContent = "doc id: "+d.id+"\n\n"+JSON.stringify(d.data(),null,2);
-      toast("Đây là 1 bản ghi thật — map field theo tên này","ok");
-    }catch(e){ toast("Lỗi: "+e.message,"bad") }
+    if(!fbOk) return toast("Chưa kết nối");
+    try{ const s=await getDocs(collection(db,CFG.coll));
+      if(!s.docs.length) return toast("Collection rỗng");
+      $("#peek").style.display="block";
+      $("#peek").textContent="doc id: "+s.docs[0].id+"\n\n"+JSON.stringify(s.docs[0].data(),null,2);
+    }catch(e){ toast("Lỗi: "+e.message) }
   },
-  async demo(){ S.demo=true; if(unsub){try{unsub()}catch(e){}unsub=null} watchInventory(); UI.renderKho(); UI.go("kho"); toast("Đang dùng 4 máy demo","ok") },
-  export(){
-    const blob=new Blob([JSON.stringify({cfg:CFG,groups:S.groups,tpls:S.tpls,cmts:S.cmts,log:S.log,imgs:S.imgs},null,2)],{type:"application/json"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download="dangban-fb-backup.json"; a.click();
-  },
-  import(inp){
-    const f=inp.files[0]; if(!f) return;
-    const r=new FileReader();
-    r.onload=()=>{ try{
-      const d=JSON.parse(r.result);
+  exp(){ const b=new Blob([JSON.stringify({cfg:CFG,groups:S.groups,tpls:S.tpls,cmts:S.cmts,log:S.log,imgs:S.imgs},null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="dangban-backup.json"; a.click() },
+  imp(inp){ const f=inp.files[0]; if(!f)return; const r=new FileReader();
+    r.onload=()=>{ try{ const d=JSON.parse(r.result);
       ["groups","tpls","cmts","log","imgs"].forEach(k=>{ if(d[k]) S[k]=d[k] });
-      if(d.cfg){ CFG=Object.assign(CFG,d.cfg); LS.set("cfg",CFG) }
-      persist(); location.reload();
-    }catch(e){ toast("File không hợp lệ","bad") } };
-    r.readAsText(f);
-  },
-  resetLog(){ if(!confirm("Xóa toàn bộ lịch sử đăng? Mọi máy sẽ về trạng thái chưa đăng."))return;
-    S.log={}; persist(["log"]); UI.renderKho(); toast("Đã xóa lịch sử","ok") }
+      if(d.cfg){ CFG=Object.assign(CFG,d.cfg); CFG.firebase=DEFAULTS.firebase; LS.set("cfg",CFG) }
+      persist(); location.reload(); }catch(e){ toast("File không hợp lệ") } };
+    r.readAsText(f) },
+  resetLog(){ if(!confirm("Xóa toàn bộ lịch sử đăng?"))return; S.log={}; persist(["log"]); UI.list(); UI.detail(); toast("Đã xóa") }
 };
+UI.cfg=()=>{ $("#cEmail").value=CFG.email||""; $("#cPass").value=CFG.pass||"";
+  $("#cStore").checked=CFG.onlyStore!==false; $("#cParts").checked=CFG.noParts!==false;
+  $("#cBh").value=CFG.baohanh||"3 tháng" };
 
-/* =====================================================================
-   12. KHỞI ĐỘNG
-   ===================================================================== */
-async function boot(reconnect){
-  const pill=$("#pConn");
-  fbOk=false; db=null;
-  if(CFG.firebase && CFG.firebase.projectId){
-    try{
-      await loadFirebase();
-      const app = FB.initializeApp(CFG.firebase, "dangban_"+Date.now());
-      db = FB.getFirestore(app);
-      if(CFG.email && CFG.pass){
-        pill.className="pill"; pill.textContent="🔑 đang đăng nhập…";
-        try{ await FB.signIn(FB.getAuth(app), CFG.email, CFG.pass) }
-        catch(e){ pill.className="pill off"; pill.textContent="🔴 sai tài khoản";
-                  toast("Đăng nhập A.I Store thất bại: "+(e.code||e.message),"bad"); }
-      }
-      fbOk = true;
-      pill.className="pill on"; pill.textContent="🟢 đang đồng bộ…";
-    }catch(e){
-      pill.className="pill off"; pill.textContent="🔴 lỗi Firebase";
-      toast("Firebase: "+e.message,"bad");
+/* ===================== KHỞI ĐỘNG ===================== */
+async function boot(re){
+  const c=$("#conn"); fbOk=false; db=null;
+  try{
+    await loadFirebase();
+    const app=FB.initializeApp(CFG.firebase,"db_"+Date.now());
+    db=FB.getFirestore(app);
+    if(CFG.email&&CFG.pass){
+      c.className="chip"; c.textContent="đang đăng nhập…";
+      try{ await FB.signIn(FB.getAuth(app),CFG.email,CFG.pass) }
+      catch(e){ c.className="chip r"; c.textContent="sai tài khoản"; toast("Đăng nhập: "+(e.code||e.message)) }
     }
-  }else{
-    pill.className="pill off"; pill.textContent="⚠️ chưa nối kho";
-  }
+    fbOk=true;
+  }catch(e){ c.className="chip r"; c.textContent="không tải được Firebase" }
   if(fbOk) await pullCloud();
-  try{ watchInventory() }
-  catch(e){ toast("Không đọc được collection '"+CFG.coll+"': "+e.message,"bad"); }
-  UI.renderKho(); UI.renderTargets(); UI.renderQueue(); UI.renderCmtCats(); UI.renderCmtPhones();
-  UI.renderMau(); UI.renderCfg(); UI.badge();
-  if(reconnect) toast(fbOk?`Đã nối — ${S.phones.length} máy còn hàng`:"Đã lưu cài đặt", fbOk?"ok":"");
-  if(!fbOk && !S.demo && !S.phones.length) UI.go("cfg");
+  watch();
+  UI.grps(); UI.tpls(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar();
+  if(re) toast("Đã lưu");
+  if(!CFG.email && !S.demo) UI.go("cfg");
 }
-
-/* nav + phím tắt */
-$$("nav button").forEach(b=> b.onclick=()=>UI.go(b.dataset.v));
-$("#modal").onclick = e=>{ if(e.target.id==="modal") UI.closeModal() };
-document.addEventListener("keydown", e=>{
-  if(!$("#v-run").classList.contains("active")) return;
-  const t=e.target.tagName;
-  if(t==="INPUT"||t==="TEXTAREA"||e.target.isContentEditable) return;
-  if(e.key==="1"){e.preventDefault();Run.doCopy()}
-  if(e.key==="2"){e.preventDefault();Run.images()}
-  if(e.key==="3"){e.preventDefault();Run.open()}
-  if(e.key==="Enter"){e.preventDefault();Run.posted()}
+$$(".tabs button").forEach(b=>b.onclick=()=>UI.go(b.dataset.v));
+$("#ov").onclick=e=>{ if(e.target.id==="ov") ovClose() };
+document.addEventListener("keydown",e=>{
+  const t=e.target.tagName; if(t==="INPUT"||t==="TEXTAREA") return;
+  if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
+  if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-
-/* phơi ra global cho onclick inline */
-Object.assign(window,{UI,Queue,Run,Grp,Tpl,Cmt,Cfg,Log,Img,S});
-
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Cmt,Cfg,Log,S,ovClose});
 boot();
 
-/* PWA: service worker tối giản để cài được như app */
+const mf={name:"Đăng Bán",short_name:"ĐăngBán",start_url:".",display:"standalone",background_color:"#f1f5f9",theme_color:"#ffffff",
+  icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#fff"/><text x="96" y="132" font-size="110" text-anchor="middle">🛒</text></svg>'),sizes:"192x192",type:"image/svg+xml"}]};
+const l=document.createElement("link"); l.rel="manifest";
+l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}));
+document.head.appendChild(l);
 if("serviceWorker" in navigator){
-  const sw = `self.addEventListener("install",e=>self.skipWaiting());
-self.addEventListener("activate",e=>self.clients.claim());
-self.addEventListener("fetch",e=>{});`;
-  const url = URL.createObjectURL(new Blob([sw],{type:"text/javascript"}));
-  navigator.serviceWorker.register(url).catch(()=>{});
+  const u=URL.createObjectURL(new Blob([`self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>self.clients.claim());self.addEventListener("fetch",e=>{});`],{type:"text/javascript"}));
+  navigator.serviceWorker.register(u).catch(()=>{});
 }
-const manifest = {name:"Đăng Bán FB",short_name:"ĐăngBán",start_url:".",display:"standalone",
-  background_color:"#0b1020",theme_color:"#0b1020",
-  icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0b1020"/><text x="96" y="130" font-size="110" text-anchor="middle">📣</text></svg>'),sizes:"192x192",type:"image/svg+xml"}]};
-const ml=document.createElement("link"); ml.rel="manifest";
-ml.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"}));
-document.head.appendChild(ml);
 </script>
 </body>
 </html>
