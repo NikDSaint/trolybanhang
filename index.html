@@ -4103,18 +4103,39 @@
             const nProd = Math.min(ordered.length, productsPerDay(), q.left);
             const chosen = ordered.slice(0, nProd);
 
-            // Chia đều lượt, phần dư rơi vào những máy đầu danh sách
-            const basePer = Math.floor(q.left / nProd);
-            const extra = q.left % nProd;
-
             const used = {};
             const groups = [];
             let items = [];
 
+            // Tường và Marketplace luôn giữ chỗ trước, kẻo mấy trăm hội nhóm chen mất
+            const special = appState.channels.filter(function(c) {
+                if (c.type !== 'profile' && c.type !== 'marketplace') return false;
+                if (channelIsParked(c)) return false;
+                return channelCooldownLeft(c) === 0;
+            });
+            let budget = q.left;
+            const headliner = chosen[0];
+            const headFam = headliner ? productFamily(headliner) : null;
+            const reserved = special.filter(function(c) {
+                if (budget <= 0) return false;
+                if (headFam && !(channelIsUniversal(c) || c.brands.indexOf(headFam) !== -1)) return false;
+                used[c.id] = true; budget--; return true;
+            });
+            if (reserved.length && headliner) {
+                groups.push({ prod: headliner, channels: reserved, pinned: true });
+                items = items.concat(buildItemsFor(headliner, reserved, items.length));
+            }
+
+            // Phần hạn mức còn lại chia cho hội nhóm
+            const perBase = Math.floor(budget / nProd);
+            const perExtra = budget % nProd;
+
             chosen.forEach(function(prod, i) {
-                const want = basePer + (i < extra ? 1 : 0);
+                const want = perBase + (i < perExtra ? 1 : 0);
                 if (want <= 0) return;
-                const picked = planTodayTargets(prod.id, want, used);
+                const picked = planTodayTargets(prod.id, want, used).filter(function(c) {
+                    return c.type !== 'profile' && c.type !== 'marketplace';
+                });
                 picked.forEach(function(c) { used[c.id] = true; });
                 if (picked.length === 0) return;
                 groups.push({ prod: prod, channels: picked });
@@ -4230,6 +4251,11 @@
 
             box.innerHTML = todayPlan.groups.map(function(g) {
                 const chips = g.channels.map(function(c) {
+                    if (c.type === 'profile' || c.type === 'marketplace') {
+                        const ic = c.type === 'profile' ? 'fa-user' : 'fa-store';
+                        return '<span class="text-[11px] px-2 py-0.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold">'
+                            + '<i class="fa-solid ' + ic + ' mr-1"></i>' + escapeHTML(c.name) + '</span>';
+                    }
                     const grade = channelGrade(c);
                     return '<span class="text-[11px] px-2 py-0.5 rounded-full border ' + grade.cls + '">' + escapeHTML(c.name) + '</span>';
                 }).join(' ');
@@ -4237,7 +4263,7 @@
                 return '<div class="border-b border-slate-100 last:border-0 px-5 py-4">'
                     + '<div class="flex items-center justify-between gap-3 mb-2">'
                         + '<div class="font-bold text-sm text-slate-900 truncate">' + escapeHTML(g.prod.name) + '</div>'
-                        + '<div class="text-xs font-bold text-blue-600 whitespace-nowrap">' + g.channels.length + ' nhóm</div>'
+                        + '<div class="text-xs font-bold text-blue-600 whitespace-nowrap">' + (g.pinned ? 'Tường &amp; Marketplace' : (g.channels.length + ' nhóm')) + '</div>'
                     + '</div>'
                     + '<div class="flex flex-wrap gap-1.5 mb-2">' + chips + '</div>'
                     + '<details class="text-xs text-slate-600"><summary class="cursor-pointer text-blue-600 font-medium">Xem bài mẫu</summary>'
