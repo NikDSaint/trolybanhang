@@ -142,7 +142,7 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
 #runbar .b{background:#fff;border-color:#fff;color:var(--ink)}
 .ov{position:fixed;inset:0;background:#0f172ad9;z-index:100;display:none;overflow:auto;padding:16px}
 .ov.on{display:block}
-.ovbox{background:var(--card);border-radius:16px;max-width:680px;margin:3vh auto;overflow:hidden}
+.ovbox{background:var(--card);border-radius:16px;max-width:820px;margin:3vh auto;overflow:hidden}
 .pg{height:4px;background:var(--line)}
 .pg i{display:block;height:100%;background:var(--ind)}
 
@@ -248,7 +248,7 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
     </div>
     <div>
       <div class="card2">
-        <div class="row"><h3 class="grow">Nơi đăng</h3><button class="b sm i" onclick="Grp.add()">+ Nhóm</button></div>
+        <div class="row"><h3 class="grow">Nơi đăng</h3><button class="b sm" onclick="Imp.open()">⬇ Nhập từ Facebook</button><button class="b sm i" onclick="Grp.add()">+ Nhóm</button></div>
         <p class="xs" style="margin:5px 0 11px">Chu kỳ = bao nhiêu ngày mới được đăng lại cùng 1 máy. Tick hãng để nhóm chỉ nhận máy hãng đó.</p>
         <div id="grps"></div>
       </div>
@@ -894,6 +894,144 @@ UI.tpls=()=>{ $("#tpls").innerHTML = S.tpls.map(t=>`
       oninput="Tpl.set('${t.id}','body',this.value)">${esc(t.body)}</textarea>
   </div>`).join("") };
 
+
+/* ===================== NHẬP & PHÂN LOẠI HỘI NHÓM ===================== */
+const KW = {
+  cho:  ["mua ban","muaban","mua va ban","thanh ly","thanhly","cho tot","chotot","rao vat","raovat","cho",
+         "giao luu","trao doi","sang nhuong","buon ban","market","hoi mua","clb mua","order","sale"],
+  may:  ["dien thoai","dienthoai","mobile","smartphone","cong nghe","phu kien","apple","android","dien tu",
+         "iphone","ipad","samsung","galaxy","xiaomi","redmi","poco","oppo","realme","reno","vivo","iqoo",
+         "huawei","honor","nokia","oneplus","may cu gia re"],
+  nhe:  ["do cu","hang cu","do dien tu","do gia dung","cho dem","cho online"],
+  xau:  ["tam su","dong huong","viec lam","tuyen dung","nha dat","bat dong san","bds","cho thue","phong tro",
+         "o to","oto","xe may","xe hoi","xe dap","my pham","thoi trang","quan ao","giay dep","an uong","am thuc",
+         "review phim","phim","hoc tieng","tieng anh","hoc sinh","sinh vien","gia su","chung khoan","crypto",
+         "forex","bitcoin","game","lien quan","lmht","thu cung","cho meo","me va be","phu huynh","tre em",
+         "tu thien","confession","meme","anh che","xo so","ca do","keo bong","bong da","vay tien","tin dung",
+         "bao hiem","noi that","cay canh","nhac","karaoke","du lich","phuot","tho xay","xay dung","nong san"]
+};
+const noAcc = s => String(s||"").toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
+/* so khớp theo TỪ, không theo chuỗi con — để "chợ tốt" không dính "ô tô" */
+const hasWord = (s,kw) => new RegExp("(^| )"+kw.replace(/ /g,"\\s+")+"( |$)").test(s);
+function classify(name){
+  const s = noAcc(name);
+  const hitCho = KW.cho.some(k=>hasWord(s,noAcc(k)));
+  const hitMay = KW.may.some(k=>hasWord(s,noAcc(k)));
+  const hitNhe = KW.nhe.some(k=>hasWord(s,noAcc(k)));
+  const bad    = KW.xau.filter(k=>hasWord(s,noAcc(k)));
+  const fams   = Object.keys(BRANDS).filter(f=>BRANDS[f].test(name));
+  let score=0; const why=[];
+  if(hitCho){ score+=2; why.push("chợ/mua bán") }
+  if(hitMay){ score+=2; why.push("điện thoại/công nghệ") }
+  else if(hitNhe){ score+=1; why.push("đồ cũ nói chung") }
+  if(fams.length){ score+=1; why.push(fams.map(f=>FAMS[f]).join(", ")) }
+  if(bad.length){ score-=4; why.push("không phải nhóm bán máy: "+bad.slice(0,2).join(", ")) }
+  return { score, fams, why: why.join(" · ")||"không rõ nội dung nhóm",
+           bucket: score>=4 ? "yes" : (score>=2 ? "maybe" : "no") };
+}
+const gid = u => (String(u).match(/groups\/([^/?#]+)/)||[])[1] || "";
+
+const Imp = {
+  found: [],
+  open(){
+    const bm = Imp.bookmarklet();
+    ov(`<div style="padding:16px;max-height:86vh;overflow:auto">
+      <h3>Nhập hội nhóm từ Facebook</h3>
+      <p class="xs" style="margin:6px 0 12px">Facebook đã đóng API nhóm từ 2024, nên phải lấy danh sách ngay trong trình duyệt bạn đang đăng nhập. Làm 1 lần, sau này chạy lại để cập nhật nhóm mới.</p>
+
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px">
+        <div style="font-weight:700;margin-bottom:6px">Bước 1 — tạo nút quét (chỉ làm 1 lần)</div>
+        <p class="xs" style="margin:0 0 8px">Hiện thanh bookmark bằng <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>. Chuột phải thanh đó → Thêm trang → <b>Tên</b>: Quét nhóm FB, <b>URL</b>: dán đoạn dưới.</p>
+        <textarea id="bmCode" readonly style="min-height:68px;font-size:10.5px;font-family:ui-monospace,monospace">${esc(bm)}</textarea>
+        <button class="b sm i" style="margin-top:7px" onclick="Imp.copyBm()">📋 Sao chép đoạn mã</button>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px">
+        <div style="font-weight:700;margin-bottom:6px">Bước 2 — quét</div>
+        <p class="xs" style="margin:0 0 8px">Mở <a href="https://www.facebook.com/groups/joins/" target="_blank">facebook.com/groups/joins</a> (Nhóm của bạn) → bấm nút <b>Quét nhóm FB</b> trên thanh bookmark → đợi nó cuộn hết trang → hiện thông báo đã copy.</p>
+        <button class="b sm" onclick="window.open('https://www.facebook.com/groups/joins/','_blank')">↗ Mở trang Nhóm của bạn</button>
+      </div>
+
+      <div style="font-weight:700;margin-bottom:6px">Bước 3 — dán vào đây</div>
+      <textarea id="impTa" style="min-height:90px;font-size:12px" placeholder="Ctrl+V — hoặc dán thủ công mỗi dòng 1 link nhóm"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="b p" onclick="Imp.scan()">Phân tích &amp; phân loại</button>
+        <button class="b" onclick="ovClose()">Đóng</button>
+      </div>
+      <div id="impOut" style="margin-top:14px"></div>
+    </div>`);
+  },
+  bookmarklet(){
+    return "javascript:(async()=>{const s=new Set(),o=[];const g=()=>document.querySelectorAll('a[href*=\"/groups/\"]').forEach(a=>{const m=(a.href||'').match(/groups\\/([^\\/?#]+)/);if(!m)return;const i=m[1];if(['feed','joins','discover','create','search'].includes(i))return;const n=((a.innerText||'').trim().split('\\n')[0]||'').trim();if(!n||n.length<2||s.has(i))return;s.add(i);o.push({id:i,name:n,url:'https://www.facebook.com/groups/'+i})});let p=0;for(let k=0;k<60;k++){g();window.scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,650));if(document.body.scrollHeight===p&&k>4)break;p=document.body.scrollHeight}g();await navigator.clipboard.writeText(JSON.stringify(o));alert('Da copy '+o.length+' nhom. Sang app bam Ctrl+V vao o Buoc 3.')})()";
+  },
+  async copyBm(){ toast(await copy(Imp.bookmarklet())?"✅ Đã copy — dán vào ô URL của bookmark":"Không copy được") },
+  scan(){
+    const raw=$("#impTa").value.trim();
+    if(!raw) return toast("Chưa dán gì");
+    let list=[];
+    try{
+      const j=JSON.parse(raw);
+      if(Array.isArray(j)) list=j.map(x=>({id:x.id||gid(x.url),name:x.name||x.id,url:x.url}));
+    }catch(e){
+      list = raw.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+        const u=(l.match(/https?:\/\/\S+/)||[])[0]||"";
+        const n=l.replace(u,"").replace(/[—\-|:\t]+$/,"").replace(/^[—\-|:\t]+/,"").trim();
+        const id=gid(u)||gid(l);
+        return {id, name:n||id, url:u||(id?"https://www.facebook.com/groups/"+id:"")};
+      }).filter(x=>x.id);
+    }
+    const have=new Set(S.groups.map(g=>gid(g.url)).filter(Boolean));
+    const seen=new Set();
+    list=list.filter(x=>x.id && !seen.has(x.id) && seen.add(x.id));
+    const fresh = list.filter(x=>!have.has(x.id));
+    if(!list.length) return toast("Không đọc được nhóm nào từ đoạn vừa dán");
+    Imp.found = fresh.map(x=>({...x, ...classify(x.name), on:false}));
+    Imp.found.forEach(x=>x.on = x.bucket==="yes");
+    Imp.render(list.length - fresh.length);
+  },
+  render(dup){
+    const B={yes:["Nên thêm","#dcfce7","#15803d"],maybe:["Cân nhắc","#fef3c7","#b45309"],no:["Nên bỏ qua","#fee2e2","#b91c1c"]};
+    const sec = b => {
+      const rows=Imp.found.filter(x=>x.bucket===b);
+      if(!rows.length) return "";
+      return `<div style="margin-bottom:12px">
+        <div class="row" style="margin-bottom:6px">
+          <span class="chip" style="background:${B[b][1]};color:${B[b][2]};border:none">${B[b][0]} · ${rows.length}</span>
+          <button class="b xs" onclick="Imp.all('${b}',true)" style="padding:3px 8px;font-size:11.5px">chọn hết</button>
+          <button class="b xs" onclick="Imp.all('${b}',false)" style="padding:3px 8px;font-size:11.5px">bỏ hết</button>
+        </div>
+        ${rows.map(x=>`<div class="row" style="border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:5px;align-items:flex-start">
+          <input type="checkbox" ${x.on?'checked':''} onchange="Imp.tick('${x.id}',this.checked)" style="width:17px;height:17px;margin-top:2px">
+          <div class="grow">
+            <div style="font-weight:600;font-size:13px">${esc(x.name)}</div>
+            <div class="xs">${esc(x.why)}</div>
+            <div class="row" style="gap:3px;margin-top:4px">${Object.keys(FAMS).map(f=>
+              `<span onclick="Imp.fam('${x.id}','${f}')" style="cursor:pointer;font-size:11px;border:1px solid ${x.fams.includes(f)?'var(--ind)':'var(--line)'};border-radius:5px;padding:1px 6px;${x.fams.includes(f)?'background:var(--ind-bg);color:var(--ind);font-weight:600':'color:var(--t3)'}">${FAMS[f]}</span>`).join("")}
+              ${x.fams.length?'':'<span class="xs">= nhận mọi hãng</span>'}</div>
+          </div></div>`).join("")}</div>`;
+    };
+    $("#impOut").innerHTML = `
+      ${dup?`<p class="xs">Bỏ qua ${dup} nhóm đã có trong app.</p>`:""}
+      ${sec("yes")}${sec("maybe")}${sec("no")}
+      <div class="row" style="position:sticky;bottom:0;background:#fff;padding:9px 0;border-top:1px solid var(--line)">
+        <span class="xs grow">Đang chọn <b id="impN">${Imp.found.filter(x=>x.on).length}</b> nhóm · chu kỳ mặc định 3 ngày</span>
+        <button class="b p" onclick="Imp.add()">Thêm vào app</button>
+      </div>`;
+  },
+  tick(id,on){ const x=Imp.found.find(x=>x.id===id); if(x){x.on=on; $("#impN").textContent=Imp.found.filter(y=>y.on).length} },
+  all(b,on){ Imp.found.filter(x=>x.bucket===b).forEach(x=>x.on=on); Imp.render() },
+  fam(id,f){ const x=Imp.found.find(x=>x.id===id); if(!x)return;
+    x.fams = x.fams.includes(f) ? x.fams.filter(y=>y!==f) : [...x.fams,f]; Imp.render() },
+  add(){
+    const pick=Imp.found.filter(x=>x.on);
+    if(!pick.length) return toast("Chưa chọn nhóm nào");
+    pick.forEach(x=>S.groups.push({id:uid(),name:x.name,url:x.url,cycle:3,tpl:"t_grp",fams:x.fams}));
+    persist(["groups"]); ovClose(); UI.grps(); UI.detail();
+    toast(`✅ Đã thêm ${pick.length} nhóm`);
+  }
+};
+
 /* ===================== COMMENT ===================== */
 let cmtI=0;
 const Cmt = {
@@ -1047,7 +1185,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Cmt,Cfg,Shop,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Cmt,Cfg,Shop,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 boot();
 
 const mf={name:"Đăng Bán",short_name:"ĐăngBán",start_url:".",display:"standalone",background_color:"#f1f5f9",theme_color:"#ffffff",
