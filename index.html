@@ -228,6 +228,14 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
         <div class="fld" style="margin-bottom:0"><label>Bảo hành mặc định</label><input id="sBh" oninput="Shop.set('baohanh',this.value)" placeholder="3 tháng"></div>
       </div>
       <div class="card2">
+        <h3>Lưu ảnh</h3>
+        <p class="xs" style="margin:5px 0 11px">Không có key thì ảnh chỉ nằm trong máy này. Lấy key miễn phí tại <a href="https://api.imgbb.com/" target="_blank">api.imgbb.com</a> — đăng ký bằng email, không cần thẻ, không giới hạn dung lượng.</p>
+        <div class="fld" style="margin-bottom:8px"><label>ImgBB API key</label>
+          <input id="sImgbb" oninput="Shop.set('imgbb',this.value)" placeholder="dán key vào đây"></div>
+        <div class="row"><button class="b sm" onclick="Shop.testImgbb()">Kiểm tra key</button>
+          <span class="xs" id="imgbbMsg"></span></div>
+      </div>
+      <div class="card2">
         <h3>Kho A.I Store</h3>
         <p class="xs" style="margin:5px 0 11px">Đọc thẳng <code>aistore-8f52c / products</code> bằng tài khoản đang đăng nhập.</p>
         <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" onchange="Cfg.save()" style="width:16px"> Chỉ máy kho shop</label>
@@ -449,24 +457,26 @@ const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
   groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, queue:[], qi:0
 };
-const SEED_SHOP = {ten:"", sdt:"", diachi:"", hashtag:"", baohanh:"3 tháng"};
+const SEED_SHOP = {ten:"", sdt:"", diachi:"", hashtag:"", baohanh:"3 tháng", imgbb:""};
 const KEYS = ["groups","tpls","cmts","log","imgs","shop"];
 const SEEDS = ()=>({groups:JSON.parse(JSON.stringify(SEED_GROUPS)), tpls:JSON.parse(JSON.stringify(SEED_TPLS)),
                     cmts:JSON.parse(JSON.stringify(SEED_CMTS)), log:{}, imgs:{}, shop:{...SEED_SHOP}});
-const lk = k => UID+"_"+k;                 // khóa localStorage riêng từng tài khoản
+const SHARED = ["imgs"];                   // ảnh là của shop, mọi tài khoản dùng chung
+const ns = k => SHARED.includes(k) ? "shop" : UID;
+const lk = k => ns(k)+"_"+k;
 
 function persist(keys){
   if(!UID) return;
   (keys||KEYS).forEach(k=>{
     LS.set(lk(k), S[k]);
-    if(fbOk && !S.demo) setDoc(doc(db,CFG.appColl,UID+"__"+k),{data:JSON.stringify(S[k]),at:Date.now()}).catch(()=>{});
+    if(fbOk && !S.demo) setDoc(doc(db,CFG.appColl,ns(k)+"__"+k),{data:JSON.stringify(S[k]),at:Date.now()}).catch(()=>{});
   });
 }
 async function loadUserData(){
   const seed=SEEDS();
   KEYS.forEach(k=>{ S[k]=LS.get(lk(k), null) ?? seed[k] });
   if(fbOk && !S.demo) for(const k of KEYS){
-    try{ const d=await getDoc(doc(db,CFG.appColl,UID+"__"+k));
+    try{ const d=await getDoc(doc(db,CFG.appColl,ns(k)+"__"+k));
          if(d.exists()&&d.data().data){ S[k]=JSON.parse(d.data().data); LS.set(lk(k),S[k]) } }catch(e){}
   }
   if(!S.groups.length) S.groups=seed.groups;
@@ -746,33 +756,51 @@ function shrink(file){                      // nén còn tối đa 1600px, JPEG 
     fr.readAsDataURL(file);
   });
 }
+async function upImgbb(blob){
+  const key=(S.shop&&S.shop.imgbb||"").trim(); if(!key) return null;
+  const b64 = await new Promise(ok=>{ const r=new FileReader();
+    r.onload=()=>ok(String(r.result).split(",")[1]); r.readAsDataURL(blob) });
+  const fd=new FormData(); fd.append("image",b64);
+  const r=await fetch("https://api.imgbb.com/1/upload?key="+encodeURIComponent(key),{method:"POST",body:fd});
+  const j=await r.json();
+  if(!j || !j.success) throw new Error((j&&j.error&&j.error.message)||"ImgBB từ chối");
+  return j.data.url || j.data.display_url;
+}
+async function upFirebase(blob,pid){
+  if(!stg||!fbOk) return null;
+  const path=`dangbai/${pid}/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+  const r=FB.sref(stg,path); await FB.upload(r,blob,{contentType:"image/jpeg"});
+  return await FB.dlURL(r);
+}
 async function addPics(pid, files){
   const list=[...files].filter(f=>f && /^image\//.test(f.type));
   if(!list.length) return;
   toast(`Đang xử lý ${list.length} ảnh…`);
-  const out=[];
+  const out=[]; let local=0, err="";
   for(const f of list){
     const blob=await shrink(f);
     let url=null;
-    if(stg && fbOk){
-      try{
-        const path=`dangbai/${pid}/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
-        const r=FB.sref(stg,path); await FB.upload(r,blob,{contentType:"image/jpeg"});
-        url=await FB.dlURL(r);
-      }catch(e){ url=null }
-    }
-    if(!url){                                  // không up được thì giữ trong máy
+    try{ url=await upImgbb(blob) }catch(e){ err=err||("ImgBB: "+e.message) }
+    if(!url) try{ url=await upFirebase(blob,pid) }
+             catch(e){ err=err||("Firebase Storage: "+(e.code||e.message)) }
+    if(!url){
       const k="p"+Date.now()+Math.random().toString(36).slice(2,7);
-      try{ await IDB.put(k,blob); url="idb:"+k; localURL.set(url,URL.createObjectURL(blob)) }
+      try{ await IDB.put(k,blob); url="idb:"+k; localURL.set(url,URL.createObjectURL(blob)); local++ }
       catch(e){ continue }
     }
     out.push(url);
   }
-  if(!out.length) return toast("Không lưu được ảnh");
+  if(!out.length) return toast("Không lưu được ảnh. "+err);
   S.imgs[pid]=[...(S.imgs[pid]||[]),...out]; persist(["imgs"]);
   const p=S.phones.find(x=>x.id===pid); if(p) p.anh=S.imgs[pid];
   UI.list(); UI.detail();
-  toast(`✅ Thêm ${out.length} ảnh`+(out.some(u=>u.startsWith("idb:"))?" (lưu trong máy này)":""));
+  if(local) ov(`<div style="padding:16px"><h3>⚠️ ${local} ảnh chỉ lưu trong máy này</h3>
+    <p class="xs" style="margin:7px 0 10px">Chưa có nơi lưu ảnh trên mạng, nên ảnh không sang được máy khác và sẽ mất nếu bạn xóa dữ liệu trình duyệt.</p>
+    ${err?`<p class="xs" style="color:var(--red)">Lý do: ${esc(err)}</p>`:""}
+    <p class="xs" style="margin-top:10px">Lấy API key miễn phí ở <a href="https://api.imgbb.com/" target="_blank">api.imgbb.com</a> (đăng ký bằng email, không cần thẻ) rồi dán vào <b>Cài đặt → Lưu ảnh</b>.</p>
+    <div class="row" style="margin-top:12px"><button class="b p" onclick="ovClose();UI.go('cfg')">Mở Cài đặt</button>
+    <button class="b" onclick="ovClose()">Để sau</button></div></div>`);
+  else toast(`✅ Thêm ${out.length} ảnh`);
 }
 
 /* ===================== ẢNH ===================== */
@@ -1070,6 +1098,17 @@ UI.cmtPhones=()=>{ const s=$("#cmtPhone"); if(!s)return; const v=s.value;
 
 /* ===================== CÀI ĐẶT ===================== */
 const Shop = {
+  async testImgbb(){
+    const m=$("#imgbbMsg"); m.textContent="đang thử…"; m.style.color="";
+    try{
+      const c=document.createElement("canvas"); c.width=c.height=8;
+      c.getContext("2d").fillRect(0,0,8,8);
+      const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg"));
+      const u=await upImgbb(b);
+      m.textContent = u ? "✅ Key dùng được" : "Chưa nhập key";
+      m.style.color = u ? "var(--ok)" : "var(--warn)";
+    }catch(e){ m.textContent="❌ "+e.message; m.style.color="var(--red)" }
+  },
   set(k,v){ S.shop[k]=v; persist(["shop"]); clearTimeout(Shop.t); Shop.t=setTimeout(()=>UI.detail(),400) }
 };
 const Cfg = {
@@ -1092,6 +1131,7 @@ UI.cfg=()=>{
   const s=S.shop||{};
   $("#sTen").value=s.ten||""; $("#sSdt").value=s.sdt||""; $("#sDiachi").value=s.diachi||"";
   $("#sTag").value=s.hashtag||""; $("#sBh").value=s.baohanh||"3 tháng";
+  $("#sImgbb").value=s.imgbb||"";
   $("#whoami").textContent = S.demo?"· demo":((auth&&auth.currentUser&&auth.currentUser.email)?"· "+auth.currentUser.email:"");
 };
 
