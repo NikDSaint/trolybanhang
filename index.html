@@ -172,6 +172,7 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
   </div>
   <div class="sp"></div>
   <div class="chip" id="conn">đang nối…</div>
+  <button class="b sm" id="acct" onclick="Auth.menu()" style="display:none"></button>
 </div></header>
 
 <main>
@@ -218,19 +219,21 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
   <div class="split" style="grid-template-columns:1fr 1fr">
     <div>
       <div class="card2">
+        <h3>Thông tin shop <span class="xs" style="font-weight:400" id="whoami"></span></h3>
+        <p class="xs" style="margin:5px 0 12px">Dùng được trong mẫu bài: <code>[shop] [sdt] [diachi] [hashtag]</code>. Riêng cho tài khoản đang đăng nhập.</p>
+        <div class="fld"><label>Tên shop</label><input id="sTen" oninput="Shop.set('ten',this.value)"></div>
+        <div class="fld"><label>Số điện thoại / Zalo</label><input id="sSdt" oninput="Shop.set('sdt',this.value)" placeholder="0978 123 456"></div>
+        <div class="fld"><label>Địa chỉ</label><input id="sDiachi" oninput="Shop.set('diachi',this.value)"></div>
+        <div class="fld"><label>Hashtag cố định</label><input id="sTag" oninput="Shop.set('hashtag',this.value)" placeholder="#dienthoaicu #hoabinh"></div>
+        <div class="fld" style="margin-bottom:0"><label>Bảo hành mặc định</label><input id="sBh" oninput="Shop.set('baohanh',this.value)" placeholder="3 tháng"></div>
+      </div>
+      <div class="card2">
         <h3>Kho A.I Store</h3>
-        <p class="xs" style="margin:5px 0 12px">Đã gắn sẵn <code>aistore-8f52c</code> / <code>products</code>. Chỉ cần đăng nhập để Firestore cho đọc.</p>
-        <div class="fld"><label>Email A.I Store</label><input id="cEmail" type="email" autocomplete="username"></div>
-        <div class="fld"><label>Mật khẩu</label><input id="cPass" type="password" autocomplete="current-password"></div>
-        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" style="width:16px"> Chỉ máy kho shop</label>
-        <label class="row xs" style="margin-bottom:11px"><input type="checkbox" id="cParts" style="width:16px"> Bỏ linh kiện</label>
-        <div class="fld"><label>Bảo hành mặc định</label><input id="cBh" placeholder="3 tháng"></div>
-        <div class="row">
-          <button class="b p" onclick="Cfg.save()">Lưu &amp; đồng bộ</button>
-          <button class="b" onclick="Cfg.demo()">Dữ liệu demo</button>
-          <button class="b" onclick="Cfg.peek()">Soi bản ghi</button>
-        </div>
-        <pre id="peek" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;overflow:auto;max-height:260px;margin-top:11px"></pre>
+        <p class="xs" style="margin:5px 0 11px">Đọc thẳng <code>aistore-8f52c / products</code> bằng tài khoản đang đăng nhập.</p>
+        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" onchange="Cfg.save()" style="width:16px"> Chỉ máy kho shop</label>
+        <label class="row xs" style="margin-bottom:11px"><input type="checkbox" id="cParts" onchange="Cfg.save()" style="width:16px"> Bỏ linh kiện</label>
+        <div class="row"><button class="b" onclick="Cfg.peek()">Soi 1 bản ghi</button></div>
+        <pre id="peek" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;overflow:auto;max-height:240px;margin-top:11px"></pre>
       </div>
       <div class="card2">
         <h3>Sao lưu</h3>
@@ -251,7 +254,7 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
       </div>
       <div class="card2">
         <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
-        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu]</code> · xoay câu <code>{A|B|C}</code>.</p>
+        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu] [shop] [sdt] [diachi] [hashtag]</code> · xoay câu <code>{A|B|C}</code>.</p>
         <div id="tpls"></div>
       </div>
     </div>
@@ -259,6 +262,18 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
 </section>
 </main>
 
+<div id="gate" style="position:fixed;inset:0;background:var(--bg);z-index:300;display:none;place-items:center;padding:18px;overflow:auto">
+  <div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;width:100%;max-width:380px">
+    <div style="font-size:19px;font-weight:800;margin-bottom:3px">🛒 Đăng Bán</div>
+    <p class="xs" style="margin:0 0 18px">Đăng nhập bằng tài khoản A.I Store. Mỗi tài khoản có mẫu bài, SĐT và hội nhóm riêng.</p>
+    <div class="fld"><label>Email</label><input id="gEmail" type="email" autocomplete="username" onkeydown="if(event.key==='Enter')Auth.login()"></div>
+    <div class="fld"><label>Mật khẩu</label><input id="gPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')Auth.login()"></div>
+    <button class="b p wide" id="gBtn" onclick="Auth.login()" style="margin-top:4px">Đăng nhập</button>
+    <div id="gMsg" class="xs" style="margin-top:10px;min-height:17px"></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+    <button class="b wide" onclick="Auth.demo()">Xem thử với dữ liệu demo</button>
+  </div>
+</div>
 <div class="ov" id="ov"><div class="ovbox" id="ovbox"></div></div>
 <div id="toast"></div>
 <script type="module">
@@ -271,7 +286,8 @@ async function loadFirebase(){
                                       import(base+"firebase-auth.js"), import(base+"firebase-storage.js") ]);
   FB = { initializeApp:a.initializeApp, getFirestore:f.getFirestore, collection:f.collection,
          getDocs:f.getDocs, doc:f.doc, getDoc:f.getDoc, setDoc:f.setDoc, onSnapshot:f.onSnapshot,
-         getAuth:u.getAuth, signIn:u.signInWithEmailAndPassword,
+         getAuth:u.getAuth, signIn:u.signInWithEmailAndPassword, onAuth:u.onAuthStateChanged, signOut:u.signOut,
+         persistence:u.browserLocalPersistence, setPersistence:u.setPersistence,
          getStorage:st.getStorage, sref:st.ref, upload:st.uploadBytes, dlURL:st.getDownloadURL };
   return FB;
 }
@@ -320,18 +336,20 @@ const SEED_TPLS = [
 💰 Giá: [gia]
 🛡️ Bảo hành [baohanh]
 [ghichu]
-{Ib mình nhé|Inbox mình nha|Quan tâm ib em nhé} 👇`},
+{Ib mình nhé|Inbox mình nha|Quan tâm ib em nhé} 👇
+📞 [sdt] [hashtag]`},
   {id:"t_mkt", name:"Marketplace", body:
 `[ten] [dungluong] [mau] — pin [pin]% — [tinhtrang]
 Giá [gia]. Bảo hành [baohanh]. [ghichu]
-Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc.`},
+Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc. Liên hệ [sdt].`},
   {id:"t_grp", name:"Hội nhóm — rao vặt", body:
 `{CẦN BÁN|THANH LÝ|RA ĐI} [ten] [dungluong] [mau]
 • Pin [pin]% · [tinhtrang]
 • Bảo hành [baohanh]
 • Giá: [gia] [giacu]
 [ghichu]
-{Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏`}
+{Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏
+📞 [sdt] — [diachi]`}
 ];
 
 
@@ -357,7 +375,9 @@ function fill(tplBody, p){
   const val = {
     ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
     gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
-    tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu
+    tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu,
+    shop:(S.shop&&S.shop.ten)||"", sdt:(S.shop&&S.shop.sdt)||"",
+    diachi:(S.shop&&S.shop.diachi)||"", hashtag:(S.shop&&S.shop.hashtag)||""
   };
   let out = tplBody.replace(/\[(\w+)\]/g, (m,k)=> (k in val) ? (val[k]??"") : m);
   out = spin(out);
@@ -385,7 +405,7 @@ function normalize(raw, id){
     pin,
     gia, giacu: (giacu && giacu>gia) ? giacu : "",
     tinhtrang: [raw.condition, raw.appearance].filter(Boolean).join(" · "),
-    baohanh:   raw.warranty || CFG.baohanh || "3 tháng",
+    baohanh:   raw.warranty || (S.shop&&S.shop.baohanh) || "3 tháng",
     imei:      raw.imei || "",
     ghichu:    raw.accessories ? ("Phụ kiện kèm: "+raw.accessories) : "",
     anh:       S.imgs[id] || [],          // A.I Store chưa có field ảnh — ảnh lưu ở app này
@@ -424,28 +444,35 @@ const DEMO = [
 let CFG = Object.assign({}, DEFAULTS, LS.get("cfg",{}));
 CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAULTS.appColl;
 
-let db=null, stg=null, fbOk=false, unsub=null;
+let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
-  groups: LS.get("groups",null), tpls: LS.get("tpls",null), cmts: LS.get("cmts",null),
-  log: LS.get("log",{}), imgs: LS.get("imgs",{}), queue:[], qi:0
+  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, queue:[], qi:0
 };
-if(!S.groups) S.groups = JSON.parse(JSON.stringify(SEED_GROUPS));
-if(!S.tpls)   S.tpls   = JSON.parse(JSON.stringify(SEED_TPLS));
-if(!S.cmts)   S.cmts   = JSON.parse(JSON.stringify(SEED_CMTS));
+const SEED_SHOP = {ten:"", sdt:"", diachi:"", hashtag:"", baohanh:"3 tháng"};
+const KEYS = ["groups","tpls","cmts","log","imgs","shop"];
+const SEEDS = ()=>({groups:JSON.parse(JSON.stringify(SEED_GROUPS)), tpls:JSON.parse(JSON.stringify(SEED_TPLS)),
+                    cmts:JSON.parse(JSON.stringify(SEED_CMTS)), log:{}, imgs:{}, shop:{...SEED_SHOP}});
+const lk = k => UID+"_"+k;                 // khóa localStorage riêng từng tài khoản
 
 function persist(keys){
-  (keys||["groups","tpls","cmts","log","imgs"]).forEach(k=>{
-    LS.set(k,S[k]);
-    if(fbOk) setDoc(doc(db,CFG.appColl,k),{data:JSON.stringify(S[k]),at:Date.now()}).catch(()=>{});
+  if(!UID) return;
+  (keys||KEYS).forEach(k=>{
+    LS.set(lk(k), S[k]);
+    if(fbOk && !S.demo) setDoc(doc(db,CFG.appColl,UID+"__"+k),{data:JSON.stringify(S[k]),at:Date.now()}).catch(()=>{});
   });
 }
-async function pullCloud(){
-  if(!fbOk) return;
-  for(const k of ["groups","tpls","cmts","log","imgs"]){
-    try{ const d=await getDoc(doc(db,CFG.appColl,k));
-         if(d.exists()&&d.data().data){ S[k]=JSON.parse(d.data().data); LS.set(k,S[k]) } }catch(e){}
+async function loadUserData(){
+  const seed=SEEDS();
+  KEYS.forEach(k=>{ S[k]=LS.get(lk(k), null) ?? seed[k] });
+  if(fbOk && !S.demo) for(const k of KEYS){
+    try{ const d=await getDoc(doc(db,CFG.appColl,UID+"__"+k));
+         if(d.exists()&&d.data().data){ S[k]=JSON.parse(d.data().data); LS.set(lk(k),S[k]) } }catch(e){}
   }
+  if(!S.groups.length) S.groups=seed.groups;
+  if(!S.tpls.length)   S.tpls=seed.tpls;
+  if(!S.cmts.length)   S.cmts=seed.cmts;
+  S.shop = Object.assign({...SEED_SHOP}, S.shop||{});
 }
 
 /* ===================== TIỆN ÍCH ===================== */
@@ -904,55 +931,105 @@ UI.cmtPhones=()=>{ const s=$("#cmtPhone"); if(!s)return; const v=s.value;
     `<option value="${p.id}">${esc(p.ten)} ${esc(p.dungluong)} — ${money(p.gia)}</option>`).join(""); s.value=v };
 
 /* ===================== CÀI ĐẶT ===================== */
+const Shop = {
+  set(k,v){ S.shop[k]=v; persist(["shop"]); clearTimeout(Shop.t); Shop.t=setTimeout(()=>UI.detail(),400) }
+};
 const Cfg = {
-  async save(){
-    CFG.email=$("#cEmail").value.trim(); CFG.pass=$("#cPass").value;
+  save(){
     CFG.onlyStore=$("#cStore").checked; CFG.noParts=$("#cParts").checked;
-    CFG.baohanh=$("#cBh").value.trim()||"3 tháng";
-    LS.set("cfg",CFG); S.demo=false; await boot(true);
+    LS.set("cfg",CFG); watch(); toast("Đã lưu");
   },
-  async demo(){ S.demo=true; watch(); UI.go("sell"); toast("Đang dùng 4 máy demo") },
-  async peek(){
-    if(!fbOk) return toast("Chưa kết nối");
-    try{ const s=await getDocs(collection(db,CFG.coll));
-      if(!s.docs.length) return toast("Collection rỗng");
-      $("#peek").style.display="block";
-      $("#peek").textContent="doc id: "+s.docs[0].id+"\n\n"+JSON.stringify(s.docs[0].data(),null,2);
-    }catch(e){ toast("Lỗi: "+e.message) }
-  },
-  exp(){ const b=new Blob([JSON.stringify({cfg:CFG,groups:S.groups,tpls:S.tpls,cmts:S.cmts,log:S.log,imgs:S.imgs},null,2)],{type:"application/json"});
+  exp(){ const b=new Blob([JSON.stringify({groups:S.groups,tpls:S.tpls,cmts:S.cmts,log:S.log,imgs:S.imgs,shop:S.shop},null,2)],{type:"application/json"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="dangban-backup.json"; a.click() },
   imp(inp){ const f=inp.files[0]; if(!f)return; const r=new FileReader();
     r.onload=()=>{ try{ const d=JSON.parse(r.result);
-      ["groups","tpls","cmts","log","imgs"].forEach(k=>{ if(d[k]) S[k]=d[k] });
+      KEYS.forEach(k=>{ if(d[k]) S[k]=d[k] });
       if(d.cfg){ CFG=Object.assign(CFG,d.cfg); CFG.firebase=DEFAULTS.firebase; LS.set("cfg",CFG) }
       persist(); location.reload(); }catch(e){ toast("File không hợp lệ") } };
     r.readAsText(f) },
   resetLog(){ if(!confirm("Xóa toàn bộ lịch sử đăng?"))return; S.log={}; persist(["log"]); UI.list(); UI.detail(); toast("Đã xóa") }
 };
-UI.cfg=()=>{ $("#cEmail").value=CFG.email||""; $("#cPass").value=CFG.pass||"";
+UI.cfg=()=>{
   $("#cStore").checked=CFG.onlyStore!==false; $("#cParts").checked=CFG.noParts!==false;
-  $("#cBh").value=CFG.baohanh||"3 tháng" };
+  const s=S.shop||{};
+  $("#sTen").value=s.ten||""; $("#sSdt").value=s.sdt||""; $("#sDiachi").value=s.diachi||"";
+  $("#sTag").value=s.hashtag||""; $("#sBh").value=s.baohanh||"3 tháng";
+  $("#whoami").textContent = S.demo?"· demo":((auth&&auth.currentUser&&auth.currentUser.email)?"· "+auth.currentUser.email:"");
+};
+
+/* ===================== TÀI KHOẢN ===================== */
+const Auth = {
+  async login(){
+    const em=$("#gEmail").value.trim(), pw=$("#gPass").value;
+    if(!em||!pw) return $("#gMsg").innerHTML='<span style="color:var(--red)">Nhập đủ email và mật khẩu</span>';
+    $("#gBtn").disabled=true; $("#gMsg").textContent="Đang đăng nhập…";
+    try{ await FB.signIn(auth,em,pw) }
+    catch(e){
+      const m={ "auth/invalid-credential":"Sai email hoặc mật khẩu",
+                "auth/invalid-email":"Email không hợp lệ",
+                "auth/user-not-found":"Không có tài khoản này",
+                "auth/wrong-password":"Sai mật khẩu",
+                "auth/too-many-requests":"Thử quá nhiều lần, đợi vài phút" }[e.code] || (e.code||e.message);
+      $("#gMsg").innerHTML='<span style="color:var(--red)">'+esc(m)+'</span>';
+    }
+    $("#gBtn").disabled=false;
+  },
+  async demo(){
+    S.demo=true; UID="demo"; await loadUserData();
+    $("#gate").style.display="none";
+    $("#acct").style.display="inline-block"; $("#acct").textContent="demo ▾";
+    watch(); UI.grps(); UI.tpls(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.go("sell");
+  },
+  menu(){
+    ov(`<div style="padding:16px">
+      <h3>Tài khoản</h3>
+      <p class="xs" style="margin:6px 0 14px">${S.demo?"Đang xem dữ liệu demo":esc((auth&&auth.currentUser&&auth.currentUser.email)||"")}</p>
+      <p class="xs">Mẫu bài, SĐT, hội nhóm và lịch sử đăng được lưu riêng cho tài khoản này.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="b dang" onclick="Auth.out()">Đăng xuất</button>
+        <button class="b" onclick="ovClose()">Đóng</button></div></div>`);
+  },
+  async out(){
+    ovClose();
+    if(unsub){ try{unsub()}catch(e){} unsub=null }
+    if(S.demo){ S.demo=false; UID=null; location.reload(); return }
+    try{ await FB.signOut(auth) }catch(e){}
+    location.reload();
+  }
+};
 
 /* ===================== KHỞI ĐỘNG ===================== */
-async function boot(re){
-  const c=$("#conn"); fbOk=false; db=null;
+async function boot(){
+  const c=$("#conn"), gate=$("#gate");
+  gate.style.display="grid";
   try{
     await loadFirebase();
     const app=FB.initializeApp(CFG.firebase,"db_"+Date.now());
-    db=FB.getFirestore(app); stg=FB.getStorage(app);
-    if(CFG.email&&CFG.pass){
-      c.className="chip"; c.textContent="đang đăng nhập…";
-      try{ await FB.signIn(FB.getAuth(app),CFG.email,CFG.pass) }
-      catch(e){ c.className="chip r"; c.textContent="sai tài khoản"; toast("Đăng nhập: "+(e.code||e.message)) }
-    }
+    db=FB.getFirestore(app); stg=FB.getStorage(app); auth=FB.getAuth(app);
+    try{ await FB.setPersistence(auth,FB.persistence) }catch(e){}
     fbOk=true;
-  }catch(e){ c.className="chip r"; c.textContent="không tải được Firebase" }
-  if(fbOk) await pullCloud();
-  watch();
-  UI.grps(); UI.tpls(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar();
-  if(re) toast("Đã lưu");
-  if(!CFG.email && !S.demo) UI.go("cfg");
+    c.className="chip"; c.textContent="đang kiểm tra…";
+  }catch(e){
+    c.className="chip r"; c.textContent="không tải được Firebase";
+    $("#gMsg").innerHTML='<span style="color:var(--red)">Không tải được Firebase — kiểm tra mạng</span>';
+    return;
+  }
+  FB.onAuth(auth, async user=>{
+    if(!user){
+      UID=null; S.phones=[]; if(unsub){try{unsub()}catch(e){} unsub=null}
+      gate.style.display="grid"; $("#acct").style.display="none";
+      c.className="chip"; c.textContent="chưa đăng nhập";
+      return;
+    }
+    UID=user.uid;
+    c.className="chip"; c.textContent="đang tải…";
+    await loadUserData();
+    gate.style.display="none";
+    $("#acct").style.display="inline-block";
+    $("#acct").textContent=(user.email||"").split("@")[0]+" ▾";
+    watch();
+    UI.grps(); UI.tpls(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
+  });
 }
 $$(".tabs button").forEach(b=>b.onclick=()=>UI.go(b.dataset.v));
 /* Ctrl+V ảnh ở bất cứ đâu trong tab Bán hàng — miễn là đang chọn 1 máy */
@@ -970,7 +1047,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Cmt,Cfg,Log,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Cmt,Cfg,Shop,Log,Auth,S,ovClose,srcOf,addPics});
 boot();
 
 const mf={name:"Đăng Bán",short_name:"ĐăngBán",start_url:".",display:"standalone",background_color:"#f1f5f9",theme_color:"#ffffff",
