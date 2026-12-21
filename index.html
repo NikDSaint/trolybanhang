@@ -389,6 +389,161 @@ body.isadmin .admTab{display:inline-block!important}
   .tabs button{padding:7px 10px;font-size:13px}
   main{padding:10px}
 }
+
+/* ==================== BỐ CỤC KIỂU EVENTIME ==================== */
+:root{
+  --p1:#94e6f1; --p2:#9befb5; --p3:#b4c8ff; --p4:#e9c6ff; --p5:#fed698; --p6:#ffc9c9;
+  --blk:#1b1b1b; --soft:#f5f6f7; --bd:#f0f1f2;
+}
+body{background:#fff}
+.app{display:block;max-width:none;background:#fff}
+#side,#bnav .admTab,header{}
+#side{display:none}
+#content{background:#fff}
+
+/* thanh trên mảnh */
+header{background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40}
+.hin{height:58px;min-height:0;padding:0 18px;gap:14px;flex-wrap:nowrap}
+.hbrand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;white-space:nowrap}
+.hbrand img{width:30px;height:30px;border-radius:9px}
+.hbrand b{color:var(--ind)}
+.hsearch{height:38px;border-radius:11px;background:var(--soft);border:1px solid transparent;width:min(260px,26vw)}
+
+/* segmented control (Month|Week|Day) */
+.seg3{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+.seg3 button{background:none;border:none;padding:7px 15px;border-radius:9px;font-weight:600;font-size:13px;color:#6f6f6f;white-space:nowrap}
+.seg3 button.on{background:#fff;color:var(--blk);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* hai cột */
+main{padding:14px 18px 22px;background:#fff}
+.wrap2{display:grid;grid-template-columns:268px 1fr;gap:14px;align-items:start}
+.wrap2>*{min-width:0}
+.seg3{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg3::-webkit-scrollbar{display:none}
+.lcol{display:flex;flex-direction:column;gap:12px;position:sticky;top:72px}
+.lcard{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px}
+
+/* thẻ người dùng */
+.ucard{display:flex;align-items:center;gap:11px}
+.ucard .av{width:42px;height:42px;border-radius:50%;background:var(--ind-bg);color:var(--ind);
+  display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;text-transform:uppercase}
+.ucard .n{font-weight:700;font-size:14.5px;line-height:1.2}
+.ucard .r{font-size:12px;color:var(--t2)}
+.plusbtn{width:36px;height:36px;border-radius:11px;background:var(--blk);color:#fff;border:none;font-size:18px;flex:none;line-height:1}
+.subttl{font-size:12px;color:var(--t2);margin:13px 0 7px}
+.upnext{display:flex;align-items:center;gap:9px;border:1px solid var(--bd);border-radius:12px;padding:9px 10px}
+.upnext .ic{width:30px;height:30px;border-radius:9px;background:var(--p1);display:grid;place-items:center;font-size:14px;flex:none}
+.upnext .t{font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upnext .s{font-size:11.5px;color:var(--t2);white-space:nowrap}
+
+/* lịch nhỏ */
+.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhd b{font-size:14.5px;font-weight:700}
+.rbtn{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:#fff;color:var(--t2);font-size:13px;line-height:1}
+.rbtn:hover{border-color:var(--line2);color:var(--t)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px 0;text-align:center}
+.cal .wd{font-size:11px;color:var(--t2);padding:3px 0;font-weight:500}
+.cal .wd.we{color:#e05252}
+.cal .d{font-size:12.5px;padding:5px 0;border-radius:50%;position:relative;color:var(--t)}
+.cal .d.out{color:#cfcfcf}
+.cal .d.we{color:#e05252}
+.cal .d.today{background:var(--blk);color:#fff;font-weight:700}
+.cal .d .dot{position:absolute;left:50%;transform:translateX(-50%);bottom:1px;width:3px;height:3px;
+  border-radius:50%;background:var(--ind)}
+.cal .d.today .dot{background:#fff}
+
+/* thẻ hỏi */
+.askrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.askrow .tm{font-size:12px;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);border-radius:99px;
+  padding:4px 10px;font-size:11.5px;color:var(--t2);font-weight:600}
+.askq{font-weight:700;font-size:14px;line-height:1.35;margin-bottom:11px}
+.askbtns{display:flex;gap:7px;flex-wrap:wrap}
+.bk{background:var(--blk);color:#fff;border:none;border-radius:11px;padding:9px 16px;font-weight:600;font-size:13px}
+.bk:hover{background:#333}
+.bw{background:#fff;color:var(--t);border:1px solid var(--bd);border-radius:11px;padding:9px 14px;font-weight:600;font-size:13px}
+.bw:hover{border-color:var(--line2)}
+
+/* phân bổ */
+.brk{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.brkrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.brkrow .dt{width:7px;height:7px;border-radius:50%;flex:none}
+.brkrow .lb{width:86px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
+.brkrow .ln{flex:1;height:3px;border-radius:99px;background:var(--soft);overflow:hidden}
+.brkrow .ln i{display:block;height:100%;border-radius:99px}
+.brkrow .vl{font-size:11.5px;color:var(--t3);width:22px;text-align:right}
+
+/* panel phải */
+.rpanel{background:#fff;border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.rhead{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.rhead h2{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:0;white-space:nowrap}
+.navg{display:flex;align-items:center;gap:6px;margin-left:auto}
+.navg .today{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:7px 14px;font-weight:600;font-size:13px}
+
+/* bảng máy: thẻ pastel */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:10px;padding:0 16px 16px}
+.pcard{border-radius:14px;padding:11px 12px;text-align:left;border:none;min-height:116px;
+  display:flex;flex-direction:column;gap:3px;position:relative;cursor:pointer}
+.pcard:hover{filter:brightness(.97)}
+.pcard.sel{outline:2px solid var(--blk);outline-offset:1px}
+.pcard .pr{font-size:11.5px;font-weight:600;opacity:.75}
+.pcard .nm{font-weight:700;font-size:13.5px;line-height:1.25}
+.pcard .sp{font-size:11.5px;opacity:.75;line-height:1.3}
+.pcard .bot{margin-top:auto;display:flex;align-items:center;gap:6px}
+.pcard .segs{margin:0}
+.pcard .seg{background:rgba(0,0,0,.14)}
+.pcard .seg.done{background:rgba(0,0,0,.62)}
+.pcard .cnt{font-size:10.5px;opacity:.7;margin-left:3px}
+.pcard .warn{position:absolute;top:9px;right:9px;font-size:11px;background:rgba(255,255,255,.75);
+  border-radius:99px;padding:1px 7px;font-weight:600}
+.pc1{background:var(--p1)}.pc2{background:var(--p2)}.pc3{background:var(--p3)}
+.pc4{background:var(--p4)}.pc5{background:var(--p5)}.pc6{background:var(--p6)}
+
+/* popover chi tiết */
+#pop{position:fixed;inset:0;z-index:120;display:none;background:rgba(20,20,20,.18);padding:18px;overflow:auto}
+#pop.on{display:block}
+.popbox{background:#fff;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.18);max-width:470px;
+  margin:6vh auto;padding:18px}
+.pophd{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.pophd h3{font-size:18px;font-weight:700;letter-spacing:-.3px;line-height:1.25;flex:1}
+.fld2{display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:12px;padding:11px 13px;
+  margin-bottom:8px;font-size:13.5px}
+.fld2 .ic{font-size:14px}
+.fld2 .grow{font-weight:500}
+.fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.tag{border:none;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#1b1b1b;
+  display:inline-flex;align-items:center;gap:6px}
+.tag.t1{background:var(--p1)}.tag.t2{background:var(--p2)}.tag.t3{background:var(--p5)}
+.tag.t4{background:var(--p4)}.tag.t5{background:var(--p3)}
+.tag.done{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
+.tag .ck{width:16px;height:16px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:10px}
+.bkfull{width:100%;background:var(--blk);color:#fff;border:none;border-radius:13px;padding:14px;
+  font-weight:700;font-size:14.5px;margin-top:4px}
+.bkfull:hover{background:#333}
+.popimgs{display:flex;gap:7px;overflow-x:auto;margin:10px 0 2px}
+.popimgs img{width:58px;height:58px;object-fit:cover;border-radius:10px;flex:none}
+.popimgs .add{width:58px;height:58px;border-radius:10px;border:1.5px dashed var(--line2);background:var(--soft);
+  display:grid;place-items:center;font-size:17px;color:var(--t3);flex:none}
+
+@media(max-width:900px){
+  .wrap2{display:flex;flex-direction:column;align-items:stretch}
+  .rpanel{order:-1}                 /* bảng máy lên trước, thẻ phụ xuống dưới */
+  .lcol{position:static}
+  .hbrand span{display:none}
+  #mainTabs{display:none}           /* đã có thanh dưới */
+  .hsearch{width:auto;flex:1}
+  .hin{height:54px;padding:0 12px;gap:10px}
+  .rhead{gap:9px;padding:12px 12px 10px}
+  .navg{margin-left:0}
+  .navg .today{padding:7px 11px;font-size:12.5px}
+  .rhead h2{font-size:17px}
+  main{padding:10px}
+  .board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 10px 12px}
+  .popbox{margin:0;border-radius:16px}
+  #pop{padding:10px}
+}
+
 </style>
 </head>
 <body>
@@ -406,11 +561,14 @@ body.isadmin .admTab{display:inline-block!important}
 </aside>
 <div id="content">
 <header><div class="hin">
-  <div class="hello">
-    <h1 id="hiTitle">Xin chào</h1>
-    <p id="hiSub">Hôm nay còn máy nào cần lên bài?</p>
+  <div class="hbrand"><img src="data:image/webp;base64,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" alt=""><span>Salex <b>A.I</b></span></div>
+  <div class="hsearch"><span>🔍</span><input id="q" placeholder="Tìm máy…" oninput="UI.list()"></div>
+  <div class="seg3 tabs" id="mainTabs">
+    <button data-v="sell" class="on">Bán hàng</button>
+    <button data-v="cmt">Bình luận</button>
+    <button data-v="cfg">Cài đặt</button>
+    <button data-v="adm" class="admTab">Quản lý</button>
   </div>
-  <div class="hsearch"><span>🔍</span><input id="q" placeholder="Tìm máy trong kho…" oninput="UI.list()"></div>
   <div class="sp" style="flex:1"></div>
   <div class="chip" id="conn">đang nối…</div>
   <button class="b sm" id="acct" onclick="Auth.menu()" style="display:none"></button>
@@ -418,16 +576,24 @@ body.isadmin .admTab{display:inline-block!important}
 
 <main>
 <section class="view on" id="v-sell">
-  <div class="tiles" id="tiles"></div>
-  <div class="split">
-    <!-- CỘT TRÁI -->
-    <div class="pane" id="list">
-      <div class="hd"><b class="ttl">📦 Kho máy</b><div class="sp" style="flex:1"></div>
-        <button class="b sm" id="bMulti" onclick="UI.multi()">Chọn nhiều</button></div>
-      <div id="plist"></div>
+  <div class="wrap2">
+    <aside class="lcol">
+      <div class="lcard" id="cUser"></div>
+      <div class="lcard" id="cCal"></div>
+      <div class="lcard" id="cAsk"></div>
+      <div class="lcard" id="cBreak"></div>
+    </aside>
+    <div class="rpanel">
+      <div class="rhead">
+        <h2 id="rTitle">Kho máy</h2>
+        <div class="seg3" id="segFilter"></div>
+        <div class="navg">
+          <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">☰</button>
+          <button class="today" onclick="UI.filt('due')">Cần đăng hôm nay</button>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
     </div>
-    <!-- CỘT PHẢI -->
-    <div class="pane" id="detail"></div>
   </div>
   <div id="runbar">
     <span id="runinfo" style="font-weight:700"></span>
@@ -567,6 +733,7 @@ body.isadmin .admTab{display:inline-block!important}
   <button data-v="cfg"><i>⚙️</i><span>Cài đặt</span></button>
   <button data-v="adm" class="admTab"><i>🛠️</i><span>Quản lý</span></button>
 </nav>
+<div id="pop" onclick="if(event.target.id==='pop')UI.closePop()"><div class="popbox" id="popbox"></div></div>
 <div class="ov" id="ov"><div class="ovbox" id="ovbox"></div></div>
 <div id="toast"></div>
 <script type="module">
@@ -839,6 +1006,7 @@ const Log = {
   },
   due(pid){ return S.groups.filter(g=>!g.fixed&&groupFits(g,S.phones.find(p=>p.id===pid)||{})&&Log.need(pid,g.id)).length }
 };
+const PC={apple:"pc1",samsung:"pc2",xiaomi:"pc5",oppo:"pc4",vivo:"pc3",huawei:"pc6",other:"pc3"};
 const FAMS={apple:"iPhone",samsung:"Samsung",xiaomi:"Xiaomi",oppo:"OPPO/Realme",vivo:"Vivo",huawei:"Huawei",other:"Khác"};
 function groupFits(g,p){ return (!g.fams||!g.fams.length) ? true : g.fams.includes(p.family) }
 function destsFor(p){ return S.groups.filter(g=>g.fixed||groupFits(g,p)) }
@@ -899,129 +1067,157 @@ const UI = {
       nomkt: S.phones.filter(p=>!Log.at(p.id,"market")).length,
       noimg: S.phones.filter(p=>!p.anh.length).length
     };
-    const xong = S.phones.filter(p=>Log.due(p.id)===0 && Log.at(p.id,"wall") && Log.at(p.id,"market")).length;
-    const pct  = S.phones.length ? Math.round(xong/S.phones.length*100) : 0;
-    $("#tiles").innerHTML = [
-      ["all","Máy còn hàng","trong kho A.I Store"],
-      ["due","Cần đăng","còn nơi chưa đăng"],
-      ["nomkt","Chưa lên Chợ","Marketplace 1 lần/máy"],
-      ["noimg","Thiếu ảnh","chưa dán ảnh nào"]
-    ].map(([k,lb,sub])=>`<button class="tile ${S.filt===k?'on':''}" onclick="UI.filt('${k}')">
-        <span class="go">↗</span>
-        <div class="k">${lb}</div>
-        <div class="v">${n[k]}<small>máy</small></div>
-        <div class="u">${sub}</div></button>`).join("")
-      + `<div class="hero">
-          <div class="k">Tiến độ đăng bài</div>
-          <div class="big"><b>${pct}%</b><span>${xong}/${S.phones.length} máy đã phủ hết nơi đăng</span></div>
-          <div class="hbar"><i style="width:${pct}%"></i></div>
-          <div class="note">${n.due? "Còn "+n.due+" máy cần lên bài hôm nay." : "Mọi máy đã được đăng đủ nơi. 🎉"}</div>
-        </div>`;
-    const L=UI.visible(), box=$("#plist");
+    $("#segFilter").innerHTML = [["all","Tất cả"],["due","Cần đăng"],["nomkt","Chưa lên Chợ"],["noimg","Thiếu ảnh"]]
+      .map(([k,t])=>`<button class="${S.filt===k?'on':''}" onclick="UI.filt('${k}')">${t}${n[k]&&k!=='all'?' '+n[k]:''}</button>`).join("");
+    const L=UI.visible(), box=$("#board");
+    $("#rTitle").textContent = S.multi ? `Đang chọn ${S.sel.size} máy` : "Kho máy";
     if(!L.length){
-      box.innerHTML=`<div class="none"><div class="e">📦</div>${
-        S.phones.length?"Không có máy nào khớp.":"Chưa đọc được kho.<br><button class='b sm p' style='margin-top:10px' onclick=\"UI.go('cfg')\">Mở Cài đặt</button>"}</div>`;
-      return;
-    }
-    box.innerHTML = L.map(p=>{
-      const w=Log.at(p.id,"wall"), m=Log.at(p.id,"market"), d=Log.due(p.id);
-      return `<div class="prow ${S.cur===p.id?'on':''}" onclick="UI.open('${p.id}')">
-        ${S.multi?`<input type="checkbox" class="pick" ${S.sel.has(p.id)?'checked':''} onclick="event.stopPropagation();UI.tick('${p.id}',this.checked)">`:''}
-        <div class="th" style="${p.anh[0]?`background-image:url('${esc(srcOf(p.anh[0]))}')`:''}">${p.anh[0]?'':'📱'}</div>
-        <div class="mid">
-          <div class="n">${esc(p.ten)}</div>
-          <div class="s">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</div>
-          <div class="segs">
-            ${destsFor(p).slice(0,9).map(g=>{
-              const done=!Log.need(p.id,g.id);
-              return `<i class="seg ${done?(g.id==='market'?'mkt':(g.id==='wall'?'wall':'on')):''}"></i>`}).join("")}
-            <span class="cnt">${destsFor(p).filter(g=>!Log.need(p.id,g.id)).length}/${destsFor(p).length} nơi</span>
-            ${p.anh.length?'':'<span class="cnt" style="color:#b45309">· thiếu ảnh</span>'}
+      box.innerHTML=`<div class="none" style="grid-column:1/-1"><div class="e">📦</div>${
+        S.phones.length?"Không có máy nào khớp.":"Chưa đọc được kho.<br><button class='bk' style='margin-top:10px' onclick=\"UI.go('cfg')\">Mở Cài đặt</button>"}</div>`;
+    } else {
+      box.innerHTML = L.map(p=>{
+        const ds=destsFor(p), done=ds.filter(g=>!Log.need(p.id,g.id)).length;
+        return `<button class="pcard ${PC[p.family]||'pc3'} ${S.sel.has(p.id)?'sel':''}"
+            onclick="${S.multi?`UI.tick('${p.id}',!S.sel.has('${p.id}'))`:`UI.open('${p.id}')`}">
+          ${p.anh.length?'':'<span class="warn">thiếu ảnh</span>'}
+          <div class="pr">${money(p.gia)}</div>
+          <div class="nm">${esc(p.ten)}</div>
+          <div class="sp">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?"<br>pin "+esc(p.pin)+"%":""}</div>
+          <div class="bot">
+            <span class="segs">${ds.slice(0,8).map(g=>`<i class="seg ${!Log.need(p.id,g.id)?'done':''}"></i>`).join("")}</span>
+            <span class="cnt">${done}/${ds.length}</span>
           </div>
-        </div>
-        <div class="p">${money(p.gia)}</div>
-      </div>`;
-    }).join("");
+        </button>`}).join("");
+    }
+    UI.side(n);
   },
-  open(id){ S.cur=id; document.body.classList.add("detail"); UI.list(); UI.detail(); window.scrollTo(0,0) },
-  back(){ document.body.classList.remove("detail"); window.scrollTo(0,0) },
+  side(n){
+    /* thẻ người dùng + việc tiếp theo */
+    const me=(S.me&&S.me.ten)||(auth&&auth.currentUser&&(auth.currentUser.email||"").split("@")[0])||"Bạn";
+    const next=S.phones.find(p=>Log.due(p.id)>0||!Log.at(p.id,"wall")||!Log.at(p.id,"market"));
+    $("#cUser").innerHTML = `
+      <div class="ucard">
+        <div class="av">${esc(me.charAt(0))}</div>
+        <div class="grow" style="min-width:0"><div class="n">${esc(me)}</div>
+          <div class="r">${S.demo?"dữ liệu demo":(isAdmin()?"Chủ shop":"Nhân viên bán hàng")}</div></div>
+        <button class="plusbtn" onclick="UI.multi()" title="Chọn nhiều máy">+</button>
+      </div>
+      <div class="subttl">Việc tiếp theo</div>
+      ${next?`<div class="upnext" onclick="UI.open('${next.id}')" style="cursor:pointer">
+          <div class="ic">📣</div>
+          <div class="grow" style="min-width:0"><div class="t">${esc(next.ten)}</div>
+            <div class="s">${money(next.gia)}</div></div>
+          <div class="s">${Log.due(next.id)+(Log.at(next.id,"wall")?0:1)+(Log.at(next.id,"market")?0:1)} nơi</div>
+        </div>`:`<div class="upnext"><div class="ic">✅</div><div class="t">Đã đăng đủ hết</div></div>`}`;
+    UI.cal();
+    /* thẻ hỏi */
+    const q = n.noimg ? ["Thiếu ảnh","Có "+n.noimg+" máy chưa có ảnh nào. Dán ảnh trước khi đăng nhé?","noimg","Xem ngay"]
+            : n.nomkt ? ["Marketplace","Còn "+n.nomkt+" máy chưa lên Chợ. Đăng luôn bây giờ?","nomkt","Đăng ngay"]
+            : n.due   ? ["Hôm nay","Còn "+n.due+" máy cần lên bài. Bắt đầu chứ?","due","Bắt đầu"]
+            : null;
+    $("#cAsk").innerHTML = q ? `
+      <div class="askrow"><span class="tm">${q[0]}</span><span class="pill">⏱ ~${Math.max(1,Math.round((n.due||1)*1.5))} phút</span></div>
+      <div class="askq">${esc(q[1])}</div>
+      <div class="askbtns">
+        <button class="bk" onclick="UI.filt('${q[2]}')">${q[3]}</button>
+        <button class="bw" onclick="UI.filt('all')">Để sau</button>
+      </div>` : `
+      <div class="askrow"><span class="tm">Hôm nay</span><span class="pill">✓ xong</span></div>
+      <div class="askq">Mọi máy đã được đăng đủ nơi. Nghỉ tay thôi.</div>`;
+    /* phân bổ nơi đăng */
+    const cols=["#55b1bd","#7ed1a7","#f09e6c","#c9a7f5","#8fb4f0","#f58fa7"];
+    const rows=S.groups.map((g,i)=>({name:g.name,
+      v:S.phones.filter(p=>Log.at(p.id,g.id)).length, c:cols[i%cols.length]}));
+    const mx=Math.max(1,...rows.map(r=>r.v));
+    $("#cBreak").innerHTML = `<div class="askrow" style="margin-bottom:10px"><b style="font-size:14.5px">Phân bổ nơi đăng</b></div>
+      <div class="brk">${rows.map(r=>`<div class="brkrow">
+        <i class="dt" style="background:${r.c}"></i>
+        <span class="lb">${esc(r.name)}</span>
+        <span class="ln"><i style="width:${Math.round(r.v/mx*100)}%;background:${r.c}"></i></span>
+        <span class="vl">${r.v}</span></div>`).join("")}</div>`;
+  },
+  cal(off){
+    if(off!==undefined) S.calOff=(S.calOff||0)+off;
+    const base=new Date(); base.setDate(1); base.setMonth(base.getMonth()+(S.calOff||0));
+    const y=base.getFullYear(), m=base.getMonth();
+    const first=(new Date(y,m,1).getDay()+6)%7;           // thứ 2 đầu tuần
+    const days=new Date(y,m+1,0).getDate(), prev=new Date(y,m,0).getDate();
+    const today=new Date(); const isT=d=>d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();
+    /* ngày nào có đăng bài */
+    const posted=new Set();
+    Object.values(S.log).forEach(o=>Object.values(o).forEach(t=>{
+      const d=new Date(t); if(d.getMonth()===m&&d.getFullYear()===y) posted.add(d.getDate());
+    }));
+    const MM=["Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6","Tháng 7","Tháng 8","Tháng 9","Tháng 10","Tháng 11","Tháng 12"];
+    let cells="";
+    for(let i=first-1;i>=0;i--) cells+=`<div class="d out">${prev-i}</div>`;
+    for(let d=1;d<=days;d++){
+      const wd=(first+d-1)%7;
+      cells+=`<div class="d ${isT(d)?'today':''} ${wd>=5?'we':''}">${d}${posted.has(d)?'<i class="dot"></i>':''}</div>`;
+    }
+    const rest=(7-((first+days)%7))%7;
+    for(let d=1;d<=rest;d++) cells+=`<div class="d out">${d}</div>`;
+    $("#cCal").innerHTML = `
+      <div class="calhd"><b>${MM[m]} ${y}</b>
+        <span style="display:flex;gap:5px"><button class="rbtn" onclick="UI.cal(-1)">‹</button>
+        <button class="rbtn" onclick="UI.cal(1)">›</button></span></div>
+      <div class="cal">${["T2","T3","T4","T5","T6","T7","CN"].map((w,i)=>`<div class="wd ${i>=5?'we':''}">${w}</div>`).join("")}${cells}</div>`;
+  },
+  open(id){ S.cur=id; UI.list(); UI.detail(); },
+  closePop(){ S.cur=null; $("#pop").className=""; UI.list() },
+  back(){ UI.closePop() },
   multi(on){
     S.multi = (on===undefined) ? !S.multi : on;
-    if(!S.multi) S.sel.clear();
-    $("#bMulti").textContent = S.multi?"Xong":"Chọn nhiều";
-    $("#bMulti").className = "b sm"+(S.multi?" i":"");
+    if(!S.multi) S.sel.clear(); else UI.closePop();
     UI.runbar(); UI.list();
   },
-  tick(id,on){ on?S.sel.add(id):S.sel.delete(id); UI.runbar() },
+  tick(id,on){ on?S.sel.add(id):S.sel.delete(id); UI.runbar(); UI.list() },
   runbar(){
-    const b=$("#runbar"); b.className = (S.multi&&S.sel.size)?"on":"";
-    $("#runinfo").textContent = `${S.sel.size} máy đã chọn`;
+    const b=$("#runbar"); b.className=(S.multi&&S.sel.size)?"on":"";
+    $("#runinfo").textContent=`${S.sel.size} máy đã chọn`;
   },
   detail(){
-    const box=$("#detail"), p=S.phones.find(x=>x.id===S.cur);
-    if(!p){ box.innerHTML=`<div class="none"><div class="e">👈</div>Chọn một máy bên trái để đăng bán.</div>`; return }
-    const dests=destsFor(p);
-    box.innerHTML = `
-    <div class="dhd">
-      <div class="row">
-        <button class="b sm" onclick="UI.back()" id="bBack">←</button>
-        <div class="grow">
-          <div class="dname">${esc(p.ten)}</div>
-          <div class="dmeta">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}${p.tinhtrang?" · "+esc(p.tinhtrang):""}</div>
-          <div class="dprice">${money(p.gia)}${p.giacu?`<s>${money(p.giacu)}</s>`:""}</div>
-        </div>
+    const p=S.phones.find(x=>x.id===S.cur);
+    if(!p){ $("#pop").className=""; return }
+    const ds=destsFor(p);
+    const T=["t1","t2","t3","t4","t5"];
+    $("#popbox").innerHTML = `
+      <div class="pophd">
+        <h3>${esc(p.ten)}</h3>
+        <button class="rbtn" onclick="UI.closePop()">✕</button>
       </div>
-    </div>
-    <div class="sect" id="dropzone">
-      <div class="row" style="margin-bottom:6px">
-        <div class="lbl grow" style="margin:0">Ảnh${p.anh.length?` · ${p.anh.length}`:""}</div>
-        ${p.anh.length?`<button class="b sm" onclick="Img.dl('${p.id}')">⬇ Tải về máy</button>`:''}
+      <div class="fld2"><span class="ic">📱</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span></div>
+      <div class="fld2"><span class="ic">💰</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
+      ${p.tinhtrang?`<div class="fld2"><span class="ic">✨</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
+
+      <div class="popimgs">
+        ${p.anh.map((u,i)=>`<img src="${esc(srcOf(u))}" onclick="Img.del('${p.id}',${i})" title="bấm để xóa">`).join("")}
+        <div class="add" onclick="Img.pick('${p.id}')" title="Thêm ảnh">+</div>
+        <div class="add" id="btnCam" onclick="Img.cam('${p.id}')" title="Chụp ảnh">📷</div>
       </div>
-      <div class="drop" id="drop">
-        <div class="imgs">
-          ${p.anh.map((u,i)=>`<div class="ithumb"><img src="${esc(srcOf(u))}" loading="lazy">
-            <span class="x" onclick="Img.del('${p.id}',${i})">✕</span></div>`).join("")}
-        </div>
-        <div class="row" style="margin-top:${p.anh.length?'9px':'0'}">
-          <button class="b sm" onclick="Img.pick('${p.id}')">🖼️ Chọn ảnh</button>
-          <button class="b sm" id="btnCam" onclick="Img.cam('${p.id}')">📷 Chụp ảnh</button>
-          <a href="#" class="xs" onclick="event.preventDefault();Img.link('${p.id}')">dán link</a>
-        </div>
-        <div class="xs onlyPC" style="margin-top:7px">Zalo: chuột phải ảnh → <b>Sao chép</b> → bấm vào khung này → <b>Ctrl+V</b>. Hoặc kéo thả ảnh vào đây.</div>
-      </div>
-    </div>
-    <div class="sect">
-      <div class="row" style="margin-bottom:7px">
-        <div class="lbl grow" style="margin:0">Nội dung bài</div>
-        <select id="selTpl" onchange="UI.cap()" style="width:auto;padding:4px 8px;font-size:12.5px">
+      ${p.anh.length?`<div class="xs" style="margin-bottom:8px"><a href="#" onclick="event.preventDefault();Img.dl('${p.id}')">⬇ Tải ${p.anh.length} ảnh về máy</a></div>`
+                    :`<div class="xs onlyPC" style="margin-bottom:8px">Zalo: chuột phải ảnh → <b>Sao chép</b> → bấm vào đây → <b>Ctrl+V</b></div>`}
+
+      <div class="fld2" style="padding:9px 11px">
+        <span class="ic">📝</span>
+        <select id="selTpl" onchange="UI.cap()" class="grow" style="background:none;border:none">
           ${S.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
         </select>
-        <button class="b sm" onclick="UI.cap(1)">🎲 Đổi chữ</button>
-        <button class="b sm i" onclick="UI.copyCap()">📋 Copy <kbd style="background:#fff3;border-color:#fff6;color:#fff">C</kbd></button>
+        <button class="bw" style="padding:5px 10px;font-size:12px" onclick="UI.cap(1)">🎲</button>
       </div>
-      <textarea class="cap" id="capBox"></textarea>
-    </div>
-    <div class="sect">
-      <div class="lbl">Bấm 1 nơi → tự copy chữ + mở Facebook + đánh dấu đã đăng</div>
-      <div class="dests">
-        ${dests.map(g=>{
-          const last=Log.at(p.id,g.id), can=Log.need(p.id,g.id);
-          const ic = g.id==="wall"?"👤":(g.id==="market"?"🏷️":"👥");
-          let st = can ? (last?("đăng lại được · "+ago(last)):"chưa đăng") :
-                   (g.once?"đã lên Market "+ago(last):"chờ "+Math.max(1,Math.ceil(g.cycle-(Date.now()-last)/DAY))+" ngày nữa");
-          return `<button class="dest ${last&&!can?'done':''} ${can?'':'wait'} ${g.id==='market'?'mkt':''}"
-            onclick="Post.go('${p.id}','${g.id}')" oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')">
-            <div class="ic">${ic}</div>
-            <div class="tt"><div class="t1">${esc(g.name)}</div><div class="t2">${st}</div></div>
-            ${last?`<span class="xs" onclick="event.stopPropagation();Post.undo('${p.id}','${g.id}')" title="bỏ đánh dấu">✕</span>`:''}
-          </button>`}).join("")}
+      <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
+
+      <div class="subttl" style="margin:0 0 7px">Bấm 1 nơi → copy chữ + mở Facebook + đánh dấu</div>
+      <div class="tags">
+        ${ds.map((g,i)=>{
+          const done=!Log.need(p.id,g.id);
+          return `<button class="tag ${T[i%5]} ${done?'done':''}" onclick="Post.go('${p.id}','${g.id}')"
+              oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')" title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
+            ${done?'<span class="ck">✓</span>':''}${esc(g.name)}</button>`}).join("")}
       </div>
-      ${dests.length<=2?'<p class="xs" style="margin-top:9px">Chưa có hội nhóm nào. Thêm ở <b>Cài đặt → Nơi đăng</b>.</p>':''}
-    </div>`;
-    UI.cap(); UI.dropzone(p.id);
-    if(p.anh.some(u=>u.startsWith("idb:"))) hydrate(p.anh).then(()=>{
-      $$("#drop img").forEach((im,i)=>{ const s=srcOf(p.anh[i]); if(s&&im.src!==s) im.src=s });
-    });
+      <button class="bkfull" onclick="UI.copyCap()">📋 Sao chép nội dung</button>`;
+    $("#pop").className="on";
+    UI.cap();
   },
   cap(reroll){
     const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
@@ -1444,7 +1640,7 @@ UI.cmtPhones=()=>{ const s=$("#cmtPhone"); if(!s)return; const v=s.value;
 
 /* ===================== CÀI ĐẶT ===================== */
 const Me = {
-  set(k,v){ S.me[k]=v; persist(["me"]); if(k==="ten") UI.whoBox(v||"—",(auth&&auth.currentUser&&auth.currentUser.email)||""); clearTimeout(Me.t); Me.t=setTimeout(()=>UI.detail(),400) }
+  set(k,v){ S.me[k]=v; persist(["me"]); if(k==="ten") UI.list(); clearTimeout(Me.t); Me.t=setTimeout(()=>UI.detail(),400) }
 };
 const Adm = {
   add(){
@@ -1502,13 +1698,7 @@ UI.admins=()=>{
     ${x.fixed?'<span class="xs">chủ shop</span>':`<button class="b xs dang" style="padding:3px 8px" onclick="Adm.del('${esc(x.e)}')">Bỏ</button>`}
   </div>`).join("");
 };
-UI.whoBox=(name,mail)=>{
-  $("#sAv").textContent=(name||"?").trim().charAt(0)||"?";
-  $("#sAv").title=(name||"")+(mail?" · "+mail:"");
-  const g=new Date().getHours();
-  const loi = g<11?"Chào buổi sáng":(g<14?"Chào buổi trưa":(g<18?"Chào buổi chiều":"Chào buổi tối"));
-  $("#hiTitle").textContent = `${loi}, ${name||"bạn"}`;
-};
+UI.whoBox=(name,mail)=>{ UI.list() };
 UI.role=()=>{
   document.body.classList.toggle("isadmin", isAdmin());
   $("#staffNote").style.display = isAdmin()?"none":"block";
