@@ -570,6 +570,10 @@ main{padding:14px 18px 22px;background:#fff}
   .fline select{flex:1 1 130px}
   .fline input{flex:1 1 100%;order:9}
 }
+
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--ind);border-radius:50%;
+  margin:0 auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -751,6 +755,11 @@ main{padding:14px 18px 22px;background:#fff}
       <div style="font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--amber);margin-top:6px">Salex <b style="color:var(--ind)">A.I</b></div>
       <div class="xs" style="letter-spacing:1.6px;text-transform:uppercase;font-size:10px">Smart Assistant</div>
     </div>
+    <div id="gBusy" style="text-align:center;padding:6px 0 10px">
+      <div class="spin"></div>
+      <div class="xs" style="margin-top:9px">Đang vào…</div>
+    </div>
+    <div id="gForm" style="display:none">
     <p class="xs" style="margin:0 0 16px">Đăng nhập bằng tài khoản A.I Store. Mỗi tài khoản có mẫu bài, SĐT và hội nhóm riêng.</p>
     <div class="fld"><label>Email</label><input id="gEmail" type="email" autocomplete="username" onkeydown="if(event.key==='Enter')Auth.login()"></div>
     <div class="fld"><label>Mật khẩu</label><input id="gPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')Auth.login()"></div>
@@ -760,6 +769,7 @@ main{padding:14px 18px 22px;background:#fff}
     <div id="gMsg" class="xs" style="margin-top:10px;min-height:17px"></div>
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
     <button class="b wide" onclick="Auth.demo()">Xem thử với dữ liệu demo</button>
+    </div>
   </div>
 </div>
 <div id="copyBar">
@@ -783,7 +793,7 @@ async function loadFirebase(){
   const base = "https://www.gstatic.com/firebasejs/10.12.2/";
   const [a,f,u,st] = await Promise.all([ import(base+"firebase-app.js"), import(base+"firebase-firestore.js"),
                                       import(base+"firebase-auth.js"), import(base+"firebase-storage.js") ]);
-  FB = { initializeApp:a.initializeApp, getFirestore:f.getFirestore, collection:f.collection,
+  FB = { initializeApp:a.initializeApp, getApps:a.getApps, getApp:a.getApp, getFirestore:f.getFirestore, collection:f.collection,
          getDocs:f.getDocs, doc:f.doc, getDoc:f.getDoc, setDoc:f.setDoc, onSnapshot:f.onSnapshot,
          getAuth:u.getAuth, signIn:u.signInWithEmailAndPassword, onAuth:u.onAuthStateChanged, signOut:u.signOut,
          persistence:u.browserLocalPersistence, setPersistence:u.setPersistence,
@@ -1889,6 +1899,8 @@ UI.cfg=()=>{
 /* ===================== TÀI KHOẢN ===================== */
 const Auth = {
   /* nhớ tài khoản: lưu trên máy này, không gửi đi đâu ngoài Firebase khi đăng nhập */
+  showForm(){ const b=$("#gBusy"), f=$("#gForm"); if(b)b.style.display="none"; if(f)f.style.display="block" },
+  busy(){ const b=$("#gBusy"), f=$("#gForm"); if(b)b.style.display="block"; if(f)f.style.display="none" },
   recall(){
     const r=LS.get("remember",null);
     $("#gRemember").checked = !!r;
@@ -1929,8 +1941,9 @@ const Auth = {
         <button class="b" onclick="ovClose()">Đóng</button></div></div>`);
   },
   async out(){
+    if(!confirm("Đăng xuất khỏi tài khoản này?")) return;
     ovClose();
-    if(!LS.get("remember",null)) LS.set("remember",null);
+    LS.set("remember",null); Auth.tried=true;
     if(unsub){ try{unsub()}catch(e){} unsub=null }
     if(S.demo){ S.demo=false; UID=null; location.reload(); return }
     try{ await FB.signOut(auth) }catch(e){}
@@ -1941,16 +1954,17 @@ const Auth = {
 /* ===================== KHỞI ĐỘNG ===================== */
 async function boot(){
   const c=$("#conn"), gate=$("#gate");
-  gate.style.display="grid"; Auth.recall();
+  gate.style.display="grid"; Auth.busy(); Auth.recall();
   try{
     await loadFirebase();
-    const app=FB.initializeApp(CFG.firebase,"db_"+Date.now());
+    const app = FB.getApps().length ? FB.getApp("salex") : FB.initializeApp(CFG.firebase,"salex");
     db=FB.getFirestore(app); stg=FB.getStorage(app); auth=FB.getAuth(app);
     try{ await FB.setPersistence(auth,FB.persistence) }catch(e){}
     fbOk=true;
     c.className="chip"; c.textContent="đang kiểm tra…";
   }catch(e){
     c.className="chip r"; c.textContent="không tải được Firebase";
+    Auth.showForm();
     $("#gMsg").innerHTML='<span style="color:var(--red)">Không tải được Firebase — kiểm tra mạng</span>';
     return;
   }
@@ -1960,6 +1974,14 @@ async function boot(){
       gate.style.display="grid"; $("#acct").style.display="none";
       Auth.recall();
       c.className="chip"; c.textContent="chưa đăng nhập";
+      /* đã tick ghi nhớ thì tự đăng nhập lại, không bắt gõ lại */
+      const r=LS.get("remember",null);
+      if(r && r.em && r.pw && !Auth.tried){
+        Auth.tried=true; Auth.busy();
+        try{ await FB.signIn(auth,r.em,r.pw); return }
+        catch(e){ $("#gMsg").innerHTML='<span style="color:var(--red)">Tài khoản đã đổi mật khẩu, đăng nhập lại nhé</span>' }
+      }
+      Auth.showForm();
       return;
     }
     UID=user.uid;
