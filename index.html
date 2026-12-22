@@ -666,6 +666,8 @@ html[data-theme="dark"] .fbic{background:#2563eb}
 .dlgbtns button.go{background:var(--ind);border-color:var(--ind);color:#fff}
 .dlgbtns button.go:hover{filter:brightness(1.05)}
 .dlgbtns button.go.bad{background:var(--red);border-color:var(--red)}
+.extchip{border:1px solid var(--ok);background:var(--ok-bg);color:var(--ok);
+  border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .thbtn.auto{border-color:var(--ind);color:var(--ind)}
 .thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;flex:none;color:var(--t2)}
@@ -708,7 +710,8 @@ html[data-theme="dark"] .fbic{background:#2563eb}
     <button data-v="adm" class="admTab">Quản lý</button>
   </div>
   <div class="sp" style="flex:1"></div>
-  <button class="thbtn" id="thBtn" onclick="Theme.toggle()"></button>
+  <span class="extchip" id="extChip" style="display:none" title="Tiện ích Chrome đang bật: bài và ảnh được điền sẵn vào Facebook">tự điền</span>
+        <button class="thbtn" id="thBtn" onclick="Theme.toggle()"></button>
   <div class="chip" id="conn">đang nối…</div>
   <button class="b sm" id="acct" onclick="Auth.menu()" style="display:none"></button>
 </div></header>
@@ -1600,6 +1603,34 @@ const UI = {
 };
 
 /* ===================== ĐĂNG 1 CHẠM ===================== */
+/* ===== cầu nối với tiện ích Chrome "Salex A.I — Điền bài Facebook" ===== */
+const Ext = {
+  has(){ return document.documentElement.getAttribute("data-salex-ext")==="1" },
+  /* lấy ảnh của máy ra dạng link http hoặc data: để tiện ích thả vào Facebook */
+  async imgs(p){
+    const out=[];
+    for(const u of (p.anh||[]).slice(0,10)){
+      if(!u.startsWith("idb:")){ out.push(u); continue }
+      try{
+        const b=await IDB.get(u.slice(4)); if(!b) continue;
+        out.push(await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b) }));
+      }catch(e){}
+    }
+    return out;
+  },
+  send(url,text,imgs){
+    return new Promise(res=>{
+      let done=false;
+      const on=ev=>{ const d=ev.data;
+        if(!d||d.__salex!=="ack") return;
+        done=true; window.removeEventListener("message",on); res(!!d.ok) };
+      window.addEventListener("message",on);
+      window.postMessage({__salex:"post",url,text,imgs},"*");
+      setTimeout(()=>{ if(!done){ window.removeEventListener("message",on); res(false) } },8000);
+    });
+  }
+};
+
 const Post = {
   async go(pid,gid){
     const p=S.phones.find(x=>x.id===pid), g=S.groups.find(x=>x.id===gid);
@@ -1607,8 +1638,21 @@ const Post = {
     if(g.once && Log.at(pid,gid)){
       if(!await Dlg.ok("Máy này đã lên Marketplace rồi",{note:"Marketplace chỉ cho đăng 1 lần mỗi máy. Vẫn mở để đăng lại?",yes:"Vẫn mở",icon:"tag"})) return }
     const cap = (S.cur===pid && $("#capBox")) ? $("#capBox").value : fill(tplFor(gid),p);
-    await copy(cap);
-    window.open(g.url||"https://www.facebook.com/","_blank","noopener");
+    const url = g.url||"https://www.facebook.com/";
+    await copy(cap);                       // luôn copy, để còn dán tay khi cần
+
+    if(Ext.has()){
+      toast("Đang mở "+g.name+" và điền sẵn bài…");
+      const imgs = await Ext.imgs(p);
+      const ok   = await Ext.send(url, cap, imgs);
+      if(ok){
+        Log.mark(pid,gid); UI.list(); UI.detail();
+        toast("Đã mở "+g.name+" · bài và "+imgs.length+" ảnh điền sẵn");
+        return;
+      }
+      toast("Tiện ích không phản hồi, mở theo cách thường");
+    }
+    window.open(url,"_blank","noopener");
     Log.mark(pid,gid);
     UI.list(); UI.detail();
     toast("Đã copy + mở "+g.name+" · đã đánh dấu");
@@ -2347,7 +2391,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Ext,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
