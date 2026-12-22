@@ -519,6 +519,18 @@ main{padding:14px 18px 22px;background:#fff}
 .fld2 .grow{font-weight:500}
 .fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.dlist{border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:9px 0 0}
+.drow{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;
+  padding:0 12px;height:40px;border:none;border-top:1px solid var(--line);
+  background:var(--card);color:var(--t);font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.drow:first-child{border-top:none}
+.drow:hover{background:var(--soft)}
+.drow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dot{width:17px;height:17px;border-radius:50%;flex:none;background:var(--soft);
+  border:1px solid var(--bd);display:grid;place-items:center;font-size:10px;color:transparent}
+.drow.done{color:var(--t3);font-weight:500}
+.drow.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.drow.done .nm{text-decoration:line-through;text-decoration-color:var(--t3)}
 .tag{border:none;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#1b1b1b;
   display:inline-flex;align-items:center;gap:6px}
 .tag.t1{background:var(--p1)}.tag.t2{background:var(--p2)}.tag.t3{background:var(--p5)}
@@ -1556,24 +1568,25 @@ const UI = {
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
 
       <div class="subttl" style="margin:0 0 7px">Bấm 1 nơi → copy chữ + mở Facebook + đánh dấu</div>
-      <div class="tags">${UI.tagsOf(p, ds.filter(g=>g.fixed), T)}</div>
+      ${UI.tagsOf(p, ds.filter(g=>g.fixed), T)}
       ${bk.length?`<div class="fld2" style="padding:9px 11px;margin-top:9px">
         <span class="ic">${SVG.users}</span>
         <select id="selBk" class="grow" style="background:none;border:none" onchange="UI.bk(this.value)">
           ${bk.map(b=>`<option value="${b.key}" ${b.key===bkey?"selected":""}>${esc(b.lb)} · ${b.gs.length} nhóm</option>`).join("")}
         </select></div>
-      <div class="tags" id="tagsGrp" style="margin-top:8px">${UI.tagsOf(p, (bk.find(b=>b.key===bkey)||bk[0]).gs, T)}</div>`:""}
+      <div id="tagsGrp">${UI.tagsOf(p, (bk.find(b=>b.key===bkey)||bk[0]).gs, T)}</div>`:""}
       <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>`;
     $("#pop").className="on";
     UI.cap();
   },
   tagsOf(p, list, T){
-    return list.map((g,i)=>{
+    if(!list.length) return '<span class="xs">Rổ này chưa có nhóm nào.</span>';
+    return `<div class="dlist">` + list.map(g=>{
       const done=!Log.need(p.id,g.id);
-      return `<button class="tag ${T[i%5]} ${done?'done':''}" onclick="Post.go('${p.id}','${g.id}')"
-          oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')" title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
-        ${done?'<span class="ck">✓</span>':''}${esc(g.name)}</button>`}).join("")
-      || '<span class="xs">Rổ này chưa có nhóm nào.</span>';
+      return `<button class="drow ${done?'done':''}" onclick="Post.go('${p.id}','${g.id}')"
+          oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')"
+          title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
+        <span class="dot">✓</span><span class="nm">${esc(g.name)}</span></button>`}).join("") + `</div>`;
   },
   bk(k){
     S.bk=k; LS.set("bk",k);
