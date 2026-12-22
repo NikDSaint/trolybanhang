@@ -644,6 +644,9 @@ html[data-theme="dark"] .tile.on{background:#3a2210}
 html[data-theme="dark"] #detail .dhd,html[data-theme="dark"] #detail .sect,
 html[data-theme="dark"] #copyBar{background:var(--card);border-color:var(--line)}
 html[data-theme="dark"] .fbic{background:#2563eb}
+.hidchip{border:1px solid var(--amber);background:var(--warn-bg);color:var(--amber);
+  border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.hidchip:hover{filter:brightness(.96)}
 .thbtn.auto{border-color:var(--ind);color:var(--ind)}
 .thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;flex:none;color:var(--t2)}
@@ -703,6 +706,7 @@ html[data-theme="dark"] .fbic{background:#2563eb}
     <div class="rpanel">
       <div class="rhead">
         <h2 id="rTitle">Kho máy</h2>
+        <button class="hidchip" id="hidChip" onclick="UI.hidWhy()" style="display:none"></button>
         <div class="seg3" id="segFilter"></div>
         <div class="navg">
           <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">≡</button>
@@ -1061,6 +1065,14 @@ function normalize(raw, id){
 
 
 /* Lọc đúng như A.I Store: chỉ máy còn hàng, kho shop, không phải linh kiện */
+/* lý do một máy bị ẩn khỏi app bán hàng (để đối chiếu với kho A.I Store) */
+function hideWhy(p){
+  if(/^sold-partner-/i.test(p.id)) return "bản ghi bán qua đối tác (sold-partner)";
+  if(p.trangthai !== "AVAILABLE")  return "trạng thái trong kho là "+(p.trangthai||"(trống)")+", không phải AVAILABLE";
+  if(CFG.noParts   && /linh\s*ki[eệ]n/i.test(p.brand)) return "hãng ghi là Linh kiện";
+  if(CFG.onlyStore && p.warehouse && p.warehouse!=="STORE") return "đang ở kho khác: "+p.warehouse;
+  return "";
+}
 function isAvail(p){
   if(p.trangthai !== "AVAILABLE") return false;
   if(/^sold-partner-/i.test(p.id))  return false;
@@ -1275,11 +1287,14 @@ function tplFor(tid){
 
 /* ===================== KHO (realtime) ===================== */
 function applyDocs(docs){
-  S.phones = docs.map(d=>normalize(d.__raw,d.id)).filter(isAvail)
-                 .sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
+  const all = docs.map(d=>normalize(d.__raw,d.id));
+  S.phones = all.filter(isAvail).sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
+  S.hidden = all.filter(p=>!isAvail(p)).map(p=>({ten:p.ten, gia:p.gia, why:hideWhy(p)}))
+                .sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
+  S.total  = all.length;
   if(S.cur && !S.phones.some(p=>p.id===S.cur)) S.cur=null;
   const c=$("#conn"); c.className="chip g"; c.textContent=S.phones.length+" máy · đồng bộ";
-  UI.list(); UI.detail(); UI.cmtPhones();
+  UI.list(); UI.detail(); UI.cmtPhones(); UI.hid();
   const off=S.phones.flatMap(p=>p.anh).filter(u=>u.startsWith("idb:")&&!localURL.has(u));
   if(off.length) hydrate(off).then(()=>{ UI.list(); UI.detail() });
 }
@@ -1770,6 +1785,26 @@ UI.accs=()=>{
       ${S.accs.length>1?`<button class="rbtn" onclick="event.stopPropagation();Acc.del('${a.id}')" title="Xóa">${SVG.close}</button>`:''}
     </div>`}).join("");
 };
+UI.hid=()=>{
+  const c=$("#hidChip"); if(!c) return;
+  const n=(S.hidden||[]).length;
+  if(!n || S.demo){ c.style.display="none"; return }
+  c.style.display=""; c.textContent = n+" máy bị ẩn";
+};
+UI.hidWhy=()=>{
+  const rows=(S.hidden||[]).map(x=>`<tr><td style="padding:7px 10px;border-top:1px solid var(--line)">${esc(x.ten)}</td>
+    <td class="xs" style="padding:7px 10px;border-top:1px solid var(--line)">${esc(x.why||"—")}</td></tr>`).join("");
+  ov(`<div style="padding:18px 20px">
+    <div class="row"><h3 class="grow">Máy có trong kho nhưng không hiện ở đây</h3>
+      <button class="b sm" onclick="ovClose()">Đóng</button></div>
+    <p class="xs" style="margin:6px 0 12px">Kho A.I Store đang có <b>${S.total||0}</b> bản ghi, app bán hàng hiện <b>${S.phones.length}</b>.
+      ${(S.hidden||[]).length} bản ghi dưới đây bị lọc ra:</p>
+    <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:13.5px">${rows}</table></div>
+    <p class="xs" style="margin-top:11px">Muốn hiện máy ở kho khác hoặc linh kiện thì tắt bộ lọc trong <b>Quản lý → Thiết lập web app</b>.
+      Máy sai trạng thái thì sửa bên A.I Store, app này tự cập nhật ngay.</p>
+  </div>`);
+};
 UI.grps=()=>{
   const cur=actAcc();
   const t=$("#grpTitle"); if(t) t.textContent = cur ? "Nhóm của "+cur.name : "Nhóm bán hàng";
@@ -2240,7 +2275,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
