@@ -395,6 +395,8 @@ body.isadmin .admTab{display:inline-block!important}
 /* ==================== BỐ CỤC KIỂU EVENTIME ==================== */
 :root{
   --p1:#94e6f1; --p2:#9befb5; --p3:#b4c8ff; --p4:#e9c6ff; --p5:#fed698; --p6:#ffc9c9;
+  --c1:#94e6f1; --c2:#9befb5; --c3:#b4c8ff; --c4:#e9c6ff; --c5:#fed698; --c6:#ffc9c9; --c7:#ffe59b;
+  --c8:#c6f0d8; --c9:#d3d0ff; --c10:#ffd0b0; --c11:#b9e8ff; --c12:#f6c9dd; --c13:#d8eda0; --c14:#cfe0f5;
   --blk:#1b1b1b; --soft:#f5f6f7; --bd:#f0f1f2;
 }
 body{background:#fff}
@@ -498,8 +500,10 @@ main{padding:14px 18px 22px;background:#fff}
 .pcard .cnt{font-size:10.5px;opacity:.7;margin-left:3px}
 .pcard .warn{position:absolute;top:9px;right:9px;font-size:11px;background:rgba(255,255,255,.75);
   border-radius:99px;padding:1px 7px;font-weight:600}
-.pc1{background:var(--p1)}.pc2{background:var(--p2)}.pc3{background:var(--p3)}
-.pc4{background:var(--p4)}.pc5{background:var(--p5)}.pc6{background:var(--p6)}
+.pc1{background:var(--c1)}.pc2{background:var(--c2)}.pc3{background:var(--c3)}.pc4{background:var(--c4)}
+.pc5{background:var(--c5)}.pc6{background:var(--c6)}.pc7{background:var(--c7)}.pc8{background:var(--c8)}
+.pc9{background:var(--c9)}.pc10{background:var(--c10)}.pc11{background:var(--c11)}.pc12{background:var(--c12)}
+.pc13{background:var(--c13)}.pc14{background:var(--c14)}
 
 /* popover chi tiết */
 #pop{position:fixed;inset:0;z-index:120;display:none;background:rgba(20,20,20,.18);padding:18px;overflow:auto}
@@ -574,6 +578,72 @@ main{padding:14px 18px 22px;background:#fff}
 .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--ind);border-radius:50%;
   margin:0 auto;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ==================== DARK MODE ==================== */
+html[data-theme="dark"]{
+  --bg:#0f1115; --card:#171a21; --line:#262a33; --line2:#39404d; --bd:#242830; --soft:#1e222a;
+  --t:#e8eaef; --t2:#9aa2b1; --t3:#6f7787;
+  --ink:#e8eaef; --blk:#f2f3f5;
+  --ind:#ff8a3d; --ind-bg:#3a2210; --amber:#ff8a3d;
+  --ok:#ff8a3d; --ok-bg:#3a2210; --warn:#e8a33d; --warn-bg:#3a2d10;
+  --mkt:#a98cff; --mkt-bg:#2a2342; --red:#ff6b6b; --red-bg:#3a1c1c;
+  --or1:#f97316; --or2:#fb923c;
+  --c1:#1d4f5a; --c2:#1f5236; --c3:#28386b; --c4:#4a2a5c; --c5:#5e4318; --c6:#5c2b2b; --c7:#5c4b16;
+  --c8:#1f4f3b; --c9:#312c63; --c10:#5c3a20; --c11:#1d4560; --c12:#55283f; --c13:#3f5120; --c14:#2a3c57;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--t)}
+html[data-theme="dark"] .app,html[data-theme="dark"] #content{background:var(--bg)}
+html[data-theme="dark"] header{background:var(--bg)}
+html[data-theme="dark"] .lcard,html[data-theme="dark"] .rpanel,html[data-theme="dark"] .card2,
+html[data-theme="dark"] .pane,html[data-theme="dark"] .popbox,html[data-theme="dark"] .ovbox,
+html[data-theme="dark"] .footcard{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .pcard{color:#f2f4f8}
+html[data-theme="dark"] .pcard .seg{background:rgba(255,255,255,.2)}
+html[data-theme="dark"] .pcard .seg.done{background:#fff}
+html[data-theme="dark"] .pcard .warn{background:rgba(0,0,0,.45);color:#ffd9bb}
+html[data-theme="dark"] .b,html[data-theme="dark"] .bw,html[data-theme="dark"] input,
+html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .icsel,
+html[data-theme="dark"] .icbtn,html[data-theme="dark"] .rbtn,html[data-theme="dark"] .navg .today,
+html[data-theme="dark"] .upnext{background:var(--card);border-color:var(--line);color:var(--t)}
+html[data-theme="dark"] .bk,html[data-theme="dark"] .bkfull,html[data-theme="dark"] .b.p,
+html[data-theme="dark"] .b.i{background:var(--ind);border-color:var(--ind);color:#20120a}
+html[data-theme="dark"] .bk:hover,html[data-theme="dark"] .bkfull:hover{background:#ffa05f}
+html[data-theme="dark"] .b.ok{background:#e8eaef;border-color:#e8eaef;color:#16181d}
+html[data-theme="dark"] .seg3{background:var(--soft)}
+html[data-theme="dark"] .seg3 button.on{background:var(--card);color:var(--t);box-shadow:0 1px 2px #0006}
+html[data-theme="dark"] .hsearch{background:var(--soft);border-color:transparent}
+html[data-theme="dark"] .prevbox,html[data-theme="dark"] .fld2,html[data-theme="dark"] .cap,
+html[data-theme="dark"] .drop{background:var(--soft);border-color:var(--line);color:var(--t)}
+html[data-theme="dark"] .cal .d.today{background:#e8eaef;color:#16181d}
+html[data-theme="dark"] .cal .d.out{color:#454b57}
+html[data-theme="dark"] #pop{background:rgba(0,0,0,.55)}
+html[data-theme="dark"] .tag{color:#f2f4f8}
+html[data-theme="dark"] .tag.t1{background:var(--c1)}html[data-theme="dark"] .tag.t2{background:var(--c2)}
+html[data-theme="dark"] .tag.t3{background:var(--c5)}html[data-theme="dark"] .tag.t4{background:var(--c4)}
+html[data-theme="dark"] .tag.t5{background:var(--c3)}
+html[data-theme="dark"] .tag .ck{background:#0f1115;color:#fff}
+html[data-theme="dark"] #bnav{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] #toast{background:#e8eaef;color:#16181d}
+html[data-theme="dark"] .prow:hover{background:var(--soft)}
+html[data-theme="dark"] #gate{background:var(--bg)}
+html[data-theme="dark"] .spin{border-color:var(--line);border-top-color:var(--ind)}
+html[data-theme="dark"] .plusbtn{background:var(--ind);color:#20120a}
+html[data-theme="dark"] .fbic{background:#2563eb}
+.thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;flex:none;color:var(--t2)}
+.thbtn:hover{border-color:var(--ind);color:var(--ind)}
+.ico{width:18px;height:18px;display:block}
+.ico-sm{width:15px;height:15px}
+#bnav button .ico{width:21px;height:21px}
+.hsearch .ico{width:16px;height:16px;color:var(--t3)}
+.upnext .ic .ico,.fld2 .ic .ico{width:16px;height:16px}
+.btnico{display:inline-flex;align-items:center;gap:7px}
+.accrow{display:flex;align-items:center;gap:9px;border:1px solid var(--bd);border-radius:13px;
+  padding:9px 10px;margin-bottom:7px;cursor:pointer}
+.accrow:hover{border-color:var(--line2)}
+.accrow.on{border-color:var(--ind);background:var(--ind-bg)}
+.fbic{width:32px;height:32px;border-radius:10px;background:#1877f2;color:#fff;display:grid;place-items:center;flex:none}
+.fbic .ico{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -592,14 +662,15 @@ main{padding:14px 18px 22px;background:#fff}
 <div id="content">
 <header><div class="hin">
   <div class="hbrand"><img src="data:image/webp;base64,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" alt=""><span>Salex <b>A.I</b></span></div>
-  <div class="hsearch"><span>🔍</span><input id="q" placeholder="Tìm máy…" oninput="UI.list()"></div>
+  <div class="hsearch"><span class="sico"></span><input id="q" placeholder="Tìm máy…" oninput="UI.list()"></div>
   <div class="seg3 tabs" id="mainTabs">
     <button data-v="sell" class="on">Bán hàng</button>
-    <button data-v="cmt">Bình luận</button>
+    <button data-v="cmt">Nhóm bán hàng</button>
     <button data-v="cfg">Thiết lập</button>
     <button data-v="adm" class="admTab">Quản lý</button>
   </div>
   <div class="sp" style="flex:1"></div>
+  <button class="thbtn" id="thBtn" onclick="Theme.toggle()" title="Sáng / Tối"></button>
   <div class="chip" id="conn">đang nối…</div>
   <button class="b sm" id="acct" onclick="Auth.menu()" style="display:none"></button>
 </div></header>
@@ -618,7 +689,7 @@ main{padding:14px 18px 22px;background:#fff}
         <h2 id="rTitle">Kho máy</h2>
         <div class="seg3" id="segFilter"></div>
         <div class="navg">
-          <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">☰</button>
+          <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">≡</button>
           <button class="today" onclick="UI.filt('due')">Cần đăng hôm nay</button>
         </div>
       </div>
@@ -634,18 +705,38 @@ main{padding:14px 18px 22px;background:#fff}
 </section>
 
 <section class="view" id="v-cmt">
-  <div class="split">
-    <div class="pane">
-      <div class="hd"><b class="grow">Nhóm câu</b><button class="b sm" onclick="Cmt.addCat()">+</button></div>
-      <div id="cmtcats"></div>
-    </div>
-    <div class="pane">
-      <div class="hd">
-        <select id="cmtPhone" onchange="Cmt.render()" style="max-width:330px"></select>
-        <div class="sp" style="flex:1"></div>
-        <button class="b sm i" onclick="Cmt.add()">+ Câu mới</button>
+  <div class="split" style="grid-template-columns:270px 1fr">
+    <div>
+      <div class="card2">
+        <div class="row"><h3 class="grow">Tài khoản Facebook</h3>
+          <button class="b sm i" onclick="Acc.add()">+</button></div>
+        <p class="xs" style="margin:5px 0 11px">Mỗi tài khoản có danh sách nhóm riêng. Chọn tài khoản đang dùng, bảng bán hàng sẽ chỉ hiện nhóm của tài khoản đó.</p>
+        <div id="accList"></div>
       </div>
-      <div class="bd" id="cmtlist"></div>
+      <div class="card2">
+        <div class="row"><h3 class="grow">Câu comment dạo</h3>
+          <button class="b sm" onclick="Cmt.addCat()">+ Nhóm câu</button></div>
+        <div id="cmtcats" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card2">
+        <div class="row">
+          <h3 class="grow" id="grpTitle">Nhóm bán hàng</h3>
+          <button class="b sm" onclick="Imp.open()">Đồng bộ từ Facebook</button>
+          <button class="b sm i" onclick="Grp.add()">+ Nhóm</button>
+        </div>
+        <p class="xs" style="margin:5px 0 11px">Chu kỳ = bao nhiêu ngày mới được đăng lại cùng 1 máy. Tick hãng để nhóm chỉ nhận máy hãng đó.</p>
+        <div id="grps"></div>
+      </div>
+      <div class="card2">
+        <div class="row">
+          <select id="cmtPhone" onchange="Cmt.render()" style="max-width:330px"></select>
+          <div class="sp" style="flex:1"></div>
+          <button class="b sm i" onclick="Cmt.add()">+ Câu mới</button>
+        </div>
+        <div id="cmtlist" style="margin-top:10px"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -679,11 +770,6 @@ main{padding:14px 18px 22px;background:#fff}
       </div>
     </div>
     <div>
-      <div class="card2">
-        <div class="row"><h3 class="grow">Nơi đăng</h3><button class="b sm" onclick="Imp.open()">⬇ Nhập từ Facebook</button><button class="b sm i" onclick="Grp.add()">+ Nhóm</button></div>
-        <p class="xs" style="margin:5px 0 11px">Chu kỳ = bao nhiêu ngày mới được đăng lại cùng 1 máy. Tick hãng để nhóm chỉ nhận máy hãng đó. Dùng chung cho cả shop.</p>
-        <div id="grps"></div>
-      </div>
       <div class="card2">
         <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
         <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu] [shop] [sdt] [diachi] [hashtag] [chanbai]</code> · xoay câu <code>{A|B|C}</code>.</p>
@@ -774,13 +860,13 @@ main{padding:14px 18px 22px;background:#fff}
 </div>
 <div id="copyBar">
   <button class="b" onclick="UI.back()">← Danh sách</button>
-  <button class="b i" onclick="UI.copyCap()">📋 Sao chép nội dung</button>
+  <button class="b i" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>
 </div>
 <nav id="bnav">
-  <button data-v="sell" class="on"><i>🛒</i><span>Bán hàng</span></button>
-  <button data-v="cmt"><i>💬</i><span>Bình luận</span></button>
-  <button data-v="cfg"><i>⚙️</i><span>Thiết lập</span></button>
-  <button data-v="adm" class="admTab"><i>🛠️</i><span>Quản lý</span></button>
+  <button data-v="sell" class="on"><i data-ic="cart"></i><span>Bán hàng</span></button>
+  <button data-v="cmt"><i data-ic="users"></i><span>Nhóm bán</span></button>
+  <button data-v="cfg"><i data-ic="sliders"></i><span>Thiết lập</span></button>
+  <button data-v="adm" class="admTab"><i data-ic="shield"></i><span>Quản lý</span></button>
 </nav>
 <div id="pop" onclick="if(event.target.id==='pop')UI.closePop()"><div class="popbox" id="popbox"></div></div>
 <div class="ov" id="ov"><div class="ovbox" id="ovbox"></div></div>
@@ -989,7 +1075,7 @@ CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAUL
 let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
-  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], queue:[], qi:0
+  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0
 };
 const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
   {ic:"",   kind:"sep",    tx:""},
@@ -1031,14 +1117,15 @@ function isAdmin(){
   if(OWNERS.includes(e)) return true;
   return (S.shop.admins||[]).map(x=>String(x).toLowerCase()).includes(e);
 }
-const KEYS = ["groups","tpls","cmts","log","imgs","shop","me","foots"];
+const KEYS = ["groups","tpls","cmts","log","imgs","shop","me","foots","accs"];
 const SEEDS = ()=>({groups:JSON.parse(JSON.stringify(SEED_GROUPS)), tpls:JSON.parse(JSON.stringify(SEED_TPLS)),
                     cmts:JSON.parse(JSON.stringify(SEED_CMTS)), log:{}, imgs:{},
                     shop:{...SEED_SHOP}, me:{...SEED_ME},
-                    foots:JSON.parse(JSON.stringify(SEED_FOOTS))});
+                    foots:JSON.parse(JSON.stringify(SEED_FOOTS)),
+                    accs:[{id:"a1",name:"Tài khoản chính"}]});
 /* Dùng chung cả shop: nhóm, mẫu, ảnh, lịch sử đăng, cấu hình shop.
    Riêng từng người bán: chỉ tên + SĐT để bài đăng ra đúng số của họ. */
-const SHARED = ["imgs","groups","tpls","cmts","log","shop","foots"];
+const SHARED = ["imgs","groups","tpls","cmts","log","shop","foots","accs"];
 const ns = k => SHARED.includes(k) ? "shop" : UID;
 const lk = k => ns(k)+"_"+k;
 
@@ -1060,9 +1147,40 @@ async function loadUserData(){
   if(!S.tpls.length)   S.tpls=seed.tpls;
   if(!S.cmts.length)   S.cmts=seed.cmts;
   if(!S.foots||!S.foots.length) S.foots=seed.foots;
+  if(!S.accs||!S.accs.length)   S.accs=seed.accs;
   S.shop = Object.assign({...SEED_SHOP}, S.shop||{});
   S.me   = Object.assign({...SEED_ME},   S.me||{});
 }
+
+/* ===================== BỘ ICON (SVG nét, không dùng emoji) ===================== */
+const _i=(d,e="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ico">${d}${e}</svg>`;
+const SVG = {
+  cart:   _i('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.2l2.3 11.4a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20 7H5"/>'),
+  users:  _i('<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6"/>'),
+  sliders:_i('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  shield: _i('<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>'),
+  search: _i('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/>'),
+  moon:   _i('<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'),
+  sun:    _i('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>'),
+  copy:   _i('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5V5.5A2.5 2.5 0 0 1 5.5 3h8A1.5 1.5 0 0 1 15 4.5V5"/>'),
+  camera: _i('<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.2-2h6l1.2 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="11.5" cy="12.2" r="3.3"/>'),
+  image:  _i('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-4.5L8 19"/>'),
+  down:   _i('<path d="M12 3.5v12"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19.5h16"/>'),
+  plus:   _i('<path d="M12 5v14M5 12h14"/>'),
+  close:  _i('<path d="M6 6l12 12M18 6L6 18"/>'),
+  check:  _i('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  phone:  _i('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+  tag:    _i('<path d="M3.5 11.4V4.5a1 1 0 0 1 1-1h6.9a1 1 0 0 1 .7.3l8.1 8.1a1 1 0 0 1 0 1.4l-6.9 6.9a1 1 0 0 1-1.4 0L3.8 12.1a1 1 0 0 1-.3-.7z"/><circle cx="8" cy="8" r="1.3"/>'),
+  money:  _i('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>'),
+  spark:  _i('<path d="M12 3l1.9 4.9L19 10l-5.1 2.1L12 17l-1.9-4.9L5 10l5.1-2.1z"/>'),
+  doc:    _i('<path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 13h6M9 17h4"/>'),
+  send:   _i('<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 10z"/>'),
+  fb:     _i('<path d="M14 8.5V7c0-.9.6-1.5 1.5-1.5H17V3h-2.3C12.6 3 11 4.6 11 6.8v1.7H9V11h2v10h3V11h2.2l.4-2.5z"/>'),
+  sync:   _i('<path d="M20 11a8 8 0 0 0-13.7-5.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.3L20 16"/><path d="M20 20v-4h-4"/>'),
+  chat:   _i('<path d="M20 12.5c0 3.6-3.6 6.5-8 6.5-1 0-2-.2-2.9-.5L4 20l1.3-3.3C4.5 15.5 4 14.1 4 12.5 4 8.9 7.6 6 12 6s8 2.9 8 6.5z"/>'),
+  trash:  _i('<path d="M4 7h16M10 7V5h4v2M6 7l1 13h10l1-13"/>'),
+  bolt:   _i('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>')
+};
 
 /* ===================== TIỆN ÍCH ===================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1099,10 +1217,26 @@ const Log = {
   },
   due(pid){ return S.groups.filter(g=>!g.fixed&&groupFits(g,S.phones.find(p=>p.id===pid)||{})&&Log.need(pid,g.id)).length }
 };
-const PC={apple:"pc1",samsung:"pc2",xiaomi:"pc5",oppo:"pc4",vivo:"pc3",huawei:"pc6",other:"pc3"};
+/* Mỗi dòng máy (iPhone 13, Redmi Note 15…) một màu riêng, cố định theo tên */
+const PCN = 14;
+function lineKey(p){
+  let s = noAcc(p.brand+" "+p.ten);
+  s = s.replace(/\b(\d+\s*gb|\d+gb|\d+\s*tb)\b/g," ")      // bỏ dung lượng
+       .replace(/\b(5g|4g|lte|wifi|ram|rom|like new|newseal|cu|dep|lock|quoc te|c hang|chinh hang)\b/g," ")
+       .replace(/\s+/g," ").trim();
+  return s || "x";
+}
+function pcClass(p){
+  const s=lineKey(p); let hv=0;
+  for(let i=0;i<s.length;i++){ hv=(hv*31 + s.charCodeAt(i))>>>0 }
+  return "pc"+(hv%PCN+1);
+}
 const FAMS={apple:"iPhone",samsung:"Samsung",xiaomi:"Xiaomi",oppo:"OPPO/Realme",vivo:"Vivo",huawei:"Huawei",other:"Khác"};
 function groupFits(g,p){ return (!g.fams||!g.fams.length) ? true : g.fams.includes(p.family) }
-function destsFor(p){ return S.groups.filter(g=>g.fixed||groupFits(g,p)) }
+function actAcc(){ const id=(S.me&&S.me.acc)||(S.accs[0]&&S.accs[0].id); 
+  return S.accs.find(a=>a.id===id) || S.accs[0] || null }
+function inAcc(g){ const a=actAcc(); return !g.acc || !a || g.acc===a.id }
+function destsFor(p){ return S.groups.filter(g=>g.fixed || (inAcc(g) && groupFits(g,p))) }
 function tplFor(tid){
   const g=S.groups.find(x=>x.id===tid);
   const t=S.tpls.find(x=>x.id===(g&&g.tpl))||S.tpls.find(x=>x.id==="t_grp")||S.tpls[0];
@@ -1137,7 +1271,7 @@ const UI = {
     document.body.classList.remove("detail");
     $$(".tabs button, #bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
     $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-    if(v==="cmt"){ UI.cmtCats(); UI.cmtPhones(); Cmt.render() }
+    if(v==="cmt"){ UI.accs(); UI.grps(); UI.cmtCats(); UI.cmtPhones(); Cmt.render() }
     if(v==="cfg"){ UI.cfg(); UI.grps(); UI.tpls(); UI.foots() }
     if(v==="adm"){ UI.cfg(); UI.admins() }
   },
@@ -1170,7 +1304,7 @@ const UI = {
     } else {
       box.innerHTML = L.map(p=>{
         const ds=destsFor(p), done=ds.filter(g=>!Log.need(p.id,g.id)).length;
-        return `<button class="pcard ${PC[p.family]||'pc3'} ${S.sel.has(p.id)?'sel':''}"
+        return `<button class="pcard ${pcClass(p)} ${S.sel.has(p.id)?'sel':''}"
             onclick="${S.multi?`UI.tick('${p.id}',!S.sel.has('${p.id}'))`:`UI.open('${p.id}')`}">
           ${p.anh.length?'':'<span class="warn">thiếu ảnh</span>'}
           <div class="pr">${money(p.gia)}</div>
@@ -1197,11 +1331,11 @@ const UI = {
       </div>
       <div class="subttl">Việc tiếp theo</div>
       ${next?`<div class="upnext" onclick="UI.open('${next.id}')" style="cursor:pointer">
-          <div class="ic">📣</div>
+          <div class="ic">${SVG.send}</div>
           <div class="grow" style="min-width:0"><div class="t">${esc(next.ten)}</div>
             <div class="s">${money(next.gia)}</div></div>
           <div class="s">${Log.due(next.id)+(Log.at(next.id,"wall")?0:1)+(Log.at(next.id,"market")?0:1)} nơi</div>
-        </div>`:`<div class="upnext"><div class="ic">✅</div><div class="t">Đã đăng đủ hết</div></div>`}`;
+        </div>`:`<div class="upnext"><div class="ic">${SVG.check}</div><div class="t">Đã đăng đủ hết</div></div>`}`;
     UI.cal();
     /* thẻ hỏi */
     const q = n.noimg ? ["Thiếu ảnh","Có "+n.noimg+" máy chưa có ảnh nào. Dán ảnh trước khi đăng nhé?","noimg","Xem ngay"]
@@ -1277,22 +1411,22 @@ const UI = {
     $("#popbox").innerHTML = `
       <div class="pophd">
         <h3>${esc(p.ten)}</h3>
-        <button class="rbtn" onclick="UI.closePop()">✕</button>
+        <button class="rbtn" onclick="UI.closePop()">${SVG.close}</button>
       </div>
-      <div class="fld2"><span class="ic">📱</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span></div>
-      <div class="fld2"><span class="ic">💰</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
-      ${p.tinhtrang?`<div class="fld2"><span class="ic">✨</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
+      <div class="fld2"><span class="ic">${SVG.phone}</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span></div>
+      <div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
+      ${p.tinhtrang?`<div class="fld2"><span class="ic">${SVG.spark}</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
 
       <div class="popimgs">
         ${p.anh.map((u,i)=>`<img src="${esc(srcOf(u))}" onclick="Img.del('${p.id}',${i})" title="bấm để xóa">`).join("")}
-        <div class="add" onclick="Img.pick('${p.id}')" title="Thêm ảnh">+</div>
-        <div class="add" id="btnCam" onclick="Img.cam('${p.id}')" title="Chụp ảnh">📷</div>
+        <div class="add" onclick="Img.pick('${p.id}')" title="Thêm ảnh">${SVG.image}</div>
+        <div class="add" id="btnCam" onclick="Img.cam('${p.id}')" title="Chụp ảnh">${SVG.camera}</div>
       </div>
-      ${p.anh.length?`<div class="xs" style="margin-bottom:8px"><a href="#" onclick="event.preventDefault();Img.dl('${p.id}')">⬇ Tải ${p.anh.length} ảnh về máy</a></div>`
+      ${p.anh.length?`<div class="xs" style="margin-bottom:8px"><a href="#" onclick="event.preventDefault();Img.dl('${p.id}')">Tải ${p.anh.length} ảnh về máy</a></div>`
                     :`<div class="xs onlyPC" style="margin-bottom:8px">Zalo: chuột phải ảnh → <b>Sao chép</b> → bấm vào đây → <b>Ctrl+V</b></div>`}
 
       <div class="fld2" style="padding:9px 11px">
-        <span class="ic">📝</span>
+        <span class="ic">${SVG.doc}</span>
         <select id="selTpl" onchange="UI.cap()" class="grow" style="background:none;border:none">
           ${S.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
         </select>
@@ -1308,7 +1442,7 @@ const UI = {
               oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')" title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
             ${done?'<span class="ck">✓</span>':''}${esc(g.name)}</button>`}).join("")}
       </div>
-      <button class="bkfull" onclick="UI.copyCap()">📋 Sao chép nội dung</button>`;
+      <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>`;
     $("#pop").className="on";
     UI.cap();
   },
@@ -1519,8 +1653,22 @@ const Bulk = {
 };
 
 /* ===================== NHÓM / MẪU ===================== */
+const Acc = {
+  add(){ const n=prompt("Tên tài khoản Facebook (vd: Trường Zalo, Acc phụ):"); if(!n)return;
+    const a={id:uid(),name:n.trim()}; S.accs.push(a); S.me.acc=a.id;
+    persist(["accs","me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() },
+  pick(id){ S.me.acc=id; persist(["me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() },
+  ren(id){ const a=S.accs.find(x=>x.id===id); if(!a)return;
+    const n=prompt("Đổi tên tài khoản:",a.name); if(!n)return; a.name=n.trim(); persist(["accs"]); UI.accs(); UI.grps() },
+  del(id){
+    const n=S.groups.filter(g=>g.acc===id).length;
+    if(!confirm(`Xóa tài khoản này?`+(n?` ${n} nhóm của nó cũng bị xóa.`:""))) return;
+    S.accs=S.accs.filter(a=>a.id!==id); S.groups=S.groups.filter(g=>g.acc!==id);
+    if(S.me.acc===id) S.me.acc=S.accs[0]&&S.accs[0].id;
+    persist(["accs","groups","me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() }
+};
 const Grp = {
-  add(){ S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[]}); persist(["groups"]); UI.grps() },
+  add(){ const a=actAcc(); S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[],acc:a&&a.id}); persist(["groups"]); UI.grps() },
   del(id){ if(!confirm("Xóa nơi đăng này?"))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
   set(id,k,v){ const g=S.groups.find(x=>x.id===id); if(!g)return; g[k]=(k==="cycle")?Number(v):v; persist(["groups"]); UI.detail() },
   fam(id,f,on){ const g=S.groups.find(x=>x.id===id); if(!g)return;
@@ -1579,7 +1727,23 @@ const Tpl = {
   del(id){ if(!confirm("Xóa mẫu này?"))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.tpls() },
   set(id,k,v){ const t=S.tpls.find(x=>x.id===id); if(t){ t[k]=v; persist(["tpls"]) } }
 };
-UI.grps=()=>{ $("#grps").innerHTML = S.groups.map(g=>`
+UI.accs=()=>{
+  const box=$("#accList"); if(!box) return;
+  const cur=actAcc();
+  box.innerHTML = S.accs.map(a=>{
+    const n=S.groups.filter(g=>g.acc===a.id).length;
+    return `<div class="accrow ${cur&&cur.id===a.id?'on':''}" onclick="Acc.pick('${a.id}')">
+      <span class="fbic">${SVG.fb}</span>
+      <span class="grow" style="min-width:0"><b style="font-size:13.5px">${esc(a.name)}</b>
+        <span class="xs" style="display:block">${n} nhóm</span></span>
+      <button class="rbtn" onclick="event.stopPropagation();Acc.ren('${a.id}')" title="Đổi tên">✎</button>
+      ${S.accs.length>1?`<button class="rbtn" onclick="event.stopPropagation();Acc.del('${a.id}')" title="Xóa">${SVG.close}</button>`:''}
+    </div>`}).join("");
+};
+UI.grps=()=>{
+  const cur=actAcc();
+  const t=$("#grpTitle"); if(t) t.textContent = cur ? "Nhóm của "+cur.name : "Nhóm bán hàng";
+  $("#grps").innerHTML = S.groups.filter(g=>!g.fixed && inAcc(g)).map(g=>`
   <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
     <div class="row">
       <input class="grow" value="${esc(g.name)}" oninput="Grp.set('${g.id}','name',this.value)" style="max-width:200px">
@@ -1595,7 +1759,7 @@ UI.grps=()=>{ $("#grps").innerHTML = S.groups.map(g=>`
       `<label class="xs" style="display:inline-flex;gap:3px;align-items:center;border:1px solid ${(g.fams||[]).includes(f)?'var(--ind)':'var(--line)'};border-radius:6px;padding:2px 6px;cursor:pointer;${(g.fams||[]).includes(f)?'background:var(--ind-bg);color:var(--ind);font-weight:600':''}">
        <input type="checkbox" ${(g.fams||[]).includes(f)?'checked':''} onchange="Grp.fam('${g.id}','${f}',this.checked)" style="width:13px;height:13px">${FAMS[f]}</label>`).join("")}
       ${(g.fams||[]).length?'':'<span class="xs">= mọi hãng</span>'}</div>`}
-  </div>`).join("") };
+  </div>`).join("") || '<p class="xs">Tài khoản này chưa có nhóm nào. Bấm <b>Đồng bộ từ Facebook</b> để quét danh sách, hoặc <b>+ Nhóm</b> để thêm tay.</p>' };
 UI.foots=()=>{
   const box=$("#foots"); if(!box) return;
   box.innerHTML = (S.foots||[]).map(f=>{
@@ -1773,7 +1937,8 @@ const Imp = {
   add(){
     const pick=Imp.found.filter(x=>x.on);
     if(!pick.length) return toast("Chưa chọn nhóm nào");
-    pick.forEach(x=>S.groups.push({id:uid(),name:x.name,url:x.url,cycle:3,tpl:"t_grp",fams:x.fams}));
+    const a=actAcc();
+    pick.forEach(x=>S.groups.push({id:uid(),name:x.name,url:x.url,cycle:3,tpl:"t_grp",fams:x.fams,acc:a&&a.id}));
     persist(["groups"]); ovClose(); UI.grps(); UI.detail();
     toast(`✅ Đã thêm ${pick.length} nhóm`);
   }
@@ -1896,6 +2061,24 @@ UI.cfg=()=>{
   $("#whoami").textContent = S.demo?"· demo":((auth&&auth.currentUser&&auth.currentUser.email)?"· "+auth.currentUser.email:"");
 };
 
+/* ===================== SÁNG / TỐI ===================== */
+const Theme = {
+  cur(){ return LS.get("theme", null) || (matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light") },
+  apply(m){
+    document.documentElement.setAttribute("data-theme", m);
+    /* đồng bộ thanh trạng thái điện thoại */
+    document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());
+    const mt=document.createElement("meta"); mt.name="theme-color";
+    mt.content = m==="dark" ? "#0f1115" : "#ffffff";
+    document.head.appendChild(mt);
+    const b=$("#thBtn"); if(b) b.innerHTML = m==="dark" ? SVG.sun : SVG.moon;
+  },
+  toggle(){ const m=Theme.cur()==="dark"?"light":"dark"; LS.set("theme",m); Theme.apply(m) },
+  init(){ Theme.apply(Theme.cur());
+    matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
+      if(!LS.get("theme",null)) Theme.apply(e.matches?"dark":"light") }) }
+};
+
 /* ===================== TÀI KHOẢN ===================== */
 const Auth = {
   /* nhớ tài khoản: lưu trên máy này, không gửi đi đâu ngoài Firebase khi đăng nhập */
@@ -1929,7 +2112,7 @@ const Auth = {
     $("#gate").style.display="none";
     $("#acct").style.display="inline-block"; $("#acct").textContent="demo ▾";
     UI.whoBox("Demo","dữ liệu thử");
-    watch(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.go("sell");
+    watch(); UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.go("sell");
   },
   menu(){
     ov(`<div style="padding:16px">
@@ -1992,7 +2175,7 @@ async function boot(){
     $("#acct").textContent=(user.email||"").split("@")[0]+" ▾";
     UI.whoBox((S.me&&S.me.ten)||(user.email||"").split("@")[0], user.email||"");
     watch();
-    UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
+    UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
   });
 }
 $$(".tabs button, #bnav button").forEach(b=>b.onclick=()=>UI.go(b.dataset.v));
@@ -2011,7 +2194,10 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Tpl,Foot,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
+document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
+Theme.init();
 boot();
 
 const mf={name:"Salex A.I",short_name:"Salex",start_url:".",display:"standalone",background_color:"#f1f5f9",theme_color:"#ffffff",
