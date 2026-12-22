@@ -644,9 +644,28 @@ html[data-theme="dark"] .tile.on{background:#3a2210}
 html[data-theme="dark"] #detail .dhd,html[data-theme="dark"] #detail .sect,
 html[data-theme="dark"] #copyBar{background:var(--card);border-color:var(--line)}
 html[data-theme="dark"] .fbic{background:#2563eb}
-.hidchip{border:1px solid var(--amber);background:var(--warn-bg);color:var(--amber);
-  border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.hidchip:hover{filter:brightness(.96)}
+#dlg{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(17,20,26,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#dlg.on{display:flex}
+.dlgbox{background:var(--card);border:1px solid var(--line);border-radius:20px;width:100%;max-width:410px;
+  padding:20px 22px 18px;box-shadow:0 24px 60px rgba(16,20,28,.22);animation:dlgIn .14s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.dlgic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;margin-bottom:12px;
+  background:var(--ind-bg);color:var(--ind)}
+.dlgic .ico{width:21px;height:21px}
+.dlgic.bad{background:var(--red-bg);color:var(--red)}
+.dlgt{font-size:16.5px;font-weight:800;letter-spacing:-.2px;line-height:1.35}
+.dlgs{font-size:13px;color:var(--t2);margin-top:5px;line-height:1.5}
+.dlgbox input{width:100%;margin-top:13px;height:42px;border-radius:12px;border:1px solid var(--bd);
+  background:var(--soft);padding:0 13px;font-size:14.5px;color:var(--t);box-sizing:border-box}
+.dlgbox input:focus{outline:none;border-color:var(--ind);background:var(--card)}
+.dlgbtns{display:flex;gap:9px;margin-top:17px}
+.dlgbtns button{flex:1;height:42px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--bd);
+  background:var(--card);color:var(--t)}
+.dlgbtns button:hover{border-color:var(--line2)}
+.dlgbtns button.go{background:var(--ind);border-color:var(--ind);color:#fff}
+.dlgbtns button.go:hover{filter:brightness(1.05)}
+.dlgbtns button.go.bad{background:var(--red);border-color:var(--red)}
 .thbtn.auto{border-color:var(--ind);color:var(--ind)}
 .thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;flex:none;color:var(--t2)}
@@ -706,7 +725,6 @@ html[data-theme="dark"] .fbic{background:#2563eb}
     <div class="rpanel">
       <div class="rhead">
         <h2 id="rTitle">Kho máy</h2>
-        <button class="hidchip" id="hidChip" onclick="UI.hidWhy()" style="display:none"></button>
         <div class="seg3" id="segFilter"></div>
         <div class="navg">
           <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">≡</button>
@@ -889,6 +907,7 @@ html[data-theme="dark"] .fbic{background:#2563eb}
   <button data-v="adm" class="admTab"><i data-ic="shield"></i><span>Quản lý</span></button>
 </nav>
 <div id="pop" onclick="if(event.target.id==='pop')UI.closePop()"><div class="popbox" id="popbox"></div></div>
+<div id="dlg"><div class="dlgbox" id="dlgbox"></div></div>
 <div class="ov" id="ov"><div class="ovbox" id="ovbox"></div></div>
 <div id="toast"></div>
 <script type="module">
@@ -1065,14 +1084,6 @@ function normalize(raw, id){
 
 
 /* Lọc đúng như A.I Store: chỉ máy còn hàng, kho shop, không phải linh kiện */
-/* lý do một máy bị ẩn khỏi app bán hàng (để đối chiếu với kho A.I Store) */
-function hideWhy(p){
-  if(/^sold-partner-/i.test(p.id)) return "bản ghi bán qua đối tác (sold-partner)";
-  if(p.trangthai !== "AVAILABLE")  return "trạng thái trong kho là "+(p.trangthai||"(trống)")+", không phải AVAILABLE";
-  if(CFG.noParts   && /linh\s*ki[eệ]n/i.test(p.brand)) return "hãng ghi là Linh kiện";
-  if(CFG.onlyStore && p.warehouse && p.warehouse!=="STORE") return "đang ở kho khác: "+p.warehouse;
-  return "";
-}
 function isAvail(p){
   if(p.trangthai !== "AVAILABLE") return false;
   if(/^sold-partner-/i.test(p.id))  return false;
@@ -1103,7 +1114,7 @@ CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAUL
 let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
-  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0
+  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0, bk:LS.get("bk","")
 };
 const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
   {ic:"",   kind:"sep",    tx:""},
@@ -1224,6 +1235,39 @@ async function copy(t){
   document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy")}catch(_){}
   ta.remove(); return ok;
 }
+/* hộp thoại riêng, thay cho alert/confirm/prompt của trình duyệt */
+const Dlg = {
+  open(o){
+    return new Promise(res=>{
+      const box=$("#dlgbox"), wrap=$("#dlg");
+      box.innerHTML = `<div class="dlgic ${o.bad?"bad":""}">${SVG[o.icon||"spark"]||SVG.spark}</div>
+        <div class="dlgt">${esc(o.title)}</div>
+        ${o.note?`<div class="dlgs">${o.note}</div>`:""}
+        ${o.input!==undefined?`<input id="dlgIn" value="${esc(o.input)}" placeholder="${esc(o.ph||"")}">`:""}
+        <div class="dlgbtns">
+          ${o.only?"":`<button id="dlgNo">${esc(o.no||"Huỷ")}</button>`}
+          <button class="go ${o.bad?"bad":""}" id="dlgYes">${esc(o.yes||"Xong")}</button>
+        </div>`;
+      wrap.className="on";
+      const inp=$("#dlgIn"); if(inp){ inp.focus(); inp.select() }
+      else $("#dlgYes").focus();
+      const done=v=>{ wrap.className=""; wrap.onkeydown=null; box.innerHTML=""; Dlg.on=false; res(v) };
+      Dlg.on=true;
+      $("#dlgYes").onclick=()=> done(inp ? (inp.value.trim()||null) : true);
+      const no=$("#dlgNo"); if(no) no.onclick=()=> done(inp?null:false);
+      wrap.onclick=e=>{ if(e.target===wrap) done(inp?null:false) };
+      wrap.onkeydown=e=>{
+        if(e.key==="Escape"){ e.preventDefault(); done(inp?null:false) }
+        if(e.key==="Enter" && (inp || !o.only)){ e.preventDefault(); $("#dlgYes").click() }
+      };
+    });
+  },
+  ask:(title,value="",o={})=>Dlg.open({title,input:value,yes:"Lưu",icon:"doc",...o}),
+  ok:(title,o={})=>Dlg.open({title,yes:"Đồng ý",...o}),
+  xoa:(title,note)=>Dlg.open({title,note,bad:true,icon:"trash",yes:"Xoá",no:"Giữ lại"}),
+  bao:(title,note)=>Dlg.open({title,note,only:true,yes:"Đã hiểu"})
+};
+
 function ov(html){ $("#ovbox").innerHTML=html; $("#ov").className="ov on" }
 function ovClose(){ $("#ov").className="ov" }
 function ago(t){
@@ -1279,6 +1323,35 @@ function actAcc(){ const id=(S.me&&S.me.acc)||(S.accs[0]&&S.accs[0].id);
   return S.accs.find(a=>a.id===id) || S.accs[0] || null }
 function inAcc(g){ const a=actAcc(); return !g.acc || !a || g.acc===a.id }
 function destsFor(p){ return S.groups.filter(g=>g.fixed || (inAcc(g) && groupFits(g,p))) }
+/* chia nơi đăng thành từng rổ theo dòng máy, để không phải liệt kê hết ra một lúc */
+/* hãng của một nhóm: ưu tiên ô tick, không tick thì đoán từ chính tên nhóm */
+function famsOf(g){
+  if(g.fams && g.fams.length) return g.fams;
+  const n = String(g.name||"");
+  const f = Object.keys(BRANDS).filter(k=>BRANDS[k].test(n));
+  return f;
+}
+/* chia nơi đăng thành từng rổ theo dòng máy, để không phải liệt kê hết ra một lúc */
+function destBuckets(p){
+  const gs  = S.groups.filter(g=>!g.fixed && inAcc(g));
+  const fam = new Map(gs.map(g=>[g.id, famsOf(g)]));
+  const out = [];
+  const take = k => gs.filter(g=>fam.get(g.id).includes(k));
+
+  const mine = take(p.family);
+  if(mine.length) out.push({key:p.family, lb:(FAMS[p.family]||"Cùng hãng")+" — hợp máy này", gs:mine});
+
+  const any = gs.filter(g=>!fam.get(g.id).length);
+  if(any.length) out.push({key:"any", lb:"Chợ chung · không phân hãng", gs:any});
+
+  Object.keys(FAMS).forEach(k=>{
+    if(k===p.family || k==="other") return;
+    const o = take(k);
+    if(o.length) out.push({key:k, lb:"Nhóm "+FAMS[k], gs:o});
+  });
+  out.push({key:"all", lb:"Tất cả nơi đăng", gs});
+  return out;
+}
 function tplFor(tid){
   const g=S.groups.find(x=>x.id===tid);
   const t=S.tpls.find(x=>x.id===(g&&g.tpl))||S.tpls.find(x=>x.id==="t_grp")||S.tpls[0];
@@ -1289,12 +1362,9 @@ function tplFor(tid){
 function applyDocs(docs){
   const all = docs.map(d=>normalize(d.__raw,d.id));
   S.phones = all.filter(isAvail).sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
-  S.hidden = all.filter(p=>!isAvail(p)).map(p=>({ten:p.ten, gia:p.gia, why:hideWhy(p)}))
-                .sort((a,b)=>a.ten.localeCompare(b.ten,"vi"));
-  S.total  = all.length;
   if(S.cur && !S.phones.some(p=>p.id===S.cur)) S.cur=null;
   const c=$("#conn"); c.className="chip g"; c.textContent=S.phones.length+" máy · đồng bộ";
-  UI.list(); UI.detail(); UI.cmtPhones(); UI.hid();
+  UI.list(); UI.detail(); UI.cmtPhones();
   const off=S.phones.flatMap(p=>p.anh).filter(u=>u.startsWith("idb:")&&!localURL.has(u));
   if(off.length) hydrate(off).then(()=>{ UI.list(); UI.detail() });
 }
@@ -1453,6 +1523,9 @@ const UI = {
     if(!p){ $("#pop").className=""; return }
     const ds=destsFor(p);
     const T=["t1","t2","t3","t4","t5"];
+    const bk=destBuckets(p);
+    if(!bk.some(b=>b.key===S.bk)) S.bk = bk.length ? bk[0].key : "";
+    const bkey=S.bk;
     $("#popbox").innerHTML = `
       <div class="pophd">
         <h3>${esc(p.ten)}</h3>
@@ -1480,16 +1553,30 @@ const UI = {
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
 
       <div class="subttl" style="margin:0 0 7px">Bấm 1 nơi → copy chữ + mở Facebook + đánh dấu</div>
-      <div class="tags">
-        ${ds.map((g,i)=>{
-          const done=!Log.need(p.id,g.id);
-          return `<button class="tag ${T[i%5]} ${done?'done':''}" onclick="Post.go('${p.id}','${g.id}')"
-              oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')" title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
-            ${done?'<span class="ck">✓</span>':''}${esc(g.name)}</button>`}).join("")}
-      </div>
+      <div class="tags">${UI.tagsOf(p, ds.filter(g=>g.fixed), T)}</div>
+      ${bk.length?`<div class="fld2" style="padding:9px 11px;margin-top:9px">
+        <span class="ic">${SVG.users}</span>
+        <select id="selBk" class="grow" style="background:none;border:none" onchange="UI.bk(this.value)">
+          ${bk.map(b=>`<option value="${b.key}" ${b.key===bkey?"selected":""}>${esc(b.lb)} · ${b.gs.length} nhóm</option>`).join("")}
+        </select></div>
+      <div class="tags" id="tagsGrp" style="margin-top:8px">${UI.tagsOf(p, (bk.find(b=>b.key===bkey)||bk[0]).gs, T)}</div>`:""}
       <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>`;
     $("#pop").className="on";
     UI.cap();
+  },
+  tagsOf(p, list, T){
+    return list.map((g,i)=>{
+      const done=!Log.need(p.id,g.id);
+      return `<button class="tag ${T[i%5]} ${done?'done':''}" onclick="Post.go('${p.id}','${g.id}')"
+          oncontextmenu="event.preventDefault();Post.undo('${p.id}','${g.id}')" title="${done?'đã đăng — chuột phải để bỏ đánh dấu':'chưa đăng'}">
+        ${done?'<span class="ck">✓</span>':''}${esc(g.name)}</button>`}).join("")
+      || '<span class="xs">Rổ này chưa có nhóm nào.</span>';
+  },
+  bk(k){
+    S.bk=k; LS.set("bk",k);
+    const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
+    const b=destBuckets(p).find(x=>x.key===k); if(!b) return;
+    $("#tagsGrp").innerHTML = UI.tagsOf(p, b.gs, ["t1","t2","t3","t4","t5"]);
   },
   cap(reroll){
     const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
@@ -1517,7 +1604,8 @@ const Post = {
   async go(pid,gid){
     const p=S.phones.find(x=>x.id===pid), g=S.groups.find(x=>x.id===gid);
     if(!p||!g) return;
-    if(g.once && Log.at(pid,gid)){ if(!confirm("Máy này đã lên Marketplace rồi. Vẫn mở?")) return }
+    if(g.once && Log.at(pid,gid)){
+      if(!await Dlg.ok("Máy này đã lên Marketplace rồi",{note:"Marketplace chỉ cho đăng 1 lần mỗi máy. Vẫn mở để đăng lại?",yes:"Vẫn mở",icon:"tag"})) return }
     const cap = (S.cur===pid && $("#capBox")) ? $("#capBox").value : fill(tplFor(gid),p);
     await copy(cap);
     window.open(g.url||"https://www.facebook.com/","_blank","noopener");
@@ -1699,22 +1787,24 @@ const Bulk = {
 
 /* ===================== NHÓM / MẪU ===================== */
 const Acc = {
-  add(){ const n=prompt("Tên tài khoản Facebook (vd: Trường Zalo, Acc phụ):"); if(!n)return;
+  async add(){ const n=await Dlg.ask("Thêm tài khoản Facebook","",{note:"Đặt tên dễ nhớ, ví dụ: Trường Zalo, Acc phụ.",ph:"Tên tài khoản",yes:"Thêm",icon:"fb"}); if(!n)return;
     const a={id:uid(),name:n.trim()}; S.accs.push(a); S.me.acc=a.id;
     persist(["accs","me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() },
   pick(id){ S.me.acc=id; persist(["me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() },
-  ren(id){ const a=S.accs.find(x=>x.id===id); if(!a)return;
-    const n=prompt("Đổi tên tài khoản:",a.name); if(!n)return; a.name=n.trim(); persist(["accs"]); UI.accs(); UI.grps() },
-  del(id){
+  async ren(id){ const a=S.accs.find(x=>x.id===id); if(!a)return;
+    const n=await Dlg.ask("Đổi tên tài khoản",a.name,{icon:"fb"}); if(!n)return; a.name=n.trim(); persist(["accs"]); UI.accs(); UI.grps() },
+  async del(id){
     const n=S.groups.filter(g=>g.acc===id).length;
-    if(!confirm(`Xóa tài khoản này?`+(n?` ${n} nhóm của nó cũng bị xóa.`:""))) return;
+    const a=S.accs.find(x=>x.id===id);
+    if(!await Dlg.xoa("Xoá tài khoản "+((a&&a.name)||"")+"?", n?`${n} nhóm của tài khoản này cũng bị xoá theo.`:"Tài khoản này chưa có nhóm nào.")) return;
     S.accs=S.accs.filter(a=>a.id!==id); S.groups=S.groups.filter(g=>g.acc!==id);
     if(S.me.acc===id) S.me.acc=S.accs[0]&&S.accs[0].id;
     persist(["accs","groups","me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() }
 };
 const Grp = {
   add(){ const a=actAcc(); S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[],acc:a&&a.id}); persist(["groups"]); UI.grps() },
-  del(id){ if(!confirm("Xóa nơi đăng này?"))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
+  async del(id){ const g=S.groups.find(x=>x.id===id);
+    if(!await Dlg.xoa("Xoá nhóm "+((g&&g.name)||"này")+"?","Lịch sử đã đăng vào nhóm này vẫn được giữ."))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
   set(id,k,v){ const g=S.groups.find(x=>x.id===id); if(!g)return; g[k]=(k==="cycle")?Number(v):v; persist(["groups"]); UI.detail() },
   fam(id,f,on){ const g=S.groups.find(x=>x.id===id); if(!g)return;
     g.fams=g.fams||[]; g.fams= on?[...new Set([...g.fams,f])]:g.fams.filter(x=>x!==f);
@@ -1723,7 +1813,7 @@ const Grp = {
 const Foot = {
   add(){ S.foots.push({id:uid(),name:"Chân bài mới",on:!S.foots.length,
           lines:[{ic:"📣",kind:"khac",tx:""}]}); persist(["foots"]); UI.foots() },
-  del(id){ if(!confirm("Xóa chân bài này?"))return; S.foots=S.foots.filter(f=>f.id!==id);
+  async del(id){ if(!await Dlg.xoa("Xoá chân bài này?","Các bài đang dùng chân bài này sẽ không còn phần cuối."))return; S.foots=S.foots.filter(f=>f.id!==id);
     if(S.foots.length && !S.foots.some(f=>f.on)) S.foots[0].on=true;
     persist(["foots"]); UI.foots(); UI.detail() },
   get(id){ const f=S.foots.find(x=>x.id===id); if(f&&!f.lines) f.lines=(f.body||"").split("\n")
@@ -1769,7 +1859,7 @@ const Foot = {
 };
 const Tpl = {
   add(){ S.tpls.push({id:uid(),name:"Mẫu mới",body:"[ten] [dungluong] [mau]\nPin [pin]% · [tinhtrang]\nGiá [gia]"}); persist(["tpls"]); UI.tpls() },
-  del(id){ if(!confirm("Xóa mẫu này?"))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.tpls() },
+  async del(id){ if(!await Dlg.xoa("Xoá mẫu nội dung này?","Nơi đăng nào đang dùng mẫu này sẽ quay về mẫu mặc định."))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.tpls() },
   set(id,k,v){ const t=S.tpls.find(x=>x.id===id); if(t){ t[k]=v; persist(["tpls"]) } }
 };
 UI.accs=()=>{
@@ -1784,26 +1874,6 @@ UI.accs=()=>{
       <button class="rbtn" onclick="event.stopPropagation();Acc.ren('${a.id}')" title="Đổi tên">✎</button>
       ${S.accs.length>1?`<button class="rbtn" onclick="event.stopPropagation();Acc.del('${a.id}')" title="Xóa">${SVG.close}</button>`:''}
     </div>`}).join("");
-};
-UI.hid=()=>{
-  const c=$("#hidChip"); if(!c) return;
-  const n=(S.hidden||[]).length;
-  if(!n || S.demo){ c.style.display="none"; return }
-  c.style.display=""; c.textContent = n+" máy bị ẩn";
-};
-UI.hidWhy=()=>{
-  const rows=(S.hidden||[]).map(x=>`<tr><td style="padding:7px 10px;border-top:1px solid var(--line)">${esc(x.ten)}</td>
-    <td class="xs" style="padding:7px 10px;border-top:1px solid var(--line)">${esc(x.why||"—")}</td></tr>`).join("");
-  ov(`<div style="padding:18px 20px">
-    <div class="row"><h3 class="grow">Máy có trong kho nhưng không hiện ở đây</h3>
-      <button class="b sm" onclick="ovClose()">Đóng</button></div>
-    <p class="xs" style="margin:6px 0 12px">Kho A.I Store đang có <b>${S.total||0}</b> bản ghi, app bán hàng hiện <b>${S.phones.length}</b>.
-      ${(S.hidden||[]).length} bản ghi dưới đây bị lọc ra:</p>
-    <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px">
-      <table style="width:100%;border-collapse:collapse;font-size:13.5px">${rows}</table></div>
-    <p class="xs" style="margin-top:11px">Muốn hiện máy ở kho khác hoặc linh kiện thì tắt bộ lọc trong <b>Quản lý → Thiết lập web app</b>.
-      Máy sai trạng thái thì sửa bên A.I Store, app này tự cập nhật ngay.</p>
-  </div>`);
 };
 UI.grps=()=>{
   const cur=actAcc();
@@ -2014,8 +2084,9 @@ let cmtI=0;
 const Cmt = {
   cat(){ return S.cmts[cmtI] },
   pick(i){ cmtI=i; UI.cmtCats(); Cmt.render() },
-  addCat(){ const n=prompt("Tên nhóm câu:"); if(!n)return; S.cmts.push({cat:n,items:[]}); persist(["cmts"]); cmtI=S.cmts.length-1; UI.cmtCats(); Cmt.render() },
-  delCat(){ if(!confirm("Xóa nhóm câu này?"))return; S.cmts.splice(cmtI,1); cmtI=0; persist(["cmts"]); UI.cmtCats(); Cmt.render() },
+  async addCat(){ const n=await Dlg.ask("Thêm nhóm câu","",{ph:"VD: Hỏi giá / tư vấn",yes:"Thêm",icon:"chat"}); if(!n)return; S.cmts.push({cat:n,items:[]}); persist(["cmts"]); cmtI=S.cmts.length-1; UI.cmtCats(); Cmt.render() },
+  async delCat(){ const c=S.cmts[cmtI];
+    if(!await Dlg.xoa("Xoá nhóm câu "+((c&&c.cat)||"")+"?",(c&&c.items.length?c.items.length+" câu bên trong cũng mất.":"")))return; S.cmts.splice(cmtI,1); cmtI=0; persist(["cmts"]); UI.cmtCats(); Cmt.render() },
   add(){ const c=Cmt.cat(); if(!c)return toast("Tạo nhóm câu trước"); c.items.push(""); persist(["cmts"]); Cmt.render() },
   set(i,v){ const c=Cmt.cat(); if(c){ c.items[i]=v; persist(["cmts"]) } },
   del(i){ const c=Cmt.cat(); if(c){ c.items.splice(i,1); persist(["cmts"]); Cmt.render() } },
@@ -2097,7 +2168,7 @@ const Cfg = {
       if(d.cfg){ CFG=Object.assign(CFG,d.cfg); CFG.firebase=DEFAULTS.firebase; LS.set("cfg",CFG) }
       persist(); location.reload(); }catch(e){ toast("File không hợp lệ") } };
     r.readAsText(f) },
-  resetLog(){ if(!confirm("Xóa toàn bộ lịch sử đăng?"))return; S.log={}; persist(["log"]); UI.list(); UI.detail(); toast("Đã xóa") }
+  async resetLog(){ if(!await Dlg.xoa("Xoá toàn bộ lịch sử đăng?","Mọi máy sẽ trở về trạng thái chưa đăng ở mọi nơi. Không khôi phục được."))return; S.log={}; persist(["log"]); UI.list(); UI.detail(); toast("Đã xóa") }
 };
 UI.admins=()=>{
   const box=$("#adminList"); if(!box) return;
@@ -2205,7 +2276,7 @@ const Auth = {
         <button class="b" onclick="ovClose()">Đóng</button></div></div>`);
   },
   async out(){
-    if(!confirm("Đăng xuất khỏi tài khoản này?")) return;
+    if(!await Dlg.ok("Đăng xuất khỏi tài khoản này?",{note:"Lần sau bạn sẽ phải đăng nhập lại.",yes:"Đăng xuất",bad:true,icon:"close"})) return;
     ovClose();
     LS.set("remember",null); Auth.tried=true;
     if(unsub){ try{unsub()}catch(e){} unsub=null }
@@ -2272,10 +2343,11 @@ document.addEventListener("paste", e=>{
 $("#ov").onclick=e=>{ if(e.target.id==="ov") ovClose() };
 document.addEventListener("keydown",e=>{
   const t=e.target.tagName; if(t==="INPUT"||t==="TEXTAREA") return;
+  if(Dlg.on) return;
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
