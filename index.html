@@ -22,7 +22,7 @@ pre,code,kbd,samp,textarea,input,select,button,optgroup{font-family:inherit}
   --mkt:#7a5af5; --mkt-bg:#efecff; --red:#d33b3b; --red-bg:#fdeaea;
   --or1:#f97316; --or2:#fb923c;
 }
-html{background:var(--bg)}
+html{background:var(--bg);min-height:100%}
 html,body{margin:0;padding:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 body{background:var(--bg);color:var(--t);font:14px/1.55 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{margin:0}
@@ -594,7 +594,15 @@ html[data-theme="dark"]{
   --c8:#2a6149; --c9:#3d3876; --c10:#6e4828; --c11:#275571; --c12:#66334d; --c13:#4d6228; --c14:#354a69;
 }
 html[data-theme="dark"],html[data-theme="dark"] body{background:var(--bg);color:var(--t)}
-html[data-theme="dark"] .app,html[data-theme="dark"] #content{background:var(--bg)}
+html[data-theme="dark"] .app,html[data-theme="dark"] #content,
+html[data-theme="dark"] main,html[data-theme="dark"] .wrap2,
+html[data-theme="dark"] #gate,html[data-theme="dark"] #detail{background:var(--bg)}
+html[data-theme="dark"]::-webkit-scrollbar,
+html[data-theme="dark"] ::-webkit-scrollbar{background:var(--bg)}
+html[data-theme="dark"]::-webkit-scrollbar-track,
+html[data-theme="dark"] ::-webkit-scrollbar-track{background:var(--bg)}
+html[data-theme="dark"]::-webkit-scrollbar-corner,
+html[data-theme="dark"] ::-webkit-scrollbar-corner{background:var(--bg)}
 html[data-theme="dark"] header{background:var(--bg)}
 html[data-theme="dark"] .lcard,html[data-theme="dark"] .rpanel,html[data-theme="dark"] .card2,
 html[data-theme="dark"] .pane,html[data-theme="dark"] .popbox,html[data-theme="dark"] .ovbox,
@@ -630,6 +638,11 @@ html[data-theme="dark"] .prow:hover{background:var(--soft)}
 html[data-theme="dark"] #gate{background:var(--bg)}
 html[data-theme="dark"] .spin{border-color:var(--line);border-top-color:var(--ind)}
 html[data-theme="dark"] .plusbtn{background:var(--ind);color:#20120a}
+html[data-theme="dark"] #runbar{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] #runbar .b{background:var(--soft);border-color:var(--line);color:var(--t)}
+html[data-theme="dark"] .tile.on{background:#3a2210}
+html[data-theme="dark"] #detail .dhd,html[data-theme="dark"] #detail .sect,
+html[data-theme="dark"] #copyBar{background:var(--card);border-color:var(--line)}
 html[data-theme="dark"] .fbic{background:#2563eb}
 .thbtn.auto{border-color:var(--ind);color:var(--ind)}
 .thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
