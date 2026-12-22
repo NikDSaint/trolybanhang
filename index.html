@@ -519,6 +519,33 @@ main{padding:14px 18px 22px;background:#fff}
 .fld2 .grow{font-weight:500}
 .fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.gfil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.gfil button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:99px;
+  padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.gfil button:hover{border-color:var(--line2)}
+.gfil button.on{border-color:var(--ind);background:var(--ind-bg);color:var(--ind)}
+.gfil button b{font-weight:800;opacity:.75;margin-left:4px}
+.gbulk{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px;padding:8px 11px;
+  border:1px solid var(--ind);background:var(--ind-bg);border-radius:12px;font-size:13px}
+.glist{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.grow2{display:flex;align-items:center;gap:10px;padding:0 11px;height:42px;
+  border-top:1px solid var(--line);cursor:pointer}
+.glist > div:first-child > .grow2,.glist > .grow2:first-child{border-top:none}
+.grow2:hover{background:var(--soft)}
+.grow2.sel{background:var(--ind-bg)}
+.grow2 input[type=checkbox]{width:15px;height:15px;flex:none;margin:0;cursor:pointer}
+.grow2 .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600}
+.gfm{display:flex;gap:4px;flex:none}
+.gfm span{font-size:10.5px;font-weight:800;letter-spacing:.2px;border-radius:5px;padding:2px 6px;
+  background:var(--soft);color:var(--t2);border:1px solid var(--bd)}
+.gfm span.on{background:var(--ind-bg);color:var(--ind);border-color:var(--ind)}
+.gcy{font-size:11.5px;color:var(--t3);flex:none;width:52px;text-align:right}
+.gedit{border-top:1px solid var(--line);background:var(--soft);padding:11px}
+.gedit .row{gap:7px}
+.gmore{width:100%;margin-top:9px;height:38px;border:1px dashed var(--bd);background:none;color:var(--t2);
+  border-radius:11px;font-size:13px;font-weight:600;cursor:pointer}
+.gmore:hover{border-color:var(--ind);color:var(--ind)}
+.gsico{width:17px;height:17px;color:var(--t3);flex:none}
 .dlist{border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:9px 0 0}
 .drow{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;
   padding:0 12px;height:40px;border:none;border-top:1px solid var(--line);
@@ -779,8 +806,20 @@ html[data-theme="dark"] .fbic{background:#2563eb}
           <button class="b sm" onclick="Imp.open()">Đồng bộ từ Facebook</button>
           <button class="b sm i" onclick="Grp.add()">+ Nhóm</button>
         </div>
-        <p class="xs" style="margin:5px 0 11px">Chu kỳ = bao nhiêu ngày mới được đăng lại cùng 1 máy. Tick hãng để nhóm chỉ nhận máy hãng đó.</p>
+        <div class="row" style="margin:9px 0 8px;gap:7px">
+          <span class="sico gsico"></span>
+          <input id="gq" placeholder="Tìm trong danh sách nhóm…" class="grow" oninput="Grp.q(this.value)" style="max-width:none">
+          <select id="gsort" onchange="Grp.sort(this.value)" style="width:auto">
+            <option value="az">Tên A → Z</option>
+            <option value="new">Mới thêm trước</option>
+            <option value="raw">Chưa phân loại trước</option>
+          </select>
+          <button class="b sm" onclick="Grp.auto()">Tự phân loại</button>
+        </div>
+        <div id="gfil" class="gfil"></div>
+        <div id="gbulk" class="gbulk" style="display:none"></div>
         <div id="grps"></div>
+        <div id="gmore"></div>
       </div>
       <div class="card2">
         <div class="row">
@@ -1129,6 +1168,7 @@ CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAUL
 let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
+  gq:"", gf:"all", gsort:"az", gn:60, gopen:null, gsel:new Set(),
   groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0, bk:LS.get("bk","")
 };
 const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
@@ -1858,15 +1898,83 @@ const Acc = {
     if(S.me.acc===id) S.me.acc=S.accs[0]&&S.accs[0].id;
     persist(["accs","groups","me"]); UI.accs(); UI.grps(); UI.detail(); UI.list() }
 };
+const GSTEP = 60;
 const Grp = {
-  add(){ const a=actAcc(); S.groups.push({id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[],acc:a&&a.id}); persist(["groups"]); UI.grps() },
+  q(v){ S.gq=v; S.gn=GSTEP; UI.grps() },
+  sort(v){ S.gsort=v; UI.grps() },
+  fil(k){ S.gf=k; S.gn=GSTEP; UI.grps() },
+  more(){ S.gn=(S.gn||GSTEP)+GSTEP; UI.grps() },
+  open(id){ S.gopen = (S.gopen===id)?null:id; UI.grps() },
+
+  /* danh sách sau khi lọc + sắp xếp */
+  list(){
+    const q=noAcc(S.gq||"");
+    let a=S.groups.filter(g=>!g.fixed && inAcc(g));
+    if(S.gf && S.gf!=="all") a = S.gf==="raw" ? a.filter(g=>!(g.fams||[]).length)
+                                              : a.filter(g=>(g.fams||[]).includes(S.gf));
+    if(q) a=a.filter(g=>noAcc(g.name).includes(q) || String(g.url||"").includes(S.gq));
+    const s=S.gsort||"az";
+    if(s==="az")  a=[...a].sort((x,y)=>x.name.localeCompare(y.name,"vi"));
+    if(s==="new") a=[...a].reverse();
+    if(s==="raw") a=[...a].sort((x,y)=>((x.fams||[]).length?1:0)-((y.fams||[]).length?1:0)
+                                     || x.name.localeCompare(y.name,"vi"));
+    return a;
+  },
+
+  /* chọn hàng loạt */
+  pick(id,on){ S.gsel=S.gsel||new Set(); on?S.gsel.add(id):S.gsel.delete(id); UI.grps() },
+  all(){ const l=Grp.list(); S.gsel=new Set(l.map(g=>g.id)); UI.grps() },
+  none(){ S.gsel=new Set(); UI.grps() },
+  async bfam(){
+    const ks=Object.keys(FAMS);
+    const r=await Dlg.open({title:"Gán hãng cho "+S.gsel.size+" nhóm",icon:"tag",yes:"Gán",
+      note:"Gõ tên hãng, cách nhau bằng dấu phẩy: "+ks.map(k=>FAMS[k]).join(", ")+". Để trống = mọi hãng.",
+      input:"", ph:"VD: iPhone, Samsung"});
+    if(r===null) return;
+    const want = String(r||"").split(",").map(x=>noAcc(x)).filter(Boolean);
+    const fams = ks.filter(k=>want.some(w=>noAcc(FAMS[k]).includes(w)||w.includes(noAcc(FAMS[k]))));
+    S.groups.forEach(g=>{ if(S.gsel.has(g.id)) g.fams=[...fams] });
+    persist(["groups"]); S.gsel=new Set(); UI.grps(); UI.detail();
+    toast(fams.length?("Đã gán "+fams.map(k=>FAMS[k]).join(", ")):"Đã chuyển về mọi hãng");
+  },
+  async bcyc(){
+    const r=await Dlg.ask("Chu kỳ cho "+S.gsel.size+" nhóm","3",{note:"Bao nhiêu ngày mới được đăng lại cùng 1 máy.",icon:"sync"});
+    if(r===null) return;
+    const n=Math.max(0,Number(r)||0);
+    S.groups.forEach(g=>{ if(S.gsel.has(g.id)) g.cycle=n });
+    persist(["groups"]); S.gsel=new Set(); UI.grps(); toast("Chu kỳ "+n+" ngày");
+  },
+  async bdel(){
+    const n=S.gsel.size;
+    if(!await Dlg.xoa("Xoá "+n+" nhóm đã chọn?","Lịch sử đã đăng vẫn được giữ.")) return;
+    S.groups=S.groups.filter(g=>!S.gsel.has(g.id));
+    persist(["groups"]); S.gsel=new Set(); UI.grps(); UI.detail(); toast("Đã xoá "+n+" nhóm");
+  },
+
+  /* đoán hãng từ tên nhóm cho những nhóm chưa phân loại */
+  async auto(){
+    const a=S.groups.filter(g=>!g.fixed && inAcc(g) && !(g.fams||[]).length);
+    const hit=a.map(g=>[g, Object.keys(BRANDS).filter(k=>BRANDS[k].test(g.name))]).filter(x=>x[1].length);
+    if(!hit.length){ toast("Không đoán được hãng từ tên nhóm nào"); return }
+    const ex=hit.slice(0,4).map(([g,f])=>"• "+esc(g.name.slice(0,42))+" → <b>"+f.map(k=>FAMS[k]).join(", ")+"</b>").join("<br>");
+    if(!await Dlg.ok("Phân loại "+hit.length+" nhóm theo tên?",
+      {icon:"spark",yes:"Phân loại",note:ex+(hit.length>4?"<br>… và "+(hit.length-4)+" nhóm nữa":"")+
+       "<br><br>Chỉ đụng vào nhóm chưa tick hãng nào. Tick tay rồi thì giữ nguyên."})) return;
+    hit.forEach(([g,f])=>g.fams=f);
+    persist(["groups"]); UI.grps(); UI.detail(); toast("Đã phân loại "+hit.length+" nhóm");
+  },
+
+  add(){ const a=actAcc(); const g={id:uid(),name:"Nhóm mới",url:"",cycle:3,tpl:"t_grp",fams:[],acc:a&&a.id};
+    S.groups.push(g); S.gopen=g.id; S.gq=""; S.gf="all"; persist(["groups"]); UI.grps() },
   async del(id){ const g=S.groups.find(x=>x.id===id);
-    if(!await Dlg.xoa("Xoá nhóm "+((g&&g.name)||"này")+"?","Lịch sử đã đăng vào nhóm này vẫn được giữ."))return; S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
+    if(!await Dlg.xoa("Xoá nhóm "+((g&&g.name)||"này")+"?","Lịch sử đã đăng vào nhóm này vẫn được giữ."))return;
+    S.groups=S.groups.filter(g=>g.id!==id); persist(["groups"]); UI.grps(); UI.detail() },
   set(id,k,v){ const g=S.groups.find(x=>x.id===id); if(!g)return; g[k]=(k==="cycle")?Number(v):v; persist(["groups"]); UI.detail() },
   fam(id,f,on){ const g=S.groups.find(x=>x.id===id); if(!g)return;
     g.fams=g.fams||[]; g.fams= on?[...new Set([...g.fams,f])]:g.fams.filter(x=>x!==f);
     persist(["groups"]); UI.grps(); UI.detail() }
 };
+
 const Foot = {
   add(){ S.foots.push({id:uid(),name:"Chân bài mới",on:!S.foots.length,
           lines:[{ic:"📣",kind:"khac",tx:""}]}); persist(["foots"]); UI.foots() },
@@ -1933,25 +2041,77 @@ UI.accs=()=>{
     </div>`}).join("");
 };
 UI.grps=()=>{
+  const box=$("#grps"); if(!box) return;
   const cur=actAcc();
   const t=$("#grpTitle"); if(t) t.textContent = cur ? "Nhóm của "+cur.name : "Nhóm bán hàng";
-  $("#grps").innerHTML = S.groups.filter(g=>!g.fixed && inAcc(g)).map(g=>`
-  <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
-    <div class="row">
-      <input class="grow" value="${esc(g.name)}" oninput="Grp.set('${g.id}','name',this.value)" style="max-width:200px">
-      <select onchange="Grp.set('${g.id}','tpl',this.value)" style="width:auto">
-        ${S.tpls.map(t=>`<option value="${t.id}" ${g.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join("")}
-      </select>
-      ${g.once?'<span class="chip" style="background:var(--mkt-bg);color:var(--mkt);border-color:#e9d5ff">1 lần/máy</span>':
-        `<span class="xs">mỗi</span><input type="number" min="0" value="${g.cycle||0}" onchange="Grp.set('${g.id}','cycle',this.value)" style="width:62px"><span class="xs">ngày</span>`}
-      ${g.fixed?'':`<button class="b sm dang" onclick="Grp.del('${g.id}')">Xóa</button>`}
-    </div>
-    ${g.fixed?'':`<input style="margin-top:7px" value="${esc(g.url||"")}" oninput="Grp.set('${g.id}','url',this.value)" placeholder="https://www.facebook.com/groups/...">
-    <div class="row" style="margin-top:7px;gap:4px">${Object.keys(FAMS).map(f=>
-      `<label class="xs" style="display:inline-flex;gap:3px;align-items:center;border:1px solid ${(g.fams||[]).includes(f)?'var(--ind)':'var(--line)'};border-radius:6px;padding:2px 6px;cursor:pointer;${(g.fams||[]).includes(f)?'background:var(--ind-bg);color:var(--ind);font-weight:600':''}">
-       <input type="checkbox" ${(g.fams||[]).includes(f)?'checked':''} onchange="Grp.fam('${g.id}','${f}',this.checked)" style="width:13px;height:13px">${FAMS[f]}</label>`).join("")}
-      ${(g.fams||[]).length?'':'<span class="xs">= mọi hãng</span>'}</div>`}
-  </div>`).join("") || '<p class="xs">Tài khoản này chưa có nhóm nào. Bấm <b>Đồng bộ từ Facebook</b> để quét danh sách, hoặc <b>+ Nhóm</b> để thêm tay.</p>' };
+  const mine=S.groups.filter(g=>!g.fixed && inAcc(g));
+  S.gsel = S.gsel || new Set();
+
+  /* hàng lọc theo hãng, kèm số lượng */
+  const fils=[["all","Tất cả",mine.length],
+    ...Object.keys(FAMS).map(k=>[k,FAMS[k],mine.filter(g=>(g.fams||[]).includes(k)).length]),
+    ["raw","Chưa phân loại",mine.filter(g=>!(g.fams||[]).length).length]];
+  $("#gfil").innerHTML = fils.filter(f=>f[2]||f[0]==="all").map(([k,lb,n])=>
+    `<button class="${(S.gf||"all")===k?"on":""}" onclick="Grp.fil('${k}')">${esc(lb)}<b>${n}</b></button>`).join("");
+
+  /* thanh thao tác hàng loạt */
+  const bb=$("#gbulk");
+  if(S.gsel.size){
+    bb.style.display="";
+    bb.innerHTML=`<b>${S.gsel.size} nhóm đã chọn</b>
+      <button class="b sm" onclick="Grp.bfam()">Gán hãng</button>
+      <button class="b sm" onclick="Grp.bcyc()">Đổi chu kỳ</button>
+      <button class="b sm dang" onclick="Grp.bdel()">Xoá</button>
+      <span class="grow"></span>
+      <button class="b sm" onclick="Grp.none()">Bỏ chọn</button>`;
+  } else bb.style.display="none";
+
+  const all=Grp.list(), n=Math.min(all.length, S.gn||GSTEP), show=all.slice(0,n);
+  if(!mine.length){
+    box.innerHTML='<p class="xs">Tài khoản này chưa có nhóm nào. Bấm <b>Đồng bộ từ Facebook</b> để quét danh sách, hoặc <b>+ Nhóm</b> để thêm tay.</p>';
+    $("#gmore").innerHTML=""; return;
+  }
+  if(!all.length){
+    box.innerHTML='<p class="xs">Không có nhóm nào khớp. <a href="#" onclick="event.preventDefault();Grp.q(\'\');Grp.fil(\'all\')">Bỏ lọc</a></p>';
+    $("#gmore").innerHTML=""; return;
+  }
+
+  box.innerHTML = `<div class="glist">` + show.map(g=>{
+    const fams=g.fams||[], op=S.gopen===g.id, sel=S.gsel.has(g.id);
+    const chips = fams.length
+      ? `<span class="gfm">${fams.slice(0,3).map(k=>`<span class="on">${esc(FAMS[k])}</span>`).join("")}${fams.length>3?`<span>+${fams.length-3}</span>`:""}</span>`
+      : `<span class="gfm"><span>mọi hãng</span></span>`;
+    return `<div>
+      <div class="grow2 ${sel?"sel":""}" onclick="Grp.open('${g.id}')">
+        <input type="checkbox" ${sel?"checked":""} onclick="event.stopPropagation();Grp.pick('${g.id}',this.checked)">
+        <span class="gn">${esc(g.name)}</span>
+        ${chips}
+        <span class="gcy">${g.cycle||0} ngày</span>
+      </div>
+      ${op?`<div class="gedit" onclick="event.stopPropagation()">
+        <div class="row">
+          <input class="grow" value="${esc(g.name)}" oninput="Grp.set('${g.id}','name',this.value)">
+          <select onchange="Grp.set('${g.id}','tpl',this.value)" style="width:auto">
+            ${S.tpls.map(t=>`<option value="${t.id}" ${g.tpl===t.id?'selected':''}>${esc(t.name)}</option>`).join("")}
+          </select>
+          <span class="xs">mỗi</span>
+          <input type="number" min="0" value="${g.cycle||0}" onchange="Grp.set('${g.id}','cycle',this.value)" style="width:58px">
+          <span class="xs">ngày</span>
+          <button class="b sm dang" onclick="Grp.del('${g.id}')">Xoá</button>
+        </div>
+        <input style="margin-top:7px" value="${esc(g.url||"")}" oninput="Grp.set('${g.id}','url',this.value)" placeholder="https://www.facebook.com/groups/...">
+        <div class="row" style="margin-top:7px;gap:4px;flex-wrap:wrap">${Object.keys(FAMS).map(f=>{
+          const on=fams.includes(f);
+          return `<label class="xs" style="display:inline-flex;gap:4px;align-items:center;border:1px solid ${on?'var(--ind)':'var(--bd)'};border-radius:7px;padding:3px 8px;cursor:pointer;${on?'background:var(--ind-bg);color:var(--ind);font-weight:700':''}">
+            <input type="checkbox" ${on?'checked':''} onchange="Grp.fam('${g.id}','${f}',this.checked)" style="width:13px;height:13px">${FAMS[f]}</label>`}).join("")}
+          ${fams.length?'':'<span class="xs">chưa tick = nhận mọi hãng</span>'}</div>
+      </div>`:""}
+    </div>`}).join("") + `</div>`;
+
+  $("#gmore").innerHTML = all.length>n
+    ? `<button class="gmore" onclick="Grp.more()">Xem thêm ${Math.min(GSTEP,all.length-n)} nhóm · còn ${all.length-n}</button>`
+    : (all.length>GSTEP?`<div class="xs" style="margin-top:8px">Đã hiện hết ${all.length} nhóm. <a href="#" onclick="event.preventDefault();Grp.all()">Chọn tất cả</a></div>`:"");
+};
 UI.foots=()=>{
   const box=$("#foots"); if(!box) return;
   box.innerHTML = (S.foots||[]).map(f=>{
