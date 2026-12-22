@@ -22,7 +22,8 @@ pre,code,kbd,samp,textarea,input,select,button,optgroup{font-family:inherit}
   --mkt:#7a5af5; --mkt-bg:#efecff; --red:#d33b3b; --red-bg:#fdeaea;
   --or1:#f97316; --or2:#fb923c;
 }
-html,body{margin:0;padding:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+html{background:var(--bg)}
+html,body{margin:0;padding:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 body{background:var(--bg);color:var(--t);font:14px/1.55 Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -581,17 +582,18 @@ main{padding:14px 18px 22px;background:#fff}
 
 /* ==================== DARK MODE ==================== */
 html[data-theme="dark"]{
-  --bg:#0f1115; --card:#171a21; --line:#262a33; --line2:#39404d; --bd:#242830; --soft:#1e222a;
-  --t:#e8eaef; --t2:#9aa2b1; --t3:#6f7787;
+  --bg:#20242c; --card:#282d36; --line:#363c47; --line2:#4b5362; --bd:#343a45; --soft:#2f3540;
+  --t:#eceef3; --t2:#a7afbd; --t3:#7b8494;
+  color-scheme:dark;
   --ink:#e8eaef; --blk:#f2f3f5;
   --ind:#ff8a3d; --ind-bg:#3a2210; --amber:#ff8a3d;
   --ok:#ff8a3d; --ok-bg:#3a2210; --warn:#e8a33d; --warn-bg:#3a2d10;
   --mkt:#a98cff; --mkt-bg:#2a2342; --red:#ff6b6b; --red-bg:#3a1c1c;
   --or1:#f97316; --or2:#fb923c;
-  --c1:#1d4f5a; --c2:#1f5236; --c3:#28386b; --c4:#4a2a5c; --c5:#5e4318; --c6:#5c2b2b; --c7:#5c4b16;
-  --c8:#1f4f3b; --c9:#312c63; --c10:#5c3a20; --c11:#1d4560; --c12:#55283f; --c13:#3f5120; --c14:#2a3c57;
+  --c1:#27606d; --c2:#2a6444; --c3:#34457d; --c4:#5a376e; --c5:#705323; --c6:#6e3737; --c7:#6d5a1f;
+  --c8:#2a6149; --c9:#3d3876; --c10:#6e4828; --c11:#275571; --c12:#66334d; --c13:#4d6228; --c14:#354a69;
 }
-html[data-theme="dark"] body{background:var(--bg);color:var(--t)}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--bg);color:var(--t)}
 html[data-theme="dark"] .app,html[data-theme="dark"] #content{background:var(--bg)}
 html[data-theme="dark"] header{background:var(--bg)}
 html[data-theme="dark"] .lcard,html[data-theme="dark"] .rpanel,html[data-theme="dark"] .card2,
@@ -615,13 +617,13 @@ html[data-theme="dark"] .hsearch{background:var(--soft);border-color:transparent
 html[data-theme="dark"] .prevbox,html[data-theme="dark"] .fld2,html[data-theme="dark"] .cap,
 html[data-theme="dark"] .drop{background:var(--soft);border-color:var(--line);color:var(--t)}
 html[data-theme="dark"] .cal .d.today{background:#e8eaef;color:#16181d}
-html[data-theme="dark"] .cal .d.out{color:#454b57}
+html[data-theme="dark"] .cal .d.out{color:#5a6271}
 html[data-theme="dark"] #pop{background:rgba(0,0,0,.55)}
 html[data-theme="dark"] .tag{color:#f2f4f8}
 html[data-theme="dark"] .tag.t1{background:var(--c1)}html[data-theme="dark"] .tag.t2{background:var(--c2)}
 html[data-theme="dark"] .tag.t3{background:var(--c5)}html[data-theme="dark"] .tag.t4{background:var(--c4)}
 html[data-theme="dark"] .tag.t5{background:var(--c3)}
-html[data-theme="dark"] .tag .ck{background:#0f1115;color:#fff}
+html[data-theme="dark"] .tag .ck{background:#20242c;color:#fff}
 html[data-theme="dark"] #bnav{background:var(--card);border-color:var(--line)}
 html[data-theme="dark"] #toast{background:#e8eaef;color:#16181d}
 html[data-theme="dark"] .prow:hover{background:var(--soft)}
@@ -629,6 +631,7 @@ html[data-theme="dark"] #gate{background:var(--bg)}
 html[data-theme="dark"] .spin{border-color:var(--line);border-top-color:var(--ind)}
 html[data-theme="dark"] .plusbtn{background:var(--ind);color:#20120a}
 html[data-theme="dark"] .fbic{background:#2563eb}
+.thbtn.auto{border-color:var(--ind);color:var(--ind)}
 .thbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;flex:none;color:var(--t2)}
 .thbtn:hover{border-color:var(--ind);color:var(--ind)}
@@ -670,7 +673,7 @@ html[data-theme="dark"] .fbic{background:#2563eb}
     <button data-v="adm" class="admTab">Quản lý</button>
   </div>
   <div class="sp" style="flex:1"></div>
-  <button class="thbtn" id="thBtn" onclick="Theme.toggle()" title="Sáng / Tối"></button>
+  <button class="thbtn" id="thBtn" onclick="Theme.toggle()"></button>
   <div class="chip" id="conn">đang nối…</div>
   <button class="b sm" id="acct" onclick="Auth.menu()" style="display:none"></button>
 </div></header>
@@ -1161,6 +1164,7 @@ const SVG = {
   shield: _i('<path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>'),
   search: _i('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.6-3.6"/>'),
   moon:   _i('<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'),
+  auto:   _i('<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4z" fill="currentColor" stroke="none"/>'),
   sun:    _i('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>'),
   copy:   _i('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5V5.5A2.5 2.5 0 0 1 5.5 3h8A1.5 1.5 0 0 1 15 4.5V5"/>'),
   camera: _i('<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.2-2h6l1.2 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="11.5" cy="12.2" r="3.3"/>'),
@@ -1219,16 +1223,29 @@ const Log = {
 };
 /* Mỗi dòng máy (iPhone 13, Redmi Note 15…) một màu riêng, cố định theo tên */
 const PCN = 14;
-function lineKey(p){
-  let s = noAcc(p.brand+" "+p.ten);
-  s = s.replace(/\b(\d+\s*gb|\d+gb|\d+\s*tb)\b/g," ")      // bỏ dung lượng
-       .replace(/\b(5g|4g|lte|wifi|ram|rom|like new|newseal|cu|dep|lock|quoc te|c hang|chinh hang)\b/g," ")
-       .replace(/\s+/g," ").trim();
-  return s || "x";
-}
+/* Mỗi hãng một màu cố định: iPhone 1 màu, Samsung 1 màu, Xiaomi 1 màu... */
+const BCOL = [
+  [1,  /iphone|apple|ipad/i],
+  [2,  /samsung|galaxy/i],
+  [3,  /xiaomi|redmi|poco|mi\s?\d/i],
+  [4,  /oppo/i],
+  [5,  /realme/i],
+  [6,  /vivo|iqoo/i],
+  [7,  /huawei/i],
+  [8,  /honor/i],
+  [9,  /nokia/i],
+  [10, /oneplus|one\s?plus/i],
+  [11, /google|pixel/i],
+  [12, /asus|rog\s?phone|zenfone/i],
+  [13, /sony|xperia/i],
+  [14, /tecno|infinix|itel|masstel|vsmart|nubia|zte|lg|motorola|meizu|sharp/i]
+];
+function lineKey(p){ return noAcc(p.brand+" "+p.ten) }
 function pcClass(p){
-  const s=lineKey(p); let hv=0;
-  for(let i=0;i<s.length;i++){ hv=(hv*31 + s.charCodeAt(i))>>>0 }
+  const s = p.brand+" "+p.ten;
+  for(const [n,re] of BCOL) if(re.test(s)) return "pc"+n;
+  let hv=0, k=noAcc(p.brand)||noAcc(p.ten)||"x";
+  for(let i=0;i<k.length;i++){ hv=(hv*31 + k.charCodeAt(i))>>>0 }
   return "pc"+(hv%PCN+1);
 }
 const FAMS={apple:"iPhone",samsung:"Samsung",xiaomi:"Xiaomi",oppo:"OPPO/Realme",vivo:"Vivo",huawei:"Huawei",other:"Khác"};
@@ -2063,20 +2080,36 @@ UI.cfg=()=>{
 
 /* ===================== SÁNG / TỐI ===================== */
 const Theme = {
-  cur(){ return LS.get("theme", null) || (matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light") },
-  apply(m){
-    document.documentElement.setAttribute("data-theme", m);
+  /* 3 chế độ: auto (theo giờ trong ngày) · light · dark. Mặc định auto. */
+  MODES:["auto","light","dark"],
+  LB:{auto:"Tự động theo giờ",light:"Luôn sáng",dark:"Luôn tối"},
+  mode(){ const m=LS.get("theme","auto"); return Theme.MODES.includes(m)?m:"auto" },
+  byClock(){ const hh=new Date().getHours(); return (hh>=6 && hh<18) ? "light" : "dark" },
+  real(){ const m=Theme.mode(); return m==="auto" ? Theme.byClock() : m },
+  apply(){
+    const m=Theme.mode(), look=Theme.real();
+    document.documentElement.setAttribute("data-theme", look);
     /* đồng bộ thanh trạng thái điện thoại */
     document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());
     const mt=document.createElement("meta"); mt.name="theme-color";
-    mt.content = m==="dark" ? "#0f1115" : "#ffffff";
+    mt.content = look==="dark" ? "#20242c" : "#ffffff";
     document.head.appendChild(mt);
-    const b=$("#thBtn"); if(b) b.innerHTML = m==="dark" ? SVG.sun : SVG.moon;
+    const b=$("#thBtn");
+    if(b){ b.innerHTML = m==="auto" ? SVG.auto : (look==="dark" ? SVG.sun : SVG.moon);
+           b.title = Theme.LB[m] + (m==="auto" ? " (đang "+(look==="dark"?"tối":"sáng")+")" : "");
+           b.classList.toggle("auto", m==="auto") }
   },
-  toggle(){ const m=Theme.cur()==="dark"?"light":"dark"; LS.set("theme",m); Theme.apply(m) },
-  init(){ Theme.apply(Theme.cur());
-    matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
-      if(!LS.get("theme",null)) Theme.apply(e.matches?"dark":"light") }) }
+  toggle(){
+    const nx = Theme.MODES[(Theme.MODES.indexOf(Theme.mode())+1) % 3];
+    LS.set("theme", nx); Theme.apply(); toast(Theme.LB[nx]);
+  },
+  init(){
+    Theme.apply();
+    /* đang ở chế độ tự động thì tự đổi khi sang ngày / sang đêm */
+    setInterval(()=>{ if(Theme.mode()==="auto" &&
+      document.documentElement.getAttribute("data-theme")!==Theme.byClock()) Theme.apply() }, 60000);
+    document.addEventListener("visibilitychange",()=>{ if(!document.hidden) Theme.apply() });
+  }
 };
 
 /* ===================== TÀI KHOẢN ===================== */
