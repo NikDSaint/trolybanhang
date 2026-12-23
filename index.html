@@ -1713,14 +1713,20 @@ const Ext = {
     }
     return out;
   },
-  send(url,text,imgs){
+  /* Marketplace là biểu mẫu riêng: cần tiêu đề, giá, mô tả tách bạch */
+  mkt(p,cap){
+    const desc = cap.split("\n").filter(l=>l.trim()).join("\n");
+    return { title: [p.ten, p.dungluong, p.mau].filter(Boolean).join(" ").slice(0,100),
+             price: Number(p.gia)||0, desc };
+  },
+  send(url,text,imgs,mkt){
     return new Promise(res=>{
       let done=false;
       const on=ev=>{ const d=ev.data;
         if(!d||d.__salex!=="ack") return;
         done=true; window.removeEventListener("message",on); res(!!d.ok) };
       window.addEventListener("message",on);
-      window.postMessage({__salex:"post",url,text,imgs},"*");
+      window.postMessage({__salex:"post",url,text,imgs,mkt:mkt||null},"*");
       setTimeout(()=>{ if(!done){ window.removeEventListener("message",on); res(false) } },8000);
     });
   }
@@ -1739,7 +1745,7 @@ const Post = {
     if(Ext.has()){
       toast("Đang mở "+g.name+" và điền sẵn bài…");
       const imgs = await Ext.imgs(p);
-      const ok   = await Ext.send(url, cap, imgs);
+      const ok   = await Ext.send(url, cap, imgs, gid==="market" ? Ext.mkt(p,cap) : null);
       if(ok){
         Log.mark(pid,gid); UI.list(); UI.detail();
         toast("Đã mở "+g.name+" · bài và "+imgs.length+" ảnh điền sẵn");
