@@ -158,7 +158,7 @@ th{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
   padding:10px 14px;display:none;align-items:center;gap:12px;margin-top:12px}
 #runbar.on{display:flex}
 #runbar .b{background:#fff;border-color:#fff;color:var(--ink)}
-.ov{position:fixed;inset:0;background:#1d1d1dd9;z-index:100;display:none;overflow:auto;padding:16px}
+.ov{position:fixed;inset:0;background:#1d1d1dd9;z-index:140;display:none;overflow:auto;padding:16px}
 .ov.on{display:block}
 .ovbox{background:var(--card);border-radius:22px;max-width:820px;margin:3vh auto;overflow:hidden}
 .pg{height:4px;background:var(--line)}
@@ -525,6 +525,19 @@ main{padding:14px 18px 22px;background:#fff}
 .fld2 .grow{font-weight:500}
 .fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.vbar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px}
+.vbar button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:7px;
+  padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.vbar button:hover{border-color:var(--ind);color:var(--ind)}
+.tped{border:1px solid var(--bd);border-radius:10px;background:var(--soft);padding:10px 12px;
+  min-height:112px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;outline:none}
+.tped:focus{border-color:var(--ind);background:var(--card)}
+.vchip{display:inline-block;background:var(--ind-bg);color:var(--ind);border:1px solid var(--ind);
+  border-radius:6px;padding:0 6px;margin:0 1px;font-size:11.5px;font-weight:800;line-height:1.5;
+  white-space:nowrap;user-select:none}
+.aibtn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;font-size:12px;font-weight:700;
+  border-color:var(--ind);color:var(--ind)}
+.aibtn .ico{width:14px;height:14px}
 .segwh{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 2px}
 .segwh button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:99px;
   padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -851,37 +864,19 @@ html[data-theme="dark"] .fbic{background:#2563eb}
 </section>
 
 <section class="view" id="v-cfg">
-  <div class="card2" id="cardMe">
-    <h3>Thông tin của bạn <span class="xs" style="font-weight:400" id="whoami"></span></h3>
-    <p class="xs" style="margin:5px 0 12px">Số này được chèn vào bài đăng của bạn qua biến <code>[sdt]</code>, để khách inbox đúng người. Mỗi tài khoản một số riêng.</p>
-    <div class="row">
-      <div class="fld grow" style="margin-bottom:0"><label>Tên người bán</label><input id="mTen" oninput="Me.set('ten',this.value)"></div>
-      <div class="fld grow" style="margin-bottom:0"><label>Số điện thoại / Zalo của bạn</label><input id="mSdt" oninput="Me.set('sdt',this.value)" placeholder="0978 123 456"></div>
-    </div>
-  </div>
-
   <div id="cfgAdmin">
    <div class="split split2">
     <div>
       <div class="card2">
         <div class="row"><h3 class="grow">Chân bài</h3><button class="b sm i" onclick="Foot.add()">+ Chân bài</button></div>
-        <p class="xs" style="margin:5px 0 11px">Khối chữ cố định tự nối vào <b>cuối mỗi bài</b>. Mỗi dòng gồm một icon, loại thông tin và nội dung — để trống nội dung thì app tự lấy từ Thông tin shop. Khung xem trước đổi ngay khi bạn gõ.</p>
+        <p class="xs" style="margin:5px 0 11px">Khối chữ cố định tự nối vào <b>cuối mỗi bài</b>. Mỗi dòng gồm một icon và nội dung bạn tự gõ. Khung xem trước đổi ngay khi bạn gõ.</p>
         <div id="foots"></div>
-      </div>
-      <div class="card2">
-        <h3>Thông tin shop</h3>
-        <p class="xs" style="margin:5px 0 12px">Dùng chung cho mọi tài khoản: <code>[shop] [diachi] [hashtag]</code>. <code>[sdt]</code> lấy số riêng của người đăng, không có thì mới lấy số dưới đây.</p>
-        <div class="fld"><label>Tên shop</label><input id="sTen" oninput="Shop.set('ten',this.value)"></div>
-        <div class="fld"><label>SĐT chung (dự phòng)</label><input id="sSdt" oninput="Shop.set('sdt',this.value)"></div>
-        <div class="fld"><label>Địa chỉ</label><input id="sDiachi" oninput="Shop.set('diachi',this.value)"></div>
-        <div class="fld"><label>Hashtag cố định</label><input id="sTag" oninput="Shop.set('hashtag',this.value)" placeholder="#dienthoaicu #hoabinh"></div>
-        <div class="fld" style="margin-bottom:0"><label>Bảo hành mặc định</label><input id="sBh" oninput="Shop.set('baohanh',this.value)" placeholder="3 tháng"></div>
       </div>
     </div>
     <div>
       <div class="card2">
         <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
-        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu] [shop] [sdt] [diachi] [hashtag] [chanbai]</code> · xoay câu <code>{A|B|C}</code>.</p>
+        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu] [chanbai]</code> · xoay câu <code>{A|B|C}</code>.</p>
         <div id="tpls"></div>
       </div>
     </div>
@@ -904,6 +899,14 @@ html[data-theme="dark"] .fbic{background:#2563eb}
           <input id="newAdmin" placeholder="email nhân viên được quyền quản trị" class="grow" style="max-width:280px">
           <button class="b sm" onclick="Adm.add()">Thêm</button>
         </div>
+      </div>
+      <div class="card2">
+        <h3>A.I viết bài</h3>
+        <p class="xs" style="margin:5px 0 11px">Dùng Gemini của Google, có gói miễn phí. Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. Key dùng chung cả shop.</p>
+        <div class="fld" style="margin-bottom:8px"><label>Gemini API key</label>
+          <input id="sGem" oninput="Shop.set('gemini',this.value)" placeholder="dán key vào đây"></div>
+        <div class="fld" style="margin-bottom:0"><label>Model (để trống = gemini-flash-latest)</label>
+          <input id="sGmod" oninput="Shop.set('gmodel',this.value)" placeholder="gemini-flash-latest"></div>
       </div>
       <div class="card2">
         <h3>Lưu ảnh</h3>
@@ -1081,8 +1084,7 @@ function fill(tplBody, p){
     ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
     gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
     tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu,
-    shop:(S.shop&&S.shop.ten)||"", sdt:(S.me&&S.me.sdt)||(S.shop&&S.shop.sdt)||"",
-    diachi:(S.shop&&S.shop.diachi)||"", hashtag:(S.shop&&S.shop.hashtag)||""
+    shop:"", sdt:"", diachi:"", hashtag:""
   };
   /* chân bài: đặt ở [chanbai] nếu mẫu có, không thì nối vào cuối */
   const foot = footText();
@@ -1141,7 +1143,7 @@ function normalize(raw, id){
     pin,
     gia, giacu: (giacu && giacu>gia) ? giacu : "",
     tinhtrang: [raw.condition, raw.appearance].filter(Boolean).join(" · "),
-    baohanh:   raw.warranty || (S.shop&&S.shop.baohanh) || "3 tháng",
+    baohanh:   raw.warranty || "3 tháng",
     imei:      raw.imei || "",
     ghichu:    raw.accessories ? ("Phụ kiện kèm: "+raw.accessories) : "",
     anh:       picsOf(raw, id),           // ảnh nằm ngay trong document máy, dùng chung với A.I Store
@@ -1200,14 +1202,30 @@ const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
   {ic:"🚀", kind:"khac",   tx:"Cod toàn quốc"},
   {ic:"📲", kind:"sdt",    tx:""}
 ]}];
+/* Mỗi biến có một tên tiếng Việt; người dùng chỉ thấy thẻ, mã [..] nằm bên dưới */
+const VARS = [
+  {k:"ten",      lb:"Tên máy"},     {k:"dungluong", lb:"Dung lượng"}, {k:"mau",     lb:"Màu"},
+  {k:"pin",      lb:"Pin %"},       {k:"tinhtrang", lb:"Tình trạng"}, {k:"gia",     lb:"Giá"},
+  {k:"giacu",    lb:"Giá cũ"},      {k:"baohanh",   lb:"Bảo hành"},   {k:"ghichu",  lb:"Ghi chú"},
+  {k:"chanbai",  lb:"Chân bài"}
+];
+const VLB = Object.fromEntries(VARS.map(v=>[v.k,v.lb]));
+
 const KINDS = {
-  sep:    {lb:"Dòng ngăn cách", ph:"", auto:"==========================="},
-  shop:   {lb:"Tên shop",       ph:"để trống = lấy Tên shop đã khai", auto:"[shop]"},
-  diachi: {lb:"Địa chỉ",        ph:"để trống = lấy Địa chỉ đã khai",  auto:"[diachi]"},
-  sdt:    {lb:"Số điện thoại",  ph:"để trống = số của người đăng",    auto:"[sdt]"},
-  hashtag:{lb:"Hashtag",        ph:"để trống = hashtag đã khai",      auto:"[hashtag]"},
-  khac:   {lb:"Khác (tự điền)", ph:"nhập nội dung dòng này",          auto:""}
+  sep:  {lb:"Dòng ngăn cách", ph:"", auto:"==========================="},
+  khac: {lb:"Dòng chữ",       ph:"nhập nội dung dòng này", auto:""}
 };
+/* Các loại cũ (tên shop, địa chỉ, SĐT, hashtag) đã bỏ: chuyển thành dòng chữ,
+   giữ nguyên chữ đang hiện để chân bài không đổi. */
+function migrateFoots(){
+  const old = {shop:s=>(s.ten||""), diachi:s=>(s.diachi||""), hashtag:s=>(s.hashtag||""),
+               sdt:s=>((S.me&&S.me.sdt)||s.sdt||"")};
+  let hit=false; const sh=S.shop||{};
+  (S.foots||[]).forEach(f=>(f.lines||[]).forEach(l=>{
+    if(old[l.kind]){ l.tx = (l.tx||"").trim() || old[l.kind](sh); l.kind="khac"; hit=true }
+  }));
+  if(hit) persist(["foots"]);
+}
 const ICONS = ("📣 📢 📍 🏠 🏬 🛒 ♻️ 🔁 🚀 🚚 📦 📲 📞 ☎️ 💬 💰 💵 🏷️ ✅ ✔️ ⭐ 🌟 🔥 ⚡ 🎁 🕐 ⏰ 🛡️ 🧾 🤝 "+
   "👉 👇 🔔 💯 🆕 🔧 📌 🗺️ 🌐 📧 🏍️ 🧡 ✨ 🎯 📸 💎 🙏 😍 👍 🫶").split(" ");
 /* dựng chuỗi chân bài từ các dòng (có đỡ bản cũ dùng body) */
@@ -1263,6 +1281,7 @@ async function loadUserData(){
   if(!S.cmts.length)   S.cmts=seed.cmts;
   if(!S.foots||!S.foots.length) S.foots=seed.foots;
   if(!S.accs||!S.accs.length)   S.accs=seed.accs;
+  migrateFoots();
   S.shop = Object.assign({...SEED_SHOP}, S.shop||{});
   S.me   = Object.assign({...SEED_ME},   S.me||{});
 }
@@ -1643,7 +1662,8 @@ const UI = {
         <select id="selTpl" onchange="UI.cap()" class="grow" style="background:none;border:none">
           ${S.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
         </select>
-        <button class="bw" style="padding:5px 10px;font-size:12px" onclick="UI.cap(1)">🎲</button>
+        <button class="bw" style="padding:5px 10px;font-size:12px" onclick="UI.cap(1)" title="Xoay câu khác">🎲</button>
+        <button class="bw aibtn" onclick="AI.open('${p.id}')" title="Nhờ A.I viết bài cho máy này">${SVG.spark} A.I</button>
       </div>
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
       <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>
@@ -2050,8 +2070,7 @@ const Foot = {
     const saved=f.on; f.on=true;
     const body=footBody(f);
     f.on=saved;
-    const val={shop:(S.shop&&S.shop.ten)||"(chưa khai tên shop)", sdt:(S.me&&S.me.sdt)||(S.shop&&S.shop.sdt)||"(chưa có SĐT)",
-      diachi:(S.shop&&S.shop.diachi)||"(chưa khai địa chỉ)", hashtag:(S.shop&&S.shop.hashtag)||""};
+    const val={shop:"", sdt:"", diachi:"", hashtag:""};
     return body.replace(/\[(\w+)\]/g,(m,k)=> (k in val)?val[k]:m)
                .split("\n").filter(l=>l.trim()!=="").join("\n");
   },
@@ -2070,7 +2089,166 @@ const Foot = {
   },
   setIcon(id,i,ic){ const f=Foot.get(id); f.lines[i].ic=ic; persist(["foots"]); ovClose(); UI.foots() }
 };
+/* ===================== VIẾT BÀI BẰNG A.I (Gemini) ===================== */
+const TONES = [
+  {k:"thanthien", lb:"Thân thiện",    d:"gần gũi, xưng mình/bạn, như nhắn cho người quen"},
+  {k:"chuyen",    lb:"Chuyên nghiệp", d:"gọn gàng, rõ thông số, giọng cửa hàng uy tín"},
+  {k:"ngan",      lb:"Ngắn gọn",      d:"tối đa 4 dòng, chỉ thông tin cốt lõi"},
+  {k:"haihuoc",   lb:"Hài hước",      d:"vui, có chút đùa duyên, không lố"},
+  {k:"gapgap",    lb:"Giục mua",      d:"nhấn vào giá tốt, số lượng có hạn, thúc nhẹ"},
+  {k:"kythuat",   lb:"Chi tiết máy",  d:"nói kỹ cấu hình, pin, ngoại hình, cho người rành máy"},
+  {k:"tamsu",     lb:"Kể chuyện",     d:"mở đầu bằng một câu đời thường rồi mới vào máy"}
+];
+const AI = {
+  key(){ return ((S.shop&&S.shop.gemini)||"").trim() },
+  model(){ return ((S.shop&&S.shop.gmodel)||"").trim() || "gemini-flash-latest" },
+
+  async call(prompt){
+    const k=AI.key();
+    if(!k) throw new Error("Chưa có key Gemini. Vào Quản lý → A.I viết bài để dán key.");
+    const url="https://generativelanguage.googleapis.com/v1beta/models/"+
+      encodeURIComponent(AI.model())+":generateContent?key="+encodeURIComponent(k);
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const m=(j.error&&j.error.message)||("HTTP "+r.status);
+      throw new Error(/API key not valid/i.test(m) ? "Key Gemini không đúng" :
+                      /not found|NOT_FOUND/i.test(m) ? "Không có model “"+AI.model()+"”. Đổi tên model trong Quản lý." : m);
+    }
+    const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+    const out=t.map(x=>x.text||"").join("").trim();
+    if(!out) throw new Error("Gemini không trả về nội dung");
+    return out.replace(/^```[a-z]*\n?|```$/g,"").trim();
+  },
+
+  /* viết bài cho đúng 1 máy đang mở */
+  open(pid){
+    const p=S.phones.find(x=>x.id===pid); if(!p) return;
+    if(!AI.key()){ toast("Chưa có key Gemini — vào Quản lý → A.I viết bài"); return }
+    const tone=LS.get("tone","thanthien");
+    ov(`<div style="padding:18px 20px;max-width:430px">
+      <div class="row"><h3 class="grow">A.I viết bài — ${esc(p.ten)}</h3>
+        <button class="b sm" onclick="ovClose()">Đóng</button></div>
+      <p class="xs" style="margin:6px 0 10px">Chọn giọng văn. A.I lấy thông số từ kho, chân bài vẫn tự nối ở cuối.</p>
+      <div class="gfil" id="aiTones">${TONES.map(t=>
+        `<button class="${t.k===tone?'on':''}" data-t="${t.k}" onclick="AI.pick('${t.k}')" title="${esc(t.d)}">${esc(t.lb)}</button>`).join("")}</div>
+      <div class="fld" style="margin:10px 0 0"><label>Dặn thêm (không bắt buộc)</label>
+        <input id="aiMore" placeholder="VD: nhấn mạnh máy còn bảo hành hãng"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="b i grow" id="aiGo" onclick="AI.go('${pid}')">Viết bài</button></div>
+      <p class="xs" id="aiMsg" style="margin-top:9px"></p>
+    </div>`);
+  },
+  pick(k){ LS.set("tone",k);
+    document.querySelectorAll("#aiTones button").forEach(b=>b.classList.toggle("on",b.dataset.t===k)) },
+
+  info(p){
+    return [["Máy",p.ten],["Dung lượng",p.dungluong],["Màu",p.mau],["Pin",p.pin?p.pin+"%":""],
+      ["Tình trạng",p.tinhtrang],["Giá",money(p.gia)],["Giá cũ",p.giacu?money(p.giacu):""],
+      ["Bảo hành",p.baohanh],["Ghi chú",p.ghichu]]
+      .filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join("\n");
+  },
+
+  async go(pid){
+    const p=S.phones.find(x=>x.id===pid); if(!p) return;
+    const tone=TONES.find(t=>t.k===LS.get("tone","thanthien"))||TONES[0];
+    const more=($("#aiMore")&&$("#aiMore").value||"").trim();
+    const btn=$("#aiGo"), msg=$("#aiMsg");
+    btn.disabled=true; btn.textContent="Đang viết…"; msg.textContent="";
+    try{
+      const out=await AI.call(
+`Viết một bài đăng bán điện thoại cũ trên Facebook, bằng tiếng Việt.
+
+Thông tin máy:
+${AI.info(p)}
+
+Giọng văn: ${tone.lb} — ${tone.d}.
+${more?"Yêu cầu thêm: "+more:""}
+
+Quy tắc:
+- Viết như người bán hàng Việt Nam thật, không sáo rỗng, không quảng cáo lố.
+- Nêu đúng thông số đã cho, tuyệt đối không bịa thêm thông số, khuyến mãi hay quà tặng.
+- Dùng vài emoji hợp lý đầu dòng, đừng lạm dụng.
+- Xuống dòng rõ ràng, dễ đọc trên điện thoại.
+- Không thêm số điện thoại, địa chỉ, hashtag hay lời chào cuối bài.
+- Chỉ trả về nội dung bài đăng, không giải thích gì thêm.`);
+      const box=$("#capBox");
+      if(box){ box.value=out; box.dispatchEvent(new Event("input",{bubbles:true})) }
+      ovClose(); toast("A.I đã viết xong — xem lại rồi đăng");
+    }catch(e){
+      msg.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>';
+      btn.disabled=false; btn.textContent="Viết lại";
+    }
+  },
+
+  /* nhờ A.I dựng cả một mẫu, có sẵn thẻ biến */
+  async tpl(id){
+    const t=S.tpls.find(x=>x.id===id); if(!t) return;
+    if(!AI.key()){ toast("Chưa có key Gemini — vào Quản lý → A.I viết bài"); return }
+    const tone=await Dlg.open({title:"A.I viết mẫu “"+t.name+"”",icon:"spark",yes:"Viết",
+      note:"Gõ giọng văn muốn dùng: "+TONES.map(x=>x.lb).join(", ")+".",
+      input:(TONES.find(x=>x.k===LS.get("tone","thanthien"))||TONES[0]).lb, ph:"Thân thiện"});
+    if(tone===null) return;
+    toast("A.I đang viết mẫu…");
+    try{
+      const out=await AI.call(
+`Viết một MẪU bài đăng bán điện thoại cũ trên Facebook bằng tiếng Việt, giọng ${tone}.
+
+Mẫu này dùng lại cho nhiều máy, nên chỗ nào là thông tin của từng máy thì đặt đúng các mã sau, giữ nguyên dấu ngoặc vuông:
+[ten] [dungluong] [mau] [pin] [tinhtrang] [gia] [giacu] [baohanh] [ghichu]
+
+Quy tắc:
+- Dùng ít nhất [ten], [dungluong], [pin], [gia], [baohanh].
+- Có thể dùng cú pháp xoay câu {A|B|C} để mỗi lần đăng chữ khác nhau một chút.
+- Vài emoji đầu dòng, xuống dòng rõ ràng.
+- Không thêm số điện thoại, địa chỉ, hashtag.
+- Chỉ trả về nội dung mẫu, không giải thích.`);
+      t.body=out; persist(["tpls"]); UI.tpls(); UI.detail(); toast("Xong — xem lại mẫu nhé");
+    }catch(e){ toast(e.message) }
+  }
+};
+
 const Tpl = {
+  /* mã [ten] -> thẻ nhìn thấy được */
+  html(body){
+    return esc(body||"")
+      .replace(/\[(\w+)\]/g, (m,k)=> VLB[k]
+        ? `<span class="vchip" contenteditable="false" data-v="${k}">${esc(VLB[k])}</span>` : m)
+      .replace(/\n/g,"<br>");
+  },
+  /* thẻ -> mã, để lưu lại */
+  text(el){
+    let out="";
+    const walk=n=>{
+      n.childNodes.forEach(c=>{
+        if(c.nodeType===3) out+=c.nodeValue;
+        else if(c.nodeName==="BR") out+="\n";
+        else if(c.nodeType===1 && c.dataset && c.dataset.v) out+="["+c.dataset.v+"]";
+        else if(c.nodeType===1){ if(/^(DIV|P)$/.test(c.nodeName) && out && !out.endsWith("\n")) out+="\n"; walk(c) }
+      });
+    };
+    walk(el);
+    return out.replace(/\u00a0/g," ");
+  },
+  edited(id){ const el=$("#tp_"+id); if(!el) return;
+    const t=S.tpls.find(x=>x.id===id); if(!t) return;
+    t.body=Tpl.text(el); persist(["tpls"]); clearTimeout(Tpl.t);
+    Tpl.t=setTimeout(()=>UI.detail(),400) },
+  /* chèn thẻ vào đúng chỗ con trỏ */
+  ins(id,k){
+    const el=$("#tp_"+id); if(!el) return;
+    el.focus();
+    const sel=window.getSelection();
+    const chip=document.createElement("span");
+    chip.className="vchip"; chip.contentEditable="false"; chip.dataset.v=k; chip.textContent=VLB[k];
+    if(sel && sel.rangeCount && el.contains(sel.anchorNode)){
+      const r=sel.getRangeAt(0); r.deleteContents(); r.insertNode(chip);
+      const sp=document.createTextNode(" "); chip.after(sp);
+      r.setStartAfter(sp); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    } else { el.appendChild(chip); el.appendChild(document.createTextNode(" ")) }
+    Tpl.edited(id);
+  },
   add(){ S.tpls.push({id:uid(),name:"Mẫu mới",body:"[ten] [dungluong] [mau]\nPin [pin]% · [tinhtrang]\nGiá [gia]"}); persist(["tpls"]); UI.tpls() },
   async del(id){ if(!await Dlg.xoa("Xoá mẫu nội dung này?","Nơi đăng nào đang dùng mẫu này sẽ quay về mẫu mặc định."))return; S.tpls=S.tpls.filter(t=>t.id!==id); persist(["tpls"]); UI.tpls() },
   set(id,k,v){ const t=S.tpls.find(x=>x.id===id); if(t){ t[k]=v; persist(["tpls"]) } }
@@ -2199,10 +2377,12 @@ UI.foots=()=>{
 };
 UI.tpls=()=>{ $("#tpls").innerHTML = S.tpls.map(t=>`
   <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
-    <div class="row"><input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:220px">
+    <div class="row"><input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:200px">
+      <button class="b sm" onclick="AI.tpl('${t.id}')">${SVG.spark} A.I viết</button>
       <button class="b sm dang" onclick="Tpl.del('${t.id}')">Xóa</button></div>
-    <textarea style="margin-top:7px;min-height:110px;font-size:12.5px;"
-      oninput="Tpl.set('${t.id}','body',this.value)">${esc(t.body)}</textarea>
+    <div class="vbar">${VARS.map(v=>`<button onclick="Tpl.ins('${t.id}','${v.k}')" title="Chèn ${esc(v.lb)}">${esc(v.lb)}</button>`).join("")}</div>
+    <div class="tped" id="tp_${t.id}" contenteditable="true" spellcheck="false"
+      oninput="Tpl.edited('${t.id}')" onblur="UI.tpls()">${Tpl.html(t.body)}</div>
   </div>`).join("") };
 
 
@@ -2382,10 +2562,6 @@ UI.cmtPhones=()=>{ const s=$("#cmtPhone"); if(!s)return; const v=s.value;
     `<option value="${p.id}">${esc(p.ten)} ${esc(p.dungluong)} — ${money(p.gia)}</option>`).join(""); s.value=v };
 
 /* ===================== CÀI ĐẶT ===================== */
-const Me = {
-  set(k,v){ S.me[k]=v; persist(["me"]); if(k==="ten") UI.list(); clearTimeout(Me.t);
-    Me.t=setTimeout(()=>{ UI.detail(); (S.foots||[]).forEach(f=>Foot.livePreview(f.id)) },350) }
-};
 const Adm = {
   add(){
     const e=$("#newAdmin").value.trim().toLowerCase();
@@ -2451,15 +2627,12 @@ UI.role=()=>{
   $("#staffNote").style.display = ad?"none":"block";
 };
 UI.cfg=()=>{
-  $("#mTen").value=(S.me&&S.me.ten)||""; $("#mSdt").value=(S.me&&S.me.sdt)||"";
   UI.role();
   if(!isAdmin()) return;
   $("#cParts").checked=CFG.noParts!==false;
   const s=S.shop||{};
-  $("#sTen").value=s.ten||""; $("#sSdt").value=s.sdt||""; $("#sDiachi").value=s.diachi||"";
-  $("#sTag").value=s.hashtag||""; $("#sBh").value=s.baohanh||"3 tháng";
   $("#sImgbb").value=s.imgbb||"";
-  $("#whoami").textContent = S.demo?"· demo":((auth&&auth.currentUser&&auth.currentUser.email)?"· "+auth.currentUser.email:"");
+  $("#sGem").value=s.gemini||""; $("#sGmod").value=s.gmodel||"";
 };
 
 /* ===================== SÁNG / TỐI ===================== */
@@ -2612,7 +2785,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Ext,Post,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Me,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Ext,Post,migrateFoots,AI,VARS,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
