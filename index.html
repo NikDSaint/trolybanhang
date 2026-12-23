@@ -509,8 +509,14 @@ main{padding:14px 18px 22px;background:#fff}
 /* popover chi tiết */
 #pop{position:fixed;inset:0;z-index:120;display:none;background:rgba(20,20,20,.18);padding:18px;overflow:auto}
 #pop.on{display:block}
-.popbox{background:#fff;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.18);max-width:470px;
-  margin:6vh auto;padding:18px}
+.popbox{background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.18);max-width:1000px;
+  margin:4vh auto;padding:20px 22px}
+.poptwo{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
+.poptwo > div{min-width:0}
+.pcolR .dlist{max-height:46vh;overflow:auto}
+.poptwo .cap{min-height:210px}
+@media (max-width:900px){ .poptwo{grid-template-columns:1fr;gap:0} .pcolR .dlist{max-height:none}
+  .poptwo .cap{min-height:0} }
 .pophd{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
 .pophd h3{font-size:18px;font-weight:700;letter-spacing:-.3px;line-height:1.25;flex:1}
 .fld2{display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:12px;padding:11px 13px;
@@ -1588,6 +1594,7 @@ const UI = {
       </div>
       <div class="fld2"><span class="ic">${SVG.phone}</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span></div>
       <div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
+      <div class="poptwo"><div class="pcolL">
       ${p.tinhtrang?`<div class="fld2"><span class="ic">${SVG.spark}</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
 
       <div class="popimgs">
@@ -1606,6 +1613,8 @@ const UI = {
         <button class="bw" style="padding:5px 10px;font-size:12px" onclick="UI.cap(1)">🎲</button>
       </div>
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
+      <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>
+      </div><div class="pcolR">
 
       <div class="subttl" style="margin:0 0 7px">Bấm 1 nơi → copy chữ + mở Facebook + đánh dấu</div>
       ${UI.tagsOf(p, ds.filter(g=>g.fixed), T)}
@@ -1615,7 +1624,7 @@ const UI = {
           ${bk.map(b=>`<option value="${b.key}" ${b.key===bkey?"selected":""}>${esc(b.lb)} · ${b.gs.length} nhóm</option>`).join("")}
         </select></div>
       <div id="tagsGrp">${UI.tagsOf(p, (bk.find(b=>b.key===bkey)||bk[0]).gs, T)}</div>`:""}
-      <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>`;
+      </div></div>`;
     $("#pop").className="on";
     UI.cap();
   },
