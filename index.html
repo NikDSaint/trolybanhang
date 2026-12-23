@@ -532,6 +532,11 @@ main{padding:14px 18px 22px;background:#fff}
 .tped{border:1px solid var(--bd);border-radius:10px;background:var(--soft);padding:10px 12px;
   min-height:112px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;outline:none}
 .tped:focus{border-color:var(--ind);background:var(--card)}
+.vbar button{cursor:grab}
+.vbar button:active{cursor:grabbing}
+.tped.drop{border-color:var(--ind);background:var(--ind-bg);box-shadow:inset 0 0 0 1px var(--ind)}
+.vchip{cursor:grab}
+.vchip:active{cursor:grabbing}
 .vchip{display:inline-block;background:var(--ind-bg);color:var(--ind);border:1px solid var(--ind);
   border-radius:6px;padding:0 6px;margin:0 1px;font-size:11.5px;font-weight:800;line-height:1.5;
   white-space:nowrap;user-select:none}
@@ -876,7 +881,8 @@ html[data-theme="dark"] .fbic{background:#2563eb}
     <div>
       <div class="card2">
         <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
-        <p class="xs" style="margin:5px 0 11px">Biến <code>[ten] [dungluong] [mau] [pin] [gia] [giacu] [tinhtrang] [baohanh] [ghichu] [chanbai]</code> · xoay câu <code>{A|B|C}</code>.</p>
+        <p class="xs" style="margin:5px 0 11px">Bấm nút để chèn <b>thẻ</b> — app thay thẻ bằng thông tin thật của từng máy lúc tạo bài.
+          Muốn mỗi lần đăng chữ khác nhau một chút thì gõ <b>xoay câu</b>: <code>{Cần bán|Thanh lý|Ra đi}</code> — app tự chọn một trong ba.</p>
         <div id="tpls"></div>
       </div>
     </div>
@@ -2251,7 +2257,7 @@ const Tpl = {
   html(body){
     return esc(body||"")
       .replace(/\[(\w+)\]/g, (m,k)=> VLB[k]
-        ? `<span class="vchip" contenteditable="false" data-v="${k}">${esc(VLB[k])}</span>` : m)
+        ? `<span class="vchip" contenteditable="false" draggable="true" data-v="${k}">${esc(VLB[k])}</span>` : m)
       .replace(/\n/g,"<br>");
   },
   /* thẻ -> mã, để lưu lại */
@@ -2268,6 +2274,76 @@ const Tpl = {
     walk(el);
     return out.replace(/\u00a0/g," ");
   },
+  /* ===== kéo thẻ ===== */
+  mk(k){ const c=document.createElement("span");
+    c.className="vchip"; c.contentEditable="false"; c.draggable=true; c.dataset.v=k; c.textContent=VLB[k];
+    return c },
+  dragVar(ev,k){ ev.dataTransfer.setData("text/plain","#var:"+k); ev.dataTransfer.effectAllowed="copy" },
+  over(ev){ ev.preventDefault(); ev.currentTarget.classList.add("drop") },
+  leave(ev){ ev.currentTarget.classList.remove("drop") },
+  pointRange(x,y){
+    if(document.caretRangeFromPoint) return document.caretRangeFromPoint(x,y);
+    if(document.caretPositionFromPoint){ const p=document.caretPositionFromPoint(x,y); if(!p) return null;
+      const r=document.createRange(); r.setStart(p.offsetNode,p.offset); r.collapse(true); return r }
+    return null;
+  },
+  /* thả vào giữa chữ thì dịch ra mép chữ gần nhất, không cắt đôi từ */
+  snap(r){
+    const n=r.startContainer;
+    if(n.nodeType!==3) return r;
+    const s=n.nodeValue||"", i=r.startOffset;
+    if(i<=0 || i>=s.length) return r;
+    if(/\s/.test(s[i-1]) || /\s/.test(s[i])) return r;
+    let a=i; while(a>0 && !/\s/.test(s[a-1])) a--;
+    let b=i; while(b<s.length && !/\s/.test(s[b])) b++;
+    r.setStart(n, (i-a)<=(b-i) ? a : b); r.collapse(true);
+    return r;
+  },
+  /* một dấu cách giữa hai thẻ và giữa thẻ với chữ; dấu câu vẫn dính sát được */
+  tidy(s){
+    return s
+      .replace(/\](?=\[)/g, "] ")
+      .replace(/\](?=[\p{L}\p{N}])/gu, "] ")
+      .replace(/(?<=[\p{L}\p{N}])\[/gu, " [")
+      .replace(/[^\S\n]{2,}/g, " ")
+      .replace(/[^\S\n]+\n/g, "\n");
+  },
+  /* luôn chừa dấu cách hai bên thẻ, không bao giờ dính vào chữ */
+  put(range, chip, box){
+    range.deleteContents();
+    const sp=()=>document.createTextNode(" ");
+    const after=sp(); range.insertNode(after); range.insertNode(chip);
+    const prev=chip.previousSibling;
+    const txt = prev && prev.nodeType===3 ? prev.nodeValue : "";
+    if(prev && prev.nodeType===3 && txt && !/[\s\u00a0]$/.test(txt)) prev.nodeValue = txt + " ";
+    else if(prev && prev.nodeType===1 && prev.classList && prev.classList.contains("vchip")) chip.before(sp());
+    const sel=window.getSelection(); const r2=document.createRange();
+    r2.setStartAfter(after); r2.collapse(true); sel.removeAllRanges(); sel.addRange(r2);
+    box.focus();
+  },
+  drop(ev,id){
+    ev.preventDefault();
+    const box=ev.currentTarget; box.classList.remove("drop");
+    const data=ev.dataTransfer.getData("text/plain")||"";
+    /* thả trúng chỗ trống hoặc lề thì bỏ vào cuối, không bỏ qua cú kéo */
+    let r=Tpl.pointRange(ev.clientX,ev.clientY);
+    if(!r || !box.contains(r.startContainer)){
+      r=document.createRange(); r.selectNodeContents(box); r.collapse(false);
+    }
+    r=Tpl.snap(r);
+    if(data.startsWith("#var:")){
+      Tpl.put(r, Tpl.mk(data.slice(5)), box);
+    } else if(Tpl.moving && box.contains(Tpl.moving)){
+      const node=Tpl.moving; const k=node.dataset.v;
+      node.remove();
+      Tpl.put(r, Tpl.mk(k), box);
+    } else return;
+    Tpl.moving=null;
+    const t=S.tpls.find(x=>x.id===id);
+    if(t){ t.body=Tpl.tidy(Tpl.text(box)); persist(["tpls"]); box.innerHTML=Tpl.html(t.body); UI.detail() }
+  },
+  blur(id){ Tpl.moving=null; setTimeout(()=>{ if(!document.activeElement||!document.activeElement.classList.contains("tped")) UI.tpls() },120) },
+
   edited(id){ const el=$("#tp_"+id); if(!el) return;
     const t=S.tpls.find(x=>x.id===id); if(!t) return;
     t.body=Tpl.text(el); persist(["tpls"]); clearTimeout(Tpl.t);
@@ -2278,12 +2354,10 @@ const Tpl = {
     el.focus();
     const sel=window.getSelection();
     const chip=document.createElement("span");
-    chip.className="vchip"; chip.contentEditable="false"; chip.dataset.v=k; chip.textContent=VLB[k];
-    if(sel && sel.rangeCount && el.contains(sel.anchorNode)){
-      const r=sel.getRangeAt(0); r.deleteContents(); r.insertNode(chip);
-      const sp=document.createTextNode(" "); chip.after(sp);
-      r.setStartAfter(sp); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
-    } else { el.appendChild(chip); el.appendChild(document.createTextNode(" ")) }
+    chip.className="vchip"; chip.contentEditable="false"; chip.draggable=true; chip.dataset.v=k; chip.textContent=VLB[k];
+    if(sel && sel.rangeCount && el.contains(sel.anchorNode)){ Tpl.put(Tpl.snap(sel.getRangeAt(0)), chip, el) }
+    else { if(el.lastChild && el.lastChild.nodeType===3 && !/[\s\u00a0]$/.test(el.lastChild.nodeValue||"")) el.appendChild(document.createTextNode(" "));
+           el.appendChild(chip); el.appendChild(document.createTextNode(" ")) }
     Tpl.edited(id);
   },
   add(){ S.tpls.push({id:uid(),name:"Mẫu mới",body:"[ten] [dungluong] [mau]\nPin [pin]% · [tinhtrang]\nGiá [gia]"}); persist(["tpls"]); UI.tpls() },
@@ -2417,9 +2491,11 @@ UI.tpls=()=>{ $("#tpls").innerHTML = S.tpls.map(t=>`
     <div class="row"><input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:200px">
       <button class="b sm" onclick="AI.tpl('${t.id}')">${SVG.spark} A.I viết</button>
       <button class="b sm dang" onclick="Tpl.del('${t.id}')">Xóa</button></div>
-    <div class="vbar">${VARS.map(v=>`<button onclick="Tpl.ins('${t.id}','${v.k}')" title="Chèn ${esc(v.lb)}">${esc(v.lb)}</button>`).join("")}</div>
+    <div class="vbar">${VARS.map(v=>`<button draggable="true" ondragstart="Tpl.dragVar(event,'${v.k}')"
+        onclick="Tpl.ins('${t.id}','${v.k}')" title="Kéo vào khung, hoặc bấm để chèn tại con trỏ">${esc(v.lb)}</button>`).join("")}</div>
     <div class="tped" id="tp_${t.id}" contenteditable="true" spellcheck="false"
-      oninput="Tpl.edited('${t.id}')" onblur="UI.tpls()">${Tpl.html(t.body)}</div>
+      oninput="Tpl.edited('${t.id}')" onblur="Tpl.blur('${t.id}')"
+      ondragover="Tpl.over(event)" ondragleave="Tpl.leave(event)" ondrop="Tpl.drop(event,'${t.id}')">${Tpl.html(t.body)}</div>
   </div>`).join("") };
 
 
