@@ -920,7 +920,6 @@ html[data-theme="dark"] .fbic{background:#2563eb}
       <div class="card2">
         <h3>Kho A.I Store</h3>
         <p class="xs" style="margin:5px 0 11px">Đọc thẳng <code>aistore-8f52c / products</code>.</p>
-        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" onchange="Cfg.save()" style="width:16px"> Chỉ lấy kho cửa hàng (bỏ hẳn kho liên kết)</label>
         <label class="row xs" style="margin-bottom:11px"><input type="checkbox" id="cParts" onchange="Cfg.save()" style="width:16px"> Bỏ linh kiện</label>
         <div class="row"><button class="b" onclick="Cfg.peek()">Soi 1 bản ghi</button></div>
         <pre id="peek" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;overflow:auto;max-height:240px;margin-top:11px"></pre>
@@ -1017,7 +1016,6 @@ const DEFAULTS = {
   appColl:  "dangbai_app",
   email:    "",            // tài khoản A.I Store, nhập 1 lần trong Cài đặt
   pass:     "",
-  onlyStore: false,        // false = nhận cả kho cửa hàng lẫn kho liên kết
   noParts:   true          // bỏ Linh kiện
 };
 
@@ -1149,6 +1147,7 @@ function normalize(raw, id){
     anh:       picsOf(raw, id),           // ảnh nằm ngay trong document máy, dùng chung với A.I Store
     trangthai: String(raw.status||"AVAILABLE").toUpperCase(),
     warehouse: String(raw.warehouse||"STORE").toUpperCase(),
+    giu:       !!raw.hold,                // máy đang giữ cho khách bên A.I Store
     _raw: raw
   };
 }
@@ -1161,10 +1160,10 @@ const whKey = p => String(p.warehouse||"STORE").toUpperCase().trim() || "STORE";
 const whName = k => WHLB[k] || (/partner|link|lien|affil|ctv|cong tac/i.test(noAcc(k)) ? "Kho liên kết"
                    : "Kho " + k.toLowerCase());
 function isAvail(p){
-  if(p.trangthai !== "AVAILABLE") return false;
+  if(p.trangthai === "SOLD") return false;
+  if(p.giu) return false;                 // đang giữ cho khách thì không rao nữa
   if(/^sold-partner-/i.test(p.id))  return false;
   if(CFG.noParts   && /linh\s*ki[eệ]n/i.test(p.brand)) return false;
-  if(CFG.onlyStore && whKey(p)!=="STORE") return false;
   return true;
 }
 
@@ -2417,7 +2416,7 @@ const Shop = {
 };
 const Cfg = {
   save(){
-    CFG.onlyStore=$("#cStore").checked; CFG.noParts=$("#cParts").checked;
+    CFG.noParts=$("#cParts").checked;
     LS.set("cfg",CFG); watch(); toast("Đã lưu");
   },
   exp(){ const b=new Blob([JSON.stringify({groups:S.groups,tpls:S.tpls,cmts:S.cmts,log:S.log,imgs:S.imgs,shop:S.shop},null,2)],{type:"application/json"});
@@ -2449,7 +2448,7 @@ UI.cfg=()=>{
   $("#mTen").value=(S.me&&S.me.ten)||""; $("#mSdt").value=(S.me&&S.me.sdt)||"";
   UI.role();
   if(!isAdmin()) return;
-  $("#cStore").checked=CFG.onlyStore===true; $("#cParts").checked=CFG.noParts!==false;
+  $("#cParts").checked=CFG.noParts!==false;
   const s=S.shop||{};
   $("#sTen").value=s.ten||""; $("#sSdt").value=s.sdt||""; $("#sDiachi").value=s.diachi||"";
   $("#sTag").value=s.hashtag||""; $("#sBh").value=s.baohanh||"3 tháng";
