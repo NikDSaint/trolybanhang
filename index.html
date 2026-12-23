@@ -1666,6 +1666,8 @@ const UI = {
         <button class="bw aibtn" onclick="AI.open('${p.id}')" title="Nhờ A.I viết bài cho máy này">${SVG.spark} A.I</button>
       </div>
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
+      <button class="bkfull" id="btnShare" style="display:none;margin-bottom:8px;background:var(--ind)"
+        onclick="Share.go('${p.id}')"><span class="btnico" style="justify-content:center">${SVG.send} Chia sẻ sang Facebook</span></button>
       <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>
       </div><div class="pcolR">
 
@@ -1680,6 +1682,7 @@ const UI = {
       </div></div>`;
     $("#pop").className="on";
     UI.cap();
+    if(Share.can()){ const b=$("#btnShare"); if(b) b.style.display=""; Share.prep(p) }
   },
   tagsOf(p, list, T){
     if(!list.length) return '<span class="xs">Rổ này chưa có nhóm nào.</span>';
@@ -1719,6 +1722,40 @@ const UI = {
 
 /* ===================== ĐĂNG 1 CHẠM ===================== */
 /* ===== cầu nối với tiện ích Chrome "Salex A.I — Điền bài Facebook" ===== */
+/* ===== Điện thoại: đẩy thẳng sang app Facebook qua khay chia sẻ Android ===== */
+const Share = {
+  can(){ return !!(navigator.share && navigator.canShare) },
+  cache:{},                       // tải ảnh sẵn lúc mở máy, để lúc bấm là chia sẻ được ngay
+  async prep(p){
+    if(!Share.can()) return;
+    if(Share.cache.id===p.id) return;
+    Share.cache={id:p.id, files:[]};
+    const out=[];
+    for(const u of (p.anh||[]).slice(0,10)){
+      try{
+        let b;
+        if(u.startsWith("idb:")) b=await IDB.get(u.slice(4));
+        else b=await (await fetch(u,{mode:"cors"})).blob();
+        if(b) out.push(new File([b], "anh"+(out.length+1)+".jpg", {type:b.type||"image/jpeg"}));
+      }catch(e){}
+    }
+    if(Share.cache.id===p.id) Share.cache.files=out;
+  },
+  async go(pid,gid){
+    const p=S.phones.find(x=>x.id===pid); if(!p) return;
+    const cap=($("#capBox")&&$("#capBox").value)||fill(tplFor(gid||"wall"),p);
+    await copy(cap);                               // chữ vẫn nằm sẵn trong clipboard
+    const files=(Share.cache.id===p.id?Share.cache.files:[])||[];
+    const data = (files.length && navigator.canShare({files})) ? {files, text:cap} : {text:cap};
+    try{
+      await navigator.share(data);
+      if(gid){ Log.mark(pid,gid); UI.list(); UI.detail() }
+      toast(files.length?("Đã gửi "+files.length+" ảnh + chữ · nếu app không tự điền chữ thì dán vào")
+                        :"Đã gửi chữ sang app");
+    }catch(e){ if(e && e.name!=="AbortError") toast("Máy không chia sẻ được: "+(e.message||e)) }
+  }
+};
+
 const Ext = {
   has(){ return document.documentElement.getAttribute("data-salex-ext")==="1" },
   /* lấy ảnh của máy ra dạng link http hoặc data: để tiện ích thả vào Facebook */
@@ -2785,7 +2822,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Ext,Post,migrateFoots,AI,VARS,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Ext,Share,Post,migrateFoots,AI,VARS,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
