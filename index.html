@@ -525,6 +525,16 @@ main{padding:14px 18px 22px;background:#fff}
 .fld2 .grow{font-weight:500}
 .fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.segwh{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 2px}
+.segwh button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:99px;
+  padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.segwh button:hover{border-color:var(--line2)}
+.segwh button.on{border-color:var(--ind);background:var(--ind-bg);color:var(--ind)}
+.segwh button b{font-weight:800;opacity:.7;margin-left:5px}
+.whb{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2px;margin-top:2px;
+  background:rgba(255,255,255,.66);color:#3a3a3a;border-radius:6px;padding:2px 7px}
+.whb.st{position:static;background:var(--soft);color:var(--t2);border:1px solid var(--bd)}
+html[data-theme="dark"] .whb{background:rgba(0,0,0,.34);color:#e8eaef}
 .gfil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
 .gfil button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:99px;
   padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -774,6 +784,7 @@ html[data-theme="dark"] .fbic{background:#2563eb}
       <div class="rhead">
         <h2 id="rTitle">Kho máy</h2>
         <div class="seg3" id="segFilter"></div>
+          <div class="segwh" id="segWh" style="display:none"></div>
         <div class="navg">
           <button class="rbtn" onclick="UI.multi()" id="bMulti" title="Chọn nhiều máy">≡</button>
           <button class="today" onclick="UI.filt('due')">Cần đăng hôm nay</button>
@@ -909,7 +920,7 @@ html[data-theme="dark"] .fbic{background:#2563eb}
       <div class="card2">
         <h3>Kho A.I Store</h3>
         <p class="xs" style="margin:5px 0 11px">Đọc thẳng <code>aistore-8f52c / products</code>.</p>
-        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" onchange="Cfg.save()" style="width:16px"> Chỉ máy kho shop</label>
+        <label class="row xs" style="margin-bottom:6px"><input type="checkbox" id="cStore" onchange="Cfg.save()" style="width:16px"> Chỉ lấy kho cửa hàng (bỏ hẳn kho liên kết)</label>
         <label class="row xs" style="margin-bottom:11px"><input type="checkbox" id="cParts" onchange="Cfg.save()" style="width:16px"> Bỏ linh kiện</label>
         <div class="row"><button class="b" onclick="Cfg.peek()">Soi 1 bản ghi</button></div>
         <pre id="peek" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;overflow:auto;max-height:240px;margin-top:11px"></pre>
@@ -1006,7 +1017,7 @@ const DEFAULTS = {
   appColl:  "dangbai_app",
   email:    "",            // tài khoản A.I Store, nhập 1 lần trong Cài đặt
   pass:     "",
-  onlyStore: true,         // chỉ lấy máy kho shop, bỏ kho liên kết
+  onlyStore: false,        // false = nhận cả kho cửa hàng lẫn kho liên kết
   noParts:   true          // bỏ Linh kiện
 };
 
@@ -1144,11 +1155,16 @@ function normalize(raw, id){
 
 
 /* Lọc đúng như A.I Store: chỉ máy còn hàng, kho shop, không phải linh kiện */
+/* Kho nào: A.I Store ghi STORE cho kho cửa hàng, giá trị khác là kho liên kết */
+const WHLB = {STORE:"Kho cửa hàng", "":"Kho cửa hàng"};
+const whKey = p => String(p.warehouse||"STORE").toUpperCase().trim() || "STORE";
+const whName = k => WHLB[k] || (/partner|link|lien|affil|ctv|cong tac/i.test(noAcc(k)) ? "Kho liên kết"
+                   : "Kho " + k.toLowerCase());
 function isAvail(p){
   if(p.trangthai !== "AVAILABLE") return false;
   if(/^sold-partner-/i.test(p.id))  return false;
   if(CFG.noParts   && /linh\s*ki[eệ]n/i.test(p.brand)) return false;
-  if(CFG.onlyStore && p.warehouse && p.warehouse!=="STORE") return false;
+  if(CFG.onlyStore && whKey(p)!=="STORE") return false;
   return true;
 }
 
@@ -1174,7 +1190,7 @@ CFG.firebase = DEFAULTS.firebase; CFG.coll = DEFAULTS.coll; CFG.appColl = DEFAUL
 let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
-  gq:"", gf:"all", gsort:"az", gn:60, gopen:null, gsel:new Set(),
+  wh:LS.get("wh","all"), gq:"", gf:"all", gsort:"az", gn:60, gopen:null, gsel:new Set(),
   groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0, bk:LS.get("bk","")
 };
 const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
@@ -1452,10 +1468,12 @@ const UI = {
     if(v==="adm"){ UI.cfg(); UI.admins() }
   },
   filt(f){ S.filt=f; UI.list() },
+  wh(k){ S.wh=k; LS.set("wh",k); UI.list() },
   visible(){
     const q=($("#q").value||"").toLowerCase().trim();
     return S.phones.filter(p=>{
       if(q && !(p.ten+" "+p.dungluong+" "+p.mau).toLowerCase().includes(q)) return false;
+      if(S.wh && S.wh!=="all" && whKey(p)!==S.wh) return false;
       if(S.filt==="due")    return Log.due(p.id)>0 || !Log.at(p.id,"wall") || !Log.at(p.id,"market");
       if(S.filt==="nowall") return !Log.at(p.id,"wall");
       if(S.filt==="nomkt")  return !Log.at(p.id,"market");
@@ -1464,16 +1482,31 @@ const UI = {
     });
   },
   list(){
+    /* hàng chọn kho — chỉ hiện khi kho có từ 2 nguồn trở lên */
+    const whs=[...new Set(S.phones.map(whKey))].sort((a,b)=>(a==="STORE"?-1:b==="STORE"?1:a.localeCompare(b)));
+    const wbox=$("#segWh");
+    if(wbox){
+      if(whs.length<2){ wbox.innerHTML=""; wbox.style.display="none"; if(S.wh&&S.wh!=="all") S.wh="all" }
+      else{
+        wbox.style.display="";
+        wbox.innerHTML = [["all","Tất cả",S.phones.length],
+          ...whs.map(k=>[k,whName(k),S.phones.filter(p=>whKey(p)===k).length])]
+          .map(([k,lb,c])=>`<button class="${(S.wh||"all")===k?"on":""}" onclick="UI.wh('${k}')">${esc(lb)}<b>${c}</b></button>`).join("");
+      }
+    }
+    const inWh = p => !S.wh || S.wh==="all" || whKey(p)===S.wh;
+    const P2 = S.phones.filter(inWh);
     const n = {
-      all:   S.phones.length,
-      due:   S.phones.filter(p=>Log.due(p.id)>0||!Log.at(p.id,"wall")||!Log.at(p.id,"market")).length,
-      nomkt: S.phones.filter(p=>!Log.at(p.id,"market")).length,
-      noimg: S.phones.filter(p=>!p.anh.length).length
+      all:   P2.length,
+      due:   P2.filter(p=>Log.due(p.id)>0||!Log.at(p.id,"wall")||!Log.at(p.id,"market")).length,
+      nomkt: P2.filter(p=>!Log.at(p.id,"market")).length,
+      noimg: P2.filter(p=>!p.anh.length).length
     };
     $("#segFilter").innerHTML = [["all","Tất cả"],["due","Cần đăng"],["nomkt","Chưa lên Chợ"],["noimg","Thiếu ảnh"]]
       .map(([k,t])=>`<button class="${S.filt===k?'on':''}" onclick="UI.filt('${k}')">${t}${n[k]&&k!=='all'?' '+n[k]:''}</button>`).join("");
     const L=UI.visible(), box=$("#board");
-    $("#rTitle").textContent = S.multi ? `Đang chọn ${S.sel.size} máy` : "Kho máy";
+    $("#rTitle").textContent = S.multi ? `Đang chọn ${S.sel.size} máy`
+      : (S.wh && S.wh!=="all" ? whName(S.wh) : "Kho máy");
     if(!L.length){
       box.innerHTML=`<div class="none" style="grid-column:1/-1"><div class="e">📦</div>${
         S.phones.length?"Không có máy nào khớp.":"Chưa đọc được kho.<br><button class='bk' style='margin-top:10px' onclick=\"UI.go('cfg')\">Mở Thiết lập</button>"}</div>`;
@@ -1486,6 +1519,7 @@ const UI = {
           <div class="pr">${money(p.gia)}</div>
           <div class="nm">${esc(p.ten)}</div>
           <div class="sp">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?"<br>pin "+esc(p.pin)+"%":""}</div>
+          ${whKey(p)!=="STORE"?`<div><span class="whb">${esc(whName(whKey(p)))}</span></div>`:''}
           <div class="bot">
             <span class="segs">${ds.slice(0,8).map(g=>`<i class="seg ${!Log.need(p.id,g.id)?'done':''}"></i>`).join("")}</span>
             <span class="cnt">${done}/${ds.length}</span>
@@ -1592,7 +1626,7 @@ const UI = {
         <h3>${esc(p.ten)}</h3>
         <button class="rbtn" onclick="UI.closePop()">${SVG.close}</button>
       </div>
-      <div class="fld2"><span class="ic">${SVG.phone}</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span></div>
+      <div class="fld2"><span class="ic">${SVG.phone}</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span>${whKey(p)!=="STORE"?`<span class="whb st">${esc(whName(whKey(p)))}</span>`:""}</div>
       <div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
       <div class="poptwo"><div class="pcolL">
       ${p.tinhtrang?`<div class="fld2"><span class="ic">${SVG.spark}</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
@@ -2415,7 +2449,7 @@ UI.cfg=()=>{
   $("#mTen").value=(S.me&&S.me.ten)||""; $("#mSdt").value=(S.me&&S.me.sdt)||"";
   UI.role();
   if(!isAdmin()) return;
-  $("#cStore").checked=CFG.onlyStore!==false; $("#cParts").checked=CFG.noParts!==false;
+  $("#cStore").checked=CFG.onlyStore===true; $("#cParts").checked=CFG.noParts!==false;
   const s=S.shop||{};
   $("#sTen").value=s.ten||""; $("#sSdt").value=s.sdt||""; $("#sDiachi").value=s.diachi||"";
   $("#sTag").value=s.hashtag||""; $("#sBh").value=s.baohanh||"3 tháng";
