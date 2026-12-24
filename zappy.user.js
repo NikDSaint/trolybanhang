@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zappy — Điền bài Facebook
 // @namespace    zappy
-// @version      2.5.0
+// @version      2.5.1
 // @description  Nhận nội dung và ảnh từ Zappy rồi điền sẵn vào khung đăng bài Facebook. Không bao giờ tự bấm Đăng.
 // @author       Zappy
 // @match        https://trolybanhang.vercel.app/*
@@ -131,6 +131,10 @@
       if (ev.source !== window) return;
       const d = ev.data;
       if (!d || d.__salex !== "post") return;
+      /* Báo nhận NGAY, trước khi tải ảnh: tải 5 ảnh bằng mạng điện thoại có thể
+         quá 8 giây, app chờ không thấy trả lời sẽ tưởng script chết rồi tự đi
+         đường dự phòng, thành ra hai bên tranh nhau chuyển trang. */
+      window.postMessage({ __salex: "ack", ok: true }, "*");
       try {
         const list = (d.imgs || []).slice(0, 10);
         const imgs = [];
@@ -141,11 +145,10 @@
         }
         bar("Đang mở Facebook…");
         await GM_.set(KEY, { text: d.text || "", imgs, mkt: d.mkt || null, at: Date.now() });
-        window.postMessage({ __salex: "ack", ok: true }, "*");
         setTimeout(() => { bar(null); goTo(d.url || "https://www.facebook.com/") }, 150);
       } catch (e) {
-        bar(null);
-        window.postMessage({ __salex: "ack", ok: false, err: String(e && e.message || e) }, "*");
+        bar("Lỗi: " + String(e && e.message || e));
+        setTimeout(() => bar(null), 5000);
       }
     });
     return;
