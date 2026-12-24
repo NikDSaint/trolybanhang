@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zappy — Điền bài Facebook
 // @namespace    zappy
-// @version      2.4.0
+// @version      2.5.0
 // @description  Nhận nội dung và ảnh từ Zappy rồi điền sẵn vào khung đăng bài Facebook. Không bao giờ tự bấm Đăng.
 // @author       Zappy
 // @match        https://trolybanhang.vercel.app/*
@@ -62,19 +62,68 @@
       document.documentElement.setAttribute("data-salex-ext", "1");
     mark();
     document.addEventListener("DOMContentLoaded", mark);
+    /* đánh dấu nhiều nhịp: app có thể dựng lại thẻ html sau khi nạp */
+    let n = 0; const iv = setInterval(() => { mark(); if (++n > 20) clearInterval(iv) }, 500);
 
-    const toData = url => new Promise(res => {
+    /* báo cho người dùng biết addon đang sống — hiện 4 giây rồi tự tắt */
+    const hello = () => {
+      if (!document.body || document.getElementById("zappy-hello")) return;
+      const d = document.createElement("div");
+      d.id = "zappy-hello";
+      d.textContent = "Zappy addon đang chạy ✓";
+      d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2147483647;" +
+        "background:#14325a;color:#fff;padding:9px 16px;border-radius:99px;font:700 13px/1 sans-serif;" +
+        "box-shadow:0 8px 24px rgba(0,0,0,.25)";
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 4000);
+    };
+    if (document.body) hello();
+    else document.addEventListener("DOMContentLoaded", hello);
+
+    /* đổi tab: trên điện thoại KHÔNG dùng cửa sổ mới.
+       Sau vài giây tải ảnh, trình duyệt coi như không còn thao tác của người
+       dùng nên chặn cửa sổ bật lên — bấm xong không có gì xảy ra. Đi thẳng
+       trong cùng một tab thì không bị chặn, và bấm Quay lại là về app. */
+    const onPhone = () => matchMedia("(max-width: 820px)").matches ||
+      /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    const goTo = url => {
+      if (onPhone()) { location.href = url; return }
+      const w = window.open(url, "_blank");
+      if (!w) GM_.tab(url);                       // cửa sổ bị chặn thì nhờ trình quản lý mở
+    };
+
+    /* dải báo tiến độ: tải ảnh mất vài giây, không có gì hiện ra thì tưởng hỏng */
+    const bar = (() => {
+      let el = null;
+      return t => {
+        if (t === null) { el && el.remove(); el = null; return }
+        if (!el) {
+          el = document.createElement("div");
+          el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:18px;" +
+            "z-index:2147483647;background:#14325a;color:#fff;padding:10px 18px;border-radius:99px;" +
+            "font:700 13px/1 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)";
+          (document.body || document.documentElement).appendChild(el);
+        }
+        el.textContent = t;
+      };
+    })();
+
+    const toData = (url, ms = 20000) => new Promise(res => {
       if (url.startsWith("data:")) return res(url);
+      let done = false;
+      const fin = v => { if (!done) { done = true; res(v) } };
+      setTimeout(() => fin(null), ms);            // ảnh hỏng thì bỏ qua, không treo
       GM_.xhr({
-        method: "GET", url, responseType: "blob",
+        method: "GET", url, responseType: "blob", timeout: ms,
         onload: r => {
-          if (r.status < 200 || r.status >= 300) return res(null);
+          if (r.status < 200 || r.status >= 300) return fin(null);
           const fr = new FileReader();
-          fr.onload = () => res(fr.result);
-          fr.onerror = () => res(null);
+          fr.onload = () => fin(fr.result);
+          fr.onerror = () => fin(null);
           fr.readAsDataURL(r.response);
         },
-        onerror: () => res(null), ontimeout: () => res(null)
+        onerror: () => fin(null), ontimeout: () => fin(null)
       });
     });
 
@@ -83,15 +132,19 @@
       const d = ev.data;
       if (!d || d.__salex !== "post") return;
       try {
+        const list = (d.imgs || []).slice(0, 10);
         const imgs = [];
-        for (const u of (d.imgs || []).slice(0, 10)) {
-          const b = await toData(u);
+        for (let i = 0; i < list.length; i++) {
+          bar(`Đang tải ảnh ${i + 1}/${list.length}…`);
+          const b = await toData(list[i]);
           if (b) imgs.push(b);
         }
+        bar("Đang mở Facebook…");
         await GM_.set(KEY, { text: d.text || "", imgs, mkt: d.mkt || null, at: Date.now() });
-        GM_.tab(d.url || "https://www.facebook.com/");
         window.postMessage({ __salex: "ack", ok: true }, "*");
+        setTimeout(() => { bar(null); goTo(d.url || "https://www.facebook.com/") }, 150);
       } catch (e) {
+        bar(null);
         window.postMessage({ __salex: "ack", ok: false, err: String(e && e.message || e) }, "*");
       }
     });
