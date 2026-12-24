@@ -912,6 +912,14 @@ html[data-theme="dark"] .zbr b{color:#6f9fe0}
         </div>
       </div>
       <div class="card2">
+        <h3>Addon điền bài</h3>
+        <p class="xs" style="margin:5px 0 9px">Addon giúp điền sẵn chữ và ảnh vào khung đăng bài Facebook.
+          Máy tính dùng tiện ích Chrome, điện thoại dùng Firefox + Tampermonkey.</p>
+        <div id="addonStat"></div>
+        <p class="xs" style="margin:9px 0 0">Trên điện thoại nhớ mở app bằng <b>tab Firefox thường</b>.
+          Mở từ biểu tượng ngoài màn hình chính thì Firefox chạy ở chế độ ứng dụng, addon không vào được.</p>
+      </div>
+      <div class="card2">
         <h3>A.I viết bài</h3>
         <p class="xs" style="margin:5px 0 11px">Dùng Gemini của Google, có gói miễn phí. Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. Key dùng chung cả shop.</p>
         <div class="fld" style="margin-bottom:8px"><label>Gemini API key</label>
@@ -1493,8 +1501,8 @@ const UI = {
     $$(".tabs button, #bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
     $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
     if(v==="cmt"){ UI.accs(); UI.grps(); UI.cmtCats(); UI.cmtPhones(); Cmt.render() }
-    if(v==="cfg"){ UI.cfg(); UI.grps(); UI.tpls(); UI.foots() }
-    if(v==="adm"){ UI.cfg(); UI.admins() }
+    if(v==="cfg"){ UI.addonStat(); UI.cfg(); UI.grps(); UI.tpls(); UI.foots() }
+    if(v==="adm"){ UI.addonStat(); UI.cfg(); UI.admins() }
   },
   filt(f){ S.filt=f; UI.list() },
   wh(k){ S.wh=k; LS.set("wh",k); UI.list() },
@@ -1791,12 +1799,20 @@ const Post = {
       toast("Đang tải "+p.anh.length+" ảnh về máy…");
       await Img.dl(pid);
     }
-    window.open(url,"_blank","noopener");
     Log.mark(pid,gid);
     UI.list(); UI.detail();
-    toast(mobi && p.anh.length
-      ? "Ảnh đã về máy · chữ đã copy — dán rồi chọn ảnh vừa tải"
-      : "Đã copy + mở "+g.name+" · đã đánh dấu");
+    if(mobi){
+      /* Tải ảnh xong là trình duyệt coi như hết thao tác người dùng nên chặn
+         cửa sổ mới: bấm xong không thấy gì. Đi thẳng trong cùng tab, bấm Quay
+         lại là về app. */
+      toast(p.anh.length ? "Ảnh đã về máy · chữ đã copy — đang mở nhóm"
+                         : "Đã copy chữ · đang mở nhóm");
+      setTimeout(()=>{ location.href = url }, 900);
+      return;
+    }
+    const w = window.open(url,"_blank","noopener");
+    if(!w){ location.href = url; return }
+    toast("Đã copy + mở "+g.name+" · đã đánh dấu");
   },
   undo(pid,gid){ Log.un(pid,gid); UI.list(); UI.detail(); toast("Đã bỏ đánh dấu") }
 };
@@ -2716,6 +2732,17 @@ UI.role=()=>{
   $("#cfgAdmin").style.display = ad?"block":"none";
   $("#staffNote").style.display = ad?"none":"block";
 };
+UI.addonStat=()=>{
+  const b=$("#addonStat"); if(!b) return;
+  const on=Ext.has();
+  const pwa=matchMedia("(display-mode: standalone)").matches;
+  b.innerHTML = on
+    ? `<div class="fld2" style="color:var(--ok)"><span class="ic">${SVG.check}</span>
+         <span class="grow"><b>Addon đang chạy</b> — bấm nơi đăng là điền sẵn chữ và ảnh</span></div>`
+    : `<div class="fld2" style="color:var(--amber)"><span class="ic">${SVG.bolt}</span>
+         <span class="grow"><b>Không thấy addon</b> — app vẫn chạy kiểu copy + mở nhóm${
+           pwa?". Bạn đang mở ở chế độ ứng dụng, thử mở bằng tab trình duyệt thường":""}</span></div>`;
+};
 UI.cfg=()=>{
   UI.role();
   if(!isAdmin()) return;
@@ -2855,7 +2882,7 @@ async function boot(){
     $("#acct").textContent=(user.email||"").split("@")[0]+" ▾";
     UI.whoBox((S.me&&S.me.ten)||(user.email||"").split("@")[0], user.email||"");
     watch();
-    UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
+    UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.addonStat(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
   });
 }
 $$(".tabs button, #bnav button").forEach(b=>b.onclick=()=>UI.go(b.dataset.v));
