@@ -1784,10 +1784,19 @@ const Post = {
       }
       toast("Tiện ích không phản hồi, mở theo cách thường");
     }
+    /* Điện thoại, không có addon: gom luôn việc tải ảnh vào cùng một chạm,
+       vì khâu mò trong thư viện ảnh mới là khâu mất thời gian nhất. */
+    const mobi = matchMedia("(max-width:820px)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(mobi && p.anh.length){
+      toast("Đang tải "+p.anh.length+" ảnh về máy…");
+      await Img.dl(pid);
+    }
     window.open(url,"_blank","noopener");
     Log.mark(pid,gid);
     UI.list(); UI.detail();
-    toast("Đã copy + mở "+g.name+" · đã đánh dấu");
+    toast(mobi && p.anh.length
+      ? "Ảnh đã về máy · chữ đã copy — dán rồi chọn ảnh vừa tải"
+      : "Đã copy + mở "+g.name+" · đã đánh dấu");
   },
   undo(pid,gid){ Log.un(pid,gid); UI.list(); UI.detail(); toast("Đã bỏ đánh dấu") }
 };
