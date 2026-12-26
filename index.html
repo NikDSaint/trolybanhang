@@ -500,6 +500,13 @@ main{padding:14px 18px 22px;background:#fff}
 .pcard .seg{background:rgba(0,0,0,.14)}
 .pcard .seg.done{background:rgba(0,0,0,.62)}
 .pcard .cnt{font-size:10.5px;opacity:.7;margin-left:3px}
+.pcard.pcall{background:linear-gradient(135deg,#14325a,#1d4a85);color:#fff;border-color:#14325a}
+.pcard.pcall .pr{color:#fff;font-size:15px}
+.pcard.pcall .nm{color:#fff}
+.pcard.pcall .sp{color:rgba(255,255,255,.78)}
+.pcard.pcall .cnt{color:rgba(255,255,255,.78)}
+.pcard.pcall .seg{background:rgba(255,255,255,.3)}
+.pcard.pcall .seg.done{background:#fff}
 .pcard .warn{position:absolute;top:9px;right:9px;font-size:11px;background:rgba(255,255,255,.75);
   border-radius:99px;padding:1px 7px;font-weight:600}
 .pc1{background:var(--c1)}.pc2{background:var(--c2)}.pc3{background:var(--c3)}.pc4{background:var(--c4)}
@@ -1072,7 +1079,12 @@ Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc.`},
 • Bảo hành [baohanh]
 • Giá: [gia] [giacu]
 [ghichu]
-{Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏`}
+{Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏`},
+  {id:"t_list", name:"Danh sách máy sẵn", body:
+`📱📱📱👇👇Sẵn các mã👇👇📱📱📱
+[danhsach]
+✅ Máy đã test, lỗi 01 đổi 01 trong 01 tuần, bảo hành 03-06 tháng
+[chanbai]`}
 ];
 
 
@@ -1103,7 +1115,8 @@ function fill(tplBody, p){
     ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
     gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
     tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu,
-    shop:"", sdt:"", diachi:"", hashtag:""
+    shop:"", sdt:"", diachi:"", hashtag:"",
+    danhsach: p.isAll ? allListText(p.dan||[]) : ""
   };
   /* chân bài: đặt ở [chanbai] nếu mẫu có, không thì nối vào cuối */
   const foot = footText();
@@ -1226,7 +1239,7 @@ const VARS = [
   {k:"ten",      lb:"Tên máy"},     {k:"dungluong", lb:"Dung lượng"}, {k:"mau",     lb:"Màu"},
   {k:"pin",      lb:"Pin %"},       {k:"tinhtrang", lb:"Tình trạng"}, {k:"gia",     lb:"Giá"},
   {k:"giacu",    lb:"Giá cũ"},      {k:"baohanh",   lb:"Bảo hành"},   {k:"ghichu",  lb:"Ghi chú"},
-  {k:"chanbai",  lb:"Chân bài"}
+  {k:"chanbai",  lb:"Chân bài"},{k:"danhsach", lb:"Danh sách máy"}
 ];
 const VLB = Object.fromEntries(VARS.map(v=>[v.k,v.lb]));
 
@@ -1297,6 +1310,7 @@ async function loadUserData(){
   }
   if(!S.groups.length) S.groups=seed.groups;
   if(!S.tpls.length)   S.tpls=seed.tpls;
+  else if(!S.tpls.some(t=>t.id==="t_list")) S.tpls.push(seed.tpls.find(t=>t.id==="t_list"));
   if(!S.cmts.length)   S.cmts=seed.cmts;
   if(!S.foots||!S.foots.length) S.foots=seed.foots;
   if(!S.accs||!S.accs.length)   S.accs=seed.accs;
@@ -1342,6 +1356,29 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const uid=()=>Math.random().toString(36).slice(2,9);
 const DAY=86400000;
 let tT; function toast(m){ const t=$("#toast"); t.textContent=m; t.className="on"; clearTimeout(tT); tT=setTimeout(()=>t.className="",1700) }
+const ALLID="ALL";
+/* giá rút gọn kiểu rao vặt: 7.500.000 → 7.x00.000đ */
+function priceX(v){
+  const n=Number(String(v??"").replace(/[^\d]/g,""));
+  if(!isFinite(n)||!n) return "";
+  if(n>=1e6) return Math.floor(n/1e6)+".x00.000đ";
+  if(n>=1e5) return Math.floor(n/1e5)+"xx.000đ";
+  return n.toLocaleString("vi-VN")+"đ";
+}
+/* một "máy ảo" gom cả kho lại, để đăng một bài liệt kê toàn bộ hàng sẵn */
+function allPhone(){
+  const L = S.phones.filter(p=>!S.wh||S.wh==="all"||whKey(p)===S.wh);
+  const anh = [];
+  for(const p of L){ if(p.anh&&p.anh.length) anh.push(p.anh[0]); if(anh.length>=10) break }
+  return { isAll:true, id:ALLID, ten:"Đăng tất cả", dungluong:L.length+" máy sẵn",
+           mau:"", pin:"", gia:"", giacu:"", tinhtrang:"", baohanh:"", imei:"", ghichu:"",
+           brand:"", family:"other", anh, dan:L };
+}
+/* phần thân bài: mỗi máy 2 dòng, tên rồi giá */
+function allListText(L){
+  return L.map(p=>"✧ "+[p.ten,p.dungluong].filter(Boolean).join(" ")+"\n👉 "+priceX(p.gia)).join("\n");
+}
+function phoneOf(id){ return id===ALLID ? allPhone() : S.phones.find(x=>x.id===id) }
 function money(v){ const n=Number(String(v??"").replace(/[^\d.-]/g,"")); return (isFinite(n)&&n)?n.toLocaleString("vi-VN")+"đ":"" }
 async function copy(t){
   try{ await navigator.clipboard.writeText(t); return true }catch(e){}
@@ -1436,7 +1473,8 @@ function groupFits(g,p){ return (!g.fams||!g.fams.length) ? true : g.fams.includ
 function actAcc(){ const id=(S.me&&S.me.acc)||(S.accs[0]&&S.accs[0].id); 
   return S.accs.find(a=>a.id===id) || S.accs[0] || null }
 function inAcc(g){ const a=actAcc(); return !g.acc || !a || g.acc===a.id }
-function destsFor(p){ return S.groups.filter(g=>g.fixed || (inAcc(g) && groupFits(g,p))) }
+function destsFor(p){ return p.isAll ? S.groups.filter(g=>g.fixed || inAcc(g))
+                                     : S.groups.filter(g=>g.fixed || (inAcc(g) && groupFits(g,p))) }
 /* chia nơi đăng thành từng rổ theo dòng máy, để không phải liệt kê hết ra một lúc */
 /* hãng của một nhóm: ưu tiên ô tick, không tick thì đoán từ chính tên nhóm */
 function famsOf(g){
@@ -1452,6 +1490,14 @@ function destBuckets(p){
   const out = [];
   const take = k => gs.filter(g=>fam.get(g.id).includes(k));
 
+  if(p.isAll){
+    out.push({key:"all", lb:"Tất cả nơi đăng", gs});
+    Object.keys(FAMS).forEach(k=>{ if(k==="other") return;
+      const o=take(k); if(o.length) out.push({key:k, lb:"Nhóm "+FAMS[k], gs:o}) });
+    const kh = gs.filter(g=>!fam.get(g.id).length);
+    if(kh.length) out.push({key:"any", lb:"Chợ chung · không phân hãng", gs:kh});
+    return out;
+  }
   const mine = take(p.family);
   if(mine.length) out.push({key:p.family, lb:(FAMS[p.family]||"Cùng hãng")+" — hợp máy này", gs:mine});
 
@@ -1544,11 +1590,23 @@ const UI = {
     const L=UI.visible(), box=$("#board");
     $("#rTitle").textContent = S.multi ? `Đang chọn ${S.sel.size} máy`
       : (S.wh && S.wh!=="all" ? whName(S.wh) : "Kho máy");
+    const AP = allPhone();
+    const nDest = destsFor(AP), dDone = nDest.filter(g=>!Log.need(ALLID,g.id)).length;
+    const allCard = (!S.multi && AP.dan.length) ? `
+      <button class="pcard pcall" onclick="UI.open('${ALLID}')" title="Đăng một bài liệt kê toàn bộ hàng sẵn">
+        <div class="pr">📱 Đăng tất cả</div>
+        <div class="nm">Danh sách ${AP.dan.length} máy sẵn</div>
+        <div class="sp">Một bài gồm tên và giá mọi máy${AP.anh.length?" · "+AP.anh.length+" ảnh":""}</div>
+        <div class="bot">
+          <span class="segs">${nDest.slice(0,8).map(g=>`<i class="seg ${!Log.need(ALLID,g.id)?'done':''}"></i>`).join("")}</span>
+          <span class="cnt">${dDone}/${nDest.length}</span>
+        </div>
+      </button>` : "";
     if(!L.length){
-      box.innerHTML=`<div class="none" style="grid-column:1/-1"><div class="e">📦</div>${
+      box.innerHTML = allCard + `<div class="none" style="grid-column:1/-1"><div class="e">📦</div>${
         S.phones.length?"Không có máy nào khớp.":"Chưa đọc được kho.<br><button class='bk' style='margin-top:10px' onclick=\"UI.go('cfg')\">Mở Thiết lập</button>"}</div>`;
     } else {
-      box.innerHTML = L.map(p=>{
+      box.innerHTML = allCard + L.map(p=>{
         const ds=destsFor(p), done=ds.filter(g=>!Log.need(p.id,g.id)).length;
         return `<button class="pcard ${pcClass(p)} ${S.sel.has(p.id)?'sel':''}"
             onclick="${S.multi?`UI.tick('${p.id}',!S.sel.has('${p.id}'))`:`UI.open('${p.id}')`}">
@@ -1651,7 +1709,7 @@ const UI = {
     $("#runinfo").textContent=`${S.sel.size} máy đã chọn`;
   },
   detail(){
-    const p=S.phones.find(x=>x.id===S.cur);
+    const p=phoneOf(S.cur);
     if(!p){ $("#pop").className=""; return }
     const ds=destsFor(p);
     const T=["t1","t2","t3","t4","t5"];
@@ -1664,25 +1722,29 @@ const UI = {
         <button class="rbtn" onclick="UI.closePop()">${SVG.close}</button>
       </div>
       <div class="fld2"><span class="ic">${SVG.phone}</span><span class="grow">${esc(p.dungluong)}${p.mau?" · "+esc(p.mau):""}${p.pin?" · pin "+esc(p.pin)+"%":""}</span>${whKey(p)!=="STORE"?`<span class="whb st">${esc(whName(whKey(p)))}</span>`:""}</div>
-      <div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>
+      ${p.isAll?`<div class="fld2"><span class="ic">${SVG.doc}</span><span class="grow">Một bài liệt kê toàn bộ hàng sẵn, kèm ${p.anh.length} ảnh</span></div>`
+               :`<div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>`}
       <div class="poptwo"><div class="pcolL">
       ${p.tinhtrang?`<div class="fld2"><span class="ic">${SVG.spark}</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
 
       <div class="popimgs">
-        ${p.anh.map((u,i)=>`<img src="${esc(srcOf(u))}" onclick="Img.del('${p.id}',${i})" title="bấm để xóa">`).join("")}
-        <div class="add" onclick="Img.pick('${p.id}')" title="Thêm ảnh">${SVG.image}</div>
-        <div class="add" id="btnCam" onclick="Img.cam('${p.id}')" title="Chụp ảnh">${SVG.camera}</div>
+        ${p.isAll
+          ? p.anh.map(u=>`<img src="${esc(srcOf(u))}" title="ảnh đại diện của một máy trong kho">`).join("")
+          : p.anh.map((u,i)=>`<img src="${esc(srcOf(u))}" onclick="Img.del('${p.id}',${i})" title="bấm để xóa">`).join("")
+            + `<div class="add" onclick="Img.pick('${p.id}')" title="Thêm ảnh">${SVG.image}</div>
+               <div class="add" id="btnCam" onclick="Img.cam('${p.id}')" title="Chụp ảnh">${SVG.camera}</div>`}
       </div>
-      ${p.anh.length?`<div class="xs" style="margin-bottom:8px"><a href="#" onclick="event.preventDefault();Img.dl('${p.id}')">Tải ${p.anh.length} ảnh về máy</a></div>`
-                    :`<div class="xs onlyPC" style="margin-bottom:8px">Zalo: chuột phải ảnh → <b>Sao chép</b> → bấm vào đây → <b>Ctrl+V</b></div>`}
+      ${p.anh.length?`<div class="xs" style="margin-bottom:8px"><a href="#" onclick="event.preventDefault();Img.dl('${p.id}')">Tải ${p.anh.length} ảnh về máy</a>${p.isAll?" · mỗi máy lấy ảnh đầu, tối đa 10":""}</div>`
+                    :(p.isAll?`<div class="xs" style="margin-bottom:8px">Kho chưa máy nào có ảnh nên bài này sẽ chỉ có chữ.</div>`
+          :`<div class="xs onlyPC" style="margin-bottom:8px">Zalo: chuột phải ảnh → <b>Sao chép</b> → bấm vào đây → <b>Ctrl+V</b></div>`)}
 
       <div class="fld2" style="padding:9px 11px">
         <span class="ic">${SVG.doc}</span>
         <select id="selTpl" onchange="UI.cap()" class="grow" style="background:none;border:none">
-          ${S.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
+          ${(p.isAll?S.tpls.filter(t=>t.id==="t_list"):S.tpls).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}
         </select>
         <button class="bw" style="padding:5px 10px;font-size:12px" onclick="UI.cap(1)" title="Xoay câu khác">🎲</button>
-        <button class="bw aibtn" onclick="AI.open('${p.id}')" title="Nhờ A.I viết bài cho máy này">${SVG.spark} A.I</button>
+        ${p.isAll?"":`<button class="bw aibtn" onclick="AI.open('${p.id}')" title="Nhờ A.I viết bài cho máy này">${SVG.spark} A.I</button>`}
       </div>
       <textarea class="cap" id="capBox" style="margin-bottom:10px"></textarea>
       <button class="bkfull" onclick="UI.copyCap()"><span class="btnico" style="justify-content:center">${SVG.copy} Sao chép nội dung</span></button>
@@ -1711,14 +1773,14 @@ const UI = {
   },
   bk(k){
     S.bk=k; LS.set("bk",k);
-    const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
+    const p=phoneOf(S.cur); if(!p) return;
     const b=destBuckets(p).find(x=>x.key===k); if(!b) return;
     $("#tagsGrp").innerHTML = UI.tagsOf(p, b.gs, ["t1","t2","t3","t4","t5"]);
   },
   cap(reroll){
-    const p=S.phones.find(x=>x.id===S.cur); if(!p) return;
+    const p=phoneOf(S.cur); if(!p) return;
     const tid=$("#selTpl").value;
-    const t=S.tpls.find(x=>x.id===tid);
+    const t=S.tpls.find(x=>x.id===(p.isAll?"t_list":tid));
     $("#capBox").value = fill(t?t.body:"[ten] [gia]", p);
     if(reroll) toast("Đã đổi câu chữ");
   },
@@ -1773,11 +1835,12 @@ const Ext = {
 
 const Post = {
   async go(pid,gid){
-    const p=S.phones.find(x=>x.id===pid), g=S.groups.find(x=>x.id===gid);
+    const p=phoneOf(pid), g=S.groups.find(x=>x.id===gid);
     if(!p||!g) return;
     if(g.once && Log.at(pid,gid)){
       if(!await Dlg.ok("Máy này đã lên Marketplace rồi",{note:"Marketplace chỉ cho đăng 1 lần mỗi máy. Vẫn mở để đăng lại?",yes:"Vẫn mở",icon:"tag"})) return }
-    const cap = (S.cur===pid && $("#capBox")) ? $("#capBox").value : fill(tplFor(gid),p);
+    const cap = (S.cur===pid && $("#capBox")) ? $("#capBox").value
+              : fill(p.isAll ? ((S.tpls.find(t=>t.id==="t_list")||{}).body||"[danhsach]") : tplFor(gid), p);
     const url = g.url||"https://www.facebook.com/";
     await copy(cap);                       // luôn copy, để còn dán tay khi cần
 
