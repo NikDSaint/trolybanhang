@@ -534,6 +534,7 @@ main{padding:14px 18px 22px;background:#fff}
 .fld2 input,.fld2 select,.fld2 textarea{background:none;border:none;padding:0;font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .vbar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px}
+.vbar button.on{background:var(--or1);color:#fff;border-color:var(--or1)}
 .vbar button{border:1px solid var(--bd);background:var(--card);color:var(--t2);border-radius:7px;
   padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
 .vbar button:hover{border-color:var(--ind);color:var(--ind)}
@@ -892,6 +893,13 @@ html[data-theme="dark"] .zbr b{color:#6f9fe0}
     </div>
     <div>
       <div class="card2">
+        <div class="row"><h3 class="grow">Lý do chọn máy</h3><button class="b sm i" onclick="Sell.add()">+ Lý do</button></div>
+        <p class="xs" style="margin:5px 0 11px">Những câu bán hàng chèn vào bài qua thẻ <b>Lý do chọn máy</b>.
+          Chọn hãng để câu chỉ hiện ở đúng dòng máy đó, không chọn hãng nào là áp cho mọi máy.
+          Câu có thẻ như <code>[pin]</code> mà máy bỏ trống thì app tự bỏ câu đó đi.</p>
+        <div id="sells"></div>
+      </div>
+      <div class="card2">
         <div class="row"><h3 class="grow">Mẫu nội dung</h3><button class="b sm i" onclick="Tpl.add()">+ Mẫu</button></div>
         <p class="xs" style="margin:5px 0 11px">Bấm nút để chèn <b>thẻ</b> — app thay thẻ bằng thông tin thật của từng máy lúc tạo bài.
           Muốn mỗi lần đăng chữ khác nhau một chút thì gõ <b>xoay câu</b>: <code>{Cần bán|Thanh lý|Ra đi}</code> — app tự chọn một trong ba.</p>
@@ -1068,6 +1076,8 @@ const SEED_TPLS = [
 💰 Giá: [gia]
 🛡️ Bảo hành [baohanh]
 [ghichu]
+[cauhinh]
+[loichon]
 {Ib mình nhé|Inbox mình nha|Quan tâm ib em nhé} 👇`},
   {id:"t_mkt", name:"Marketplace", body:
 `[ten] [dungluong] [mau] — pin [pin]% — [tinhtrang]
@@ -1079,6 +1089,8 @@ Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc.`},
 • Bảo hành [baohanh]
 • Giá: [gia] [giacu]
 [ghichu]
+[cauhinh]
+[loichon]
 {Ai cần ib nhé|Ib em để xem thêm ảnh ạ|Cmt hoặc ib em nha} 🙏`},
   {id:"t_list", name:"Danh sách máy sẵn", body:
 `📱📱📱👇👇Sẵn các mã👇👇📱📱📱
@@ -1087,6 +1099,16 @@ Máy nguyên zin, test thoải mái, hỗ trợ ship COD toàn quốc.`},
 [chanbai]`}
 ];
 
+
+const SEED_SELLS = [
+  {fams:[],        tx:"Pin [pin]% còn khoẻ, dùng thoải mái cả ngày"},
+  {fams:[],        tx:"Máy đã test kỹ từng chức năng, ảnh chụp thật 100%"},
+  {fams:["apple"], tx:"iOS mượt, dùng vài năm vẫn không giật lag"},
+  {fams:["apple"], tx:"Bán lại giữ giá hơn hẳn máy cùng tầm tiền"},
+  {fams:["samsung"], tx:"Samsung chính hãng, bảo hành rộng khắp"},
+  {fams:["xiaomi","oppo","vivo","huawei"], tx:"Hàng chính hãng Việt Nam — full tiếng Việt, thông báo nổ đầy đủ, không lỗi vặt như máy nội địa"},
+  {fams:["xiaomi","oppo","vivo","huawei"], tx:"Cấu hình mạnh hơn hẳn máy cùng tầm giá"}
+];
 
 const SEED_CMTS = [
   {cat:"Ai cần máy giá rẻ", items:["Bên mình còn [ten] [dungluong] pin [pin]% giá [gia], bạn tham khảo nhé 👍","Mình có [ten] giá [gia], máy đẹp bảo hành [baohanh], ib mình nha"]},
@@ -1116,7 +1138,9 @@ function fill(tplBody, p){
     gia:money(p.gia), giacu: p.giacu?("(giá cũ "+money(p.giacu)+")"):"",
     tinhtrang:p.tinhtrang, baohanh:p.baohanh, imei:p.imei, ghichu:p.ghichu,
     shop:"", sdt:"", diachi:"", hashtag:"",
-    danhsach: p.isAll ? allListText(p.dan||[]) : ""
+    danhsach: p.isAll ? allListText(p.dan||[]) : "",
+    loichon: sellText(p),
+    cauhinh: p.isAll ? "" : Spec.text(p)
   };
   /* chân bài: đặt ở [chanbai] nếu mẫu có, không thì nối vào cuối */
   const foot = footText();
@@ -1224,7 +1248,7 @@ let db=null, stg=null, auth=null, fbOk=false, unsub=null, UID=null;
 const S = {
   phones:[], cur:null, demo:false, multi:false, sel:new Set(), filt:"all",
   wh:LS.get("wh","all"), gq:"", gf:"all", gsort:"az", gn:60, gopen:null, gsel:new Set(),
-  groups:[], tpls:[], cmts:[], log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0, bk:LS.get("bk","")
+  groups:[], tpls:[], cmts:[], sells:[], specs:{}, log:{}, imgs:{}, shop:{}, me:{}, foots:[], accs:[], queue:[], qi:0, bk:LS.get("bk","")
 };
 const SEED_FOOTS = [{id:"f1", name:"Chân bài chuẩn", on:true, lines:[
   {ic:"",   kind:"sep",    tx:""},
@@ -1239,7 +1263,7 @@ const VARS = [
   {k:"ten",      lb:"Tên máy"},     {k:"dungluong", lb:"Dung lượng"}, {k:"mau",     lb:"Màu"},
   {k:"pin",      lb:"Pin %"},       {k:"tinhtrang", lb:"Tình trạng"}, {k:"gia",     lb:"Giá"},
   {k:"giacu",    lb:"Giá cũ"},      {k:"baohanh",   lb:"Bảo hành"},   {k:"ghichu",  lb:"Ghi chú"},
-  {k:"chanbai",  lb:"Chân bài"},{k:"danhsach", lb:"Danh sách máy"}
+  {k:"chanbai",  lb:"Chân bài"},{k:"loichon",  lb:"Lý do chọn máy"},{k:"cauhinh",  lb:"Cấu hình máy"},{k:"danhsach", lb:"Danh sách máy"}
 ];
 const VLB = Object.fromEntries(VARS.map(v=>[v.k,v.lb]));
 
@@ -1282,15 +1306,15 @@ function isAdmin(){
   if(OWNERS.includes(e)) return true;
   return (S.shop.admins||[]).map(x=>String(x).toLowerCase()).includes(e);
 }
-const KEYS = ["groups","tpls","cmts","log","imgs","shop","me","foots","accs"];
+const KEYS = ["groups","tpls","cmts","sells","specs","log","imgs","shop","me","foots","accs"];
 const SEEDS = ()=>({groups:JSON.parse(JSON.stringify(SEED_GROUPS)), tpls:JSON.parse(JSON.stringify(SEED_TPLS)),
-                    cmts:JSON.parse(JSON.stringify(SEED_CMTS)), log:{}, imgs:{},
+                    cmts:JSON.parse(JSON.stringify(SEED_CMTS)), sells:[], specs:{}, log:{}, imgs:{},
                     shop:{...SEED_SHOP}, me:{...SEED_ME},
                     foots:JSON.parse(JSON.stringify(SEED_FOOTS)),
                     accs:[{id:"a1",name:"Tài khoản chính"}]});
 /* Dùng chung cả shop: nhóm, mẫu, ảnh, lịch sử đăng, cấu hình shop.
    Riêng từng người bán: chỉ tên + SĐT để bài đăng ra đúng số của họ. */
-const SHARED = ["imgs","groups","tpls","cmts","log","shop","foots","accs"];
+const SHARED = ["imgs","groups","tpls","cmts","sells","specs","log","shop","foots","accs"];
 const ns = k => SHARED.includes(k) ? "shop" : UID;
 const lk = k => ns(k)+"_"+k;
 
@@ -1309,6 +1333,19 @@ async function loadUserData(){
          if(d.exists()&&d.data().data){ S[k]=JSON.parse(d.data().data); LS.set(lk(k),S[k]) } }catch(e){}
   }
   if(!S.groups.length) S.groups=seed.groups;
+  if(!S.sells.length)  S.sells=SEED_SELLS.map(s=>({id:uid(),fams:s.fams.slice(),tx:s.tx}));
+  /* mẫu cũ chưa có thẻ Lý do chọn máy: chèn vào ngay trên dòng chốt, một lần duy nhất */
+  if(!LS.get("mig_loichon","")){
+    let doi=false;
+    S.tpls.forEach(t=>{
+      if(t.id==="t_list" || !t.body || t.body.includes("[loichon]") || t.body.includes("[cauhinh]")) return;
+      const d=t.body.split("\n");
+      d.splice(Math.max(0,d.length-1), 0, "[cauhinh]", "[loichon]");
+      t.body=d.join("\n"); doi=true;
+    });
+    LS.set("mig_loichon","1");
+    if(doi) persist(["tpls"]);
+  }
   if(!S.tpls.length)   S.tpls=seed.tpls;
   else if(!S.tpls.some(t=>t.id==="t_list")) S.tpls.push(seed.tpls.find(t=>t.id==="t_list"));
   if(!S.cmts.length)   S.cmts=seed.cmts;
@@ -1357,12 +1394,20 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const DAY=86400000;
 let tT; function toast(m){ const t=$("#toast"); t.textContent=m; t.className="on"; clearTimeout(tT); tT=setTimeout(()=>t.className="",1700) }
 const ALLID="ALL";
-/* giá rút gọn kiểu rao vặt: 7.500.000 → 7.x00.000đ */
+/* giá rút gọn kiểu rao vặt: luôn ẩn hàng trăm nghìn thành x.
+   10.500.000 → 10.x00.000đ. Giá tròn triệu thì lùi một triệu cho khỏi nói quá:
+   8.000.000 → 7.x00.000đ. */
 function priceX(v){
   const n=Number(String(v??"").replace(/[^\d]/g,""));
   if(!isFinite(n)||!n) return "";
-  if(n>=1e6) return Math.floor(n/1e6)+".x00.000đ";
-  if(n>=1e5) return Math.floor(n/1e5)+"xx.000đ";
+  if(n>=2e6 || (n>=1e6 && n%1e6)){
+    const tr = Math.floor(n/1e6) - (n%1e6===0 ? 1 : 0);
+    return tr+".x00.000đ";
+  }
+  if(n>=2e5 || (n>=1e5 && n%1e5)){
+    const tram = Math.floor(n/1e5) - (n%1e5===0 ? 1 : 0);
+    return tram+"xx.000đ";
+  }
   return n.toLocaleString("vi-VN")+"đ";
 }
 /* một "máy ảo" gom cả kho lại, để đăng một bài liệt kê toàn bộ hàng sẵn */
@@ -1377,6 +1422,24 @@ function allPhone(){
 /* phần thân bài: mỗi máy 2 dòng, tên rồi giá */
 function allListText(L){
   return L.map(p=>"✧ "+[p.ten,p.dungluong].filter(Boolean).join(" ")+"\n👉 "+priceX(p.gia)).join("\n");
+}
+/* lý do nên chọn máy này: lọc theo hãng, dòng nào thiếu dữ liệu thì bỏ */
+function sellText(p){
+  if(p.isAll) return "";
+  const val = {ten:p.ten, dungluong:p.dungluong, mau:p.mau, pin:p.pin,
+               gia:money(p.gia), tinhtrang:p.tinhtrang, baohanh:p.baohanh, ghichu:p.ghichu};
+  const out=[];
+  for(const s of (S.sells||[])){
+    if(s.fams && s.fams.length && !s.fams.includes(p.family)) continue;
+    let thieu=false;
+    const line=String(s.tx||"").replace(/\[(\w+)\]/g,(m,k)=>{
+      const v=(k in val)?String(val[k]??"").trim():"";
+      if(!v) thieu=true;
+      return v;
+    });
+    if(!thieu && line.trim()) out.push("✅ "+line.trim());
+  }
+  return out.join("\n");
 }
 function phoneOf(id){ return id===ALLID ? allPhone() : S.phones.find(x=>x.id===id) }
 function money(v){ const n=Number(String(v??"").replace(/[^\d.-]/g,"")); return (isFinite(n)&&n)?n.toLocaleString("vi-VN")+"đ":"" }
@@ -1547,7 +1610,7 @@ const UI = {
     $$(".tabs button, #bnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
     $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
     if(v==="cmt"){ UI.accs(); UI.grps(); UI.cmtCats(); UI.cmtPhones(); Cmt.render() }
-    if(v==="cfg"){ UI.addonStat(); UI.cfg(); UI.grps(); UI.tpls(); UI.foots() }
+    if(v==="cfg"){ UI.addonStat(); UI.cfg(); UI.grps(); UI.tpls(); UI.foots(); UI.sells() }
     if(v==="adm"){ UI.addonStat(); UI.cfg(); UI.admins() }
   },
   filt(f){ S.filt=f; UI.list() },
@@ -1726,6 +1789,7 @@ const UI = {
                :`<div class="fld2"><span class="ic">${SVG.money}</span><span class="grow">${money(p.gia)}</span>${p.giacu?`<s style="color:var(--t3)">${money(p.giacu)}</s>`:""}</div>`}
       <div class="poptwo"><div class="pcolL">
       ${p.tinhtrang?`<div class="fld2"><span class="ic">${SVG.spark}</span><span class="grow">${esc(p.tinhtrang)}</span></div>`:""}
+      ${p.isAll?"":UI.specBox(p)}
 
       <div class="popimgs">
         ${p.isAll
@@ -1761,6 +1825,25 @@ const UI = {
       </div></div>`;
     $("#pop").className="on";
     UI.cap();
+    if(!p.isAll) Spec.auto(p);
+  },
+  specBox(p){
+    const s=Spec.get(p);
+    const nut = `<button class="bw" style="padding:4px 9px;font-size:11px" onclick="Spec.edit('${p.id}')">Sửa</button>
+       <button class="bw" style="padding:4px 9px;font-size:11px" onclick="Spec.redo('${p.id}')">Tra lại</button>`;
+    if(!s) return `<div class="fld2" style="align-items:flex-start">
+        <span class="ic">${SVG.phone}</span>
+        <span class="grow"><b>Cấu hình</b> — ${AI.key()?"đang hỏi A.I…":"chưa có key Gemini nên app không tra được"}</span>
+        <button class="bw" style="padding:4px 9px;font-size:11px" onclick="Spec.redo('${p.id}')">Tra</button>
+        <button class="bw" style="padding:4px 9px;font-size:11px" onclick="Spec.edit('${p.id}')">Tự nhập</button>
+      </div>`;
+    return `<div class="fld2" style="align-items:flex-start">
+        <span class="ic">${SVG.phone}</span>
+        <span class="grow" style="min-width:0">
+          <b>Cấu hình</b> <span class="xs">· A.I tra, bạn kiểm giúp</span>
+          ${SPECF.map(([k,lb])=> s[k]?`<div class="xs" style="margin-top:2px">${lb}: ${esc(s[k])}</div>`:"").join("")}
+        </span>${nut}
+      </div>`;
   },
   tagsOf(p, list, T){
     if(!list.length) return '<span class="xs">Rổ này chưa có nhóm nào.</span>';
@@ -2545,6 +2628,96 @@ UI.foots=()=>{
       <button class="b sm" style="margin-top:9px" onclick="Foot.addLine('${f.id}')">+ Thêm dòng</button>
     </div>`}).join("") || '<p class="xs">Chưa có chân bài nào.</p>';
 };
+const SPECF = [["chip","Chip"],["man","Màn"],["pin","Pin"],["cam","Camera"]];
+const Spec = {
+  tried: {},                                  // đã hỏi A.I trong phiên này, khỏi hỏi lại
+  key(p){ return noAcc(String(p.ten||"")).replace(/\s+/g," ").trim() },
+  get(p){ const k=Spec.key(p); return k ? (S.specs||{})[k] || null : null },
+  text(p){
+    const s=Spec.get(p); if(!s) return "";
+    return SPECF.map(([k,lb])=> s[k] ? "✅ "+lb+": "+s[k] : "").filter(Boolean).join("\n");
+  },
+  save(k,o){ S.specs=S.specs||{}; S.specs[k]=o; persist(["specs"]); },
+  async ask(p){
+    const k=Spec.key(p); if(!k) return null;
+    const out = await AI.call(
+`Cho máy "${p.ten}". Trả về ĐÚNG một khối JSON, không giải thích gì thêm:
+{"chip":"","man":"","pin":"","cam":""}
+- chip: tên vi xử lý, ví dụ "Snapdragon 8 Gen 2" hoặc "Apple A16 Bionic".
+- man: loại màn, kích thước, tần số quét, ví dụ "AMOLED 6.7 inch 120Hz".
+- pin: dung lượng pin và công suất sạc, ví dụ "5000mAh, sạc nhanh 67W".
+- cam: camera chính, ví dụ "50MP OIS + góc rộng 12MP".
+QUAN TRỌNG: chỉ ghi thông số bạn CHẮC CHẮN đúng với đúng model này.
+Không chắc thì để chuỗi rỗng "". Thà thiếu còn hơn ghi sai.
+Không thêm dấu ngoặc kép lạ, không thêm chữ nào ngoài JSON.`);
+    let o=null; try{ o=JSON.parse(out.replace(/^[^{]*/,"").replace(/[^}]*$/,"")) }catch(e){ return null }
+    if(!o || typeof o!=="object") return null;
+    const clean={}; SPECF.forEach(([f])=> clean[f]=String(o[f]||"").trim().slice(0,90));
+    if(!SPECF.some(([f])=>clean[f])) return null;
+    Spec.save(k,clean);
+    return clean;
+  },
+  /* mở máy ra mà chưa có cấu hình thì tự hỏi A.I một lần rồi vẽ lại bài */
+  auto(p){
+    const k=Spec.key(p);
+    if(!k || Spec.get(p) || Spec.tried[k] || !AI.key()) return;
+    Spec.tried[k]=1;
+    Spec.ask(p).then(o=>{ if(o && S.cur===p.id){ UI.detail() } }).catch(()=>{});
+  },
+  async redo(pid){
+    const p=phoneOf(pid); if(!p) return;
+    if(!AI.key()){ toast("Chưa có key Gemini — vào Quản lý → A.I viết bài"); return }
+    toast("Đang hỏi A.I cấu hình "+p.ten+"…");
+    try{ const o=await Spec.ask(p); toast(o?"Đã cập nhật cấu hình":"A.I không chắc thông số máy này"); UI.detail() }
+    catch(e){ toast(String(e.message||e)) }
+  },
+  async edit(pid){
+    const p=phoneOf(pid); if(!p) return;
+    const k=Spec.key(p), cur=Spec.get(p)||{};
+    for(const [f,lb] of SPECF){
+      const v=await Dlg.ask(lb+" — "+p.ten, cur[f]||"", {note:"Để trống nếu không muốn hiện dòng này."});
+      if(v===null) return;
+      cur[f]=String(v).trim();
+    }
+    Spec.save(k,cur); UI.detail(); toast("Đã lưu cấu hình "+p.ten);
+  },
+  async del(pid){
+    const p=phoneOf(pid); if(!p) return;
+    const k=Spec.key(p);
+    if(!await Dlg.xoa("Xoá cấu hình đã lưu của "+p.ten+"?")) return;
+    delete (S.specs||{})[k]; delete Spec.tried[k]; persist(["specs"]); UI.detail();
+  }
+};
+const Sell = {
+  add(){ S.sells.push({id:uid(),fams:[],tx:""}); persist(["sells"]); UI.sells() },
+  async del(id){ if(!await Dlg.xoa("Xoá câu này?"))return;
+    S.sells=S.sells.filter(s=>s.id!==id); persist(["sells"]); UI.sells(); UI.detail() },
+  tx(id,v){ const s=S.sells.find(x=>x.id===id); if(s){ s.tx=v; persist(["sells"]) } },
+  fam(id,k){ const s=S.sells.find(x=>x.id===id); if(!s) return;
+    s.fams = s.fams.includes(k) ? s.fams.filter(f=>f!==k) : [...s.fams,k];
+    persist(["sells"]); UI.sells() },
+  move(id,d){ const i=S.sells.findIndex(s=>s.id===id), j=i+d;
+    if(i<0||j<0||j>=S.sells.length) return;
+    [S.sells[i],S.sells[j]]=[S.sells[j],S.sells[i]]; persist(["sells"]); UI.sells() }
+};
+UI.sells=()=>{
+  const box=$("#sells"); if(!box) return;
+  box.innerHTML = (S.sells||[]).map((s,i)=>`
+    <div style="border:1px solid var(--line);border-radius:11px;padding:9px;margin-bottom:7px">
+      <div class="row">
+        <input class="grow" value="${esc(s.tx)}" placeholder="Ví dụ: Máy chính hãng, full tiếng Việt"
+               oninput="Sell.tx('${s.id}',this.value)">
+        <button class="bw" onclick="Sell.move('${s.id}',-1)" ${i?"":"disabled"} title="Lên">↑</button>
+        <button class="bw" onclick="Sell.move('${s.id}',1)" ${i<S.sells.length-1?"":"disabled"} title="Xuống">↓</button>
+        <button class="b sm dang" onclick="Sell.del('${s.id}')">Xóa</button>
+      </div>
+      <div class="vbar" style="margin-top:7px">
+        ${Object.keys(FAMS).filter(k=>k!=="other").map(k=>`<button class="${s.fams.includes(k)?'on':''}"
+            onclick="Sell.fam('${s.id}','${k}')">${esc(FAMS[k])}</button>`).join("")}
+        <span class="xs" style="align-self:center;margin-left:4px">${s.fams.length?"":"mọi máy"}</span>
+      </div>
+    </div>`).join("") || `<p class="xs">Chưa có câu nào. Bấm “+ Lý do” để thêm.</p>`;
+};
 UI.tpls=()=>{ $("#tpls").innerHTML = S.tpls.map(t=>`
   <div style="border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px">
     <div class="row"><input class="grow" value="${esc(t.name)}" oninput="Tpl.set('${t.id}','name',this.value)" style="max-width:200px">
@@ -2885,7 +3058,7 @@ const Auth = {
     $("#gate").style.display="none";
     $("#acct").style.display="inline-block"; $("#acct").textContent="demo ▾";
     UI.whoBox("Demo","dữ liệu thử");
-    watch(); UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.go("sell");
+    watch(); UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.sells(); UI.cfg(); UI.cmtCats(); UI.cmtPhones(); UI.go("sell");
   },
   menu(){
     ov(`<div style="padding:16px">
@@ -2948,7 +3121,7 @@ async function boot(){
     $("#acct").textContent=(user.email||"").split("@")[0]+" ▾";
     UI.whoBox((S.me&&S.me.ten)||(user.email||"").split("@")[0], user.email||"");
     watch();
-    UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.cfg(); UI.addonStat(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
+    UI.accs(); UI.grps(); UI.tpls(); UI.foots(); UI.sells(); UI.cfg(); UI.addonStat(); UI.cmtCats(); UI.cmtPhones(); UI.runbar(); UI.go("sell");
   });
 }
 $$(".tabs button, #bnav button").forEach(b=>b.onclick=()=>UI.go(b.dataset.v));
@@ -2968,7 +3141,7 @@ document.addEventListener("keydown",e=>{
   if($("#ov").classList.contains("on")){ if(e.key==="Enter"){e.preventDefault();Bulk.done()} if(e.key==="Escape")ovClose(); return }
   if(e.key==="c"||e.key==="C"){ if($("#capBox")){e.preventDefault();UI.copyCap()} }
 });
-Object.assign(window,{UI,Ext,Post,migrateFoots,AI,VARS,Img,Bulk,Grp,Acc,Tpl,Foot,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
+Object.assign(window,{UI,Ext,Post,migrateFoots,AI,VARS,Img,Bulk,Grp,Acc,Tpl,Foot,Sell,Spec,SPECF,phoneOf,allPhone,Theme,SVG,S,applyDocs,Dlg,destBuckets,famsOf,Cmt,Cfg,Shop,Adm,Imp,Log,Auth,S,ovClose,srcOf,addPics});
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=SVG[e.dataset.ic]||"");
 document.querySelectorAll(".sico").forEach(e=>e.innerHTML=SVG.search);
 Theme.init();
