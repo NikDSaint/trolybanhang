@@ -2288,23 +2288,56 @@ const AI = {
   key(){ return ((S.shop&&S.shop.gemini)||"").trim() },
   model(){ return ((S.shop&&S.shop.gmodel)||"").trim() || "gemini-flash-latest" },
 
-  async call(prompt){
+  /* Gemini hay quá tải vào giờ cao điểm (503/429). Thử lại vài lần, chờ lâu dần,
+     rồi hạ xuống bản nhẹ hơn nếu vẫn tắc. */
+  alt(){
+    const m=AI.model();
+    if(/lite/i.test(m)) return null;
+    if(/flash/i.test(m)) return m.replace(/flash/i,"flash-lite");
+    return "gemini-flash-latest";
+  },
+  async once(prompt, model){
     const k=AI.key();
     if(!k) throw new Error("Chưa có key Gemini. Vào Quản lý → A.I viết bài để dán key.");
     const url="https://generativelanguage.googleapis.com/v1beta/models/"+
-      encodeURIComponent(AI.model())+":generateContent?key="+encodeURIComponent(k);
-    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+      encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(k);
+    let r;
+    try{
+      r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    }catch(err){
+      const e=new Error("Không nối được máy chủ A.I — kiểm tra mạng"); e.ban=true; throw e;
+    }
     const j=await r.json().catch(()=>({}));
     if(!r.ok){
       const m=(j.error&&j.error.message)||("HTTP "+r.status);
-      throw new Error(/API key not valid/i.test(m) ? "Key Gemini không đúng" :
-                      /not found|NOT_FOUND/i.test(m) ? "Không có model “"+AI.model()+"”. Đổi tên model trong Quản lý." : m);
+      const e=new Error(
+        /API key not valid/i.test(m) ? "Key Gemini không đúng" :
+        /not found|NOT_FOUND/i.test(m) ? "Không có model “"+model+"”. Đổi tên model trong Quản lý." :
+        (r.status===429 || r.status===503 || /overload|high demand|quota|unavailable|try again later/i.test(m))
+          ? "Máy chủ A.I đang quá tải" : m);
+      e.ban = (r.status===429 || r.status===503 || /overload|high demand|unavailable|try again later/i.test(m));
+      throw e;
     }
     const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];
     const out=t.map(x=>x.text||"").join("").trim();
     if(!out) throw new Error("Gemini không trả về nội dung");
     return out.replace(/^```[a-z]*\n?|```$/g,"").trim();
+  },
+  async call(prompt){
+    const cho = ms => new Promise(r=>setTimeout(r,ms));
+    let cuoi=null;
+    for(const model of [AI.model(), AI.alt()].filter(Boolean)){
+      for(let lan=0; lan<3; lan++){
+        try{ return await AI.once(prompt, model) }
+        catch(e){
+          cuoi=e;
+          if(!e.ban) throw e;                 // sai key, sai model: thử lại cũng vô ích
+          if(lan<2) await cho(1500*(lan+1)*(lan+1));
+        }
+      }
+    }
+    throw new Error((cuoi&&cuoi.message||"Lỗi A.I")+" — thử lại sau một lát nhé");
   },
 
   /* viết bài cho đúng 1 máy đang mở */
